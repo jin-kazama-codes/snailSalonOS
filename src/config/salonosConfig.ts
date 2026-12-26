@@ -121,7 +121,10 @@ export const SALONOS_BRAND = {
     de: 'Maximilianstraße 35, 80539 München, Deutschland',
     en: 'Maximilianstraße 35, 80539 Munich, Germany',
   },
-  legalEntity: 'SalonOS Systems GmbH (Musterangabe)',
+  legalEntity: {
+    de: 'SalonOS Systems GmbH (Musterangabe)',
+    en: 'SalonOS Systems GmbH (Sample Entity)',
+  },
   demoUrl: '#demo',
   pricingUrl: '#pricing',
 } as const;
@@ -307,7 +310,7 @@ export const AI_AGENTS: AgentConfig[] = [
     id: 'calendar',
     firstName: 'Jonas',
     name: {
-      de: 'Google Calendar Agent',
+      de: 'Google-Kalender-Agent',
       en: 'Google Calendar Agent',
     },
     roleLabel: { de: 'Kalender-Synchronisation', en: 'Schedule Sync' },
@@ -653,7 +656,7 @@ export const PACKAGES: PackageConfig[] = [
         'Tiefe Teamplanung: Schichtmuster, Pausen, Urlaub/Krankheit, Provisionen & Lohnexport',
         'Dedizierte Mobile App für Kunden & Team (iOS & Android)',
         'Erweiterter KI-Admin-Assistent',
-        'KI Google Calendar Agent',
+        'KI-Google-Kalender-Agent',
         'KI-Service-Planer-Agent',
         'KI-Blog-Generierungs-Agent',
         'Automatisiertes Blog-Publishing auf der Website',
@@ -856,7 +859,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   {
     id: 'gcal-agent',
     category: 'ai',
-    label: { de: 'Google Calendar Agent', en: 'Google Calendar Agent' },
+    label: { de: 'Google-Kalender-Agent', en: 'Google Calendar Agent' },
     detail: {
       de: 'Synchronisiert Buchungen und unterstützt Terminabläufe direkt über Google Calendar.',
       en: 'Synchronizes appointments and supports scheduling workflows through Google Calendar.',
@@ -1399,7 +1402,7 @@ export const UI_COPY = {
     contact: { de: 'Kontakt', en: 'Contact' },
     privacy: { de: 'Datenschutzerklärung', en: 'Privacy Policy' },
     terms: { de: 'AGB', en: 'Terms & Conditions' },
-    impressum: { de: 'Impressum', en: 'Impressum' },
+    impressum: { de: 'Impressum', en: 'Legal Notice' },
     gdpr: { de: 'DSGVO / Datenschutz', en: 'GDPR / Data Privacy' },
     rights: {
       de: 'Alle Rechte vorbehalten.',
@@ -1428,7 +1431,7 @@ export const UI_COPY = {
     },
     submit: { de: 'Demo-Termin anfragen', en: 'Request Demo Session' },
     validationError: {
-      de: 'Bitte geben Sie Ihren Namen, den Salonsnamen und eine gültige E-Mail-Adresse an.',
+      de: 'Bitte geben Sie Ihren Namen, den Salonnamen und eine gültige E-Mail-Adresse an.',
       en: 'Please enter your name, salon name, and a valid email address.',
     },
     successTitle: { de: 'Anfrage erhalten', en: 'Request Received' },

@@ -613,7 +613,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                             }`}
                           >
                             <Star className="w-2.5 h-2.5 fill-current inline" />
-                            {pro.rating.toFixed(1)} · {isDe ? pro.jobTitleDe : pro.jobTitleEn}
+                            {isDe ? pro.rating.toFixed(1).replace('.', ',') : pro.rating.toFixed(1)} · {isDe ? pro.jobTitleDe : pro.jobTitleEn}
                           </p>
                         </div>
                       </button>
@@ -824,7 +824,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                 {selectedServices.map((srv) => (
                   <div key={srv.id} className="flex items-center justify-between gap-2">
                     <span className="text-[#77746F] truncate">
-                      {isDe ? srv.nameDe : srv.nameEn} · {srv.durationMin}m
+                      {isDe ? srv.nameDe : srv.nameEn} · {srv.durationMin} {isDe ? 'Min.' : 'min'}
                     </span>
                     <span className="tabular-nums text-[#252522]">
                       {formatCurrency(srv.price, language)}

@@ -471,7 +471,7 @@ function drawSceneOnCanvas(
       },
       {
         name: 'Sofie L.',
-        slot: 'Facial Spa · 15:00',
+        slot: locale === 'de' ? 'Gesichtspflege · 15:00' : 'Facial Spa · 15:00',
         target: 0.78,
         bg: '#E6F7F0',
         fg: '#334d3e',
@@ -554,10 +554,10 @@ function drawSceneOnCanvas(
     );
     ctx.font = '600 20px "DM Sans", sans-serif';
     ctx.fillStyle = '#17251D';
-    ctx.fillText('Balayage & Gloss', cx + 114, cy + 54);
+    ctx.fillText(locale === 'de' ? 'Balayage & Glossing' : 'Balayage & Gloss', cx + 114, cy + 54);
     ctx.font = '500 14px "DM Sans", sans-serif';
     ctx.fillStyle = '#718078';
-    ctx.fillText(`150 min · ${formatEur(185, locale)}`, cx + 114, cy + 80);
+    ctx.fillText(`${locale === 'de' ? '150 Min.' : '150 min'} · ${formatEur(185, locale)}`, cx + 114, cy + 80);
 
     // Promo row
     roundRectPath(ctx, cx + 26, cy + 124, cw - 52, 48, 14);
@@ -739,7 +739,7 @@ function drawSceneOnCanvas(
     ctx.textAlign = 'right';
     ctx.font = '600 18px "IBM Plex Mono", monospace';
     ctx.fillStyle = '#c49a52';
-    ctx.fillText('★ 4.9', c2x + cw - 24, c2y + 22);
+    ctx.fillText(locale === 'de' ? '★ 4,9' : '★ 4.9', c2x + cw - 24, c2y + 22);
 
     ctx.textAlign = 'left';
     ctx.font = '400 16px "DM Sans", sans-serif';

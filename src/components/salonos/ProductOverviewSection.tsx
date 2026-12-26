@@ -71,7 +71,9 @@ const PillarVisual: React.FC<{ visualKey: ProductPillar['visualKey']; locale: Lo
           <div className="space-y-2 pt-2 border-t border-[#DFE8DF] dark:border-[#294438] text-[11px]">
             <div className="flex justify-between gap-2">
               <span className="text-[#718078] dark:text-[#9BAFA2]">{locale === 'de' ? 'Letzter Service' : 'Last visit'}</span>
-              <span className="font-medium text-[#17251D] dark:text-[#F4F7F3]">Balayage & Gloss</span>
+              <span className="font-medium text-[#17251D] dark:text-[#F4F7F3]">
+                {locale === 'de' ? 'Balayage & Glossing' : 'Balayage & Gloss'}
+              </span>
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-[#718078] dark:text-[#9BAFA2]">{locale === 'de' ? 'Präferenz' : 'Preference'}</span>
@@ -126,7 +128,9 @@ const PillarVisual: React.FC<{ visualKey: ProductPillar['visualKey']; locale: Lo
         <div className="h-[172px] rounded-2xl bg-[#F4F7F1] dark:bg-[#101B16]/90 border border-[#DFE8DF] dark:border-[#294438] overflow-hidden flex flex-col">
           <div className="flex items-center gap-2 px-3 py-2 bg-[#EAF0E6] dark:bg-[#17271F] border-b border-[#DFE8DF] dark:border-[#294438] text-[10px] text-[#4A5A51] dark:text-[#9BAFA2]">
             <Globe className="w-3 h-3 text-[#087D57] dark:text-[#20D995]" />
-            <span className="truncate font-mono-num">ihr-salon.de</span>
+            <span className="truncate font-mono-num">
+              {locale === 'de' ? 'ihr-salon.de' : 'your-salon.com'}
+            </span>
           </div>
           <div className="relative flex-1 flex items-center gap-3 p-3">
             <img
@@ -144,7 +148,9 @@ const PillarVisual: React.FC<{ visualKey: ProductPillar['visualKey']; locale: Lo
                 <span>Google Maps</span>
                 <span aria-hidden="true">·</span>
                 <Star className="w-3 h-3 fill-[#D99A18] text-[#D99A18] dark:fill-[#FFB020] dark:text-[#FFB020] shrink-0" />
-                <span className="text-[#17251D] dark:text-[#F4F7F3] font-medium">4.9</span>
+                <span className="text-[#17251D] dark:text-[#F4F7F3] font-medium">
+                  {locale === 'de' ? '4,9' : '4.9'}
+                </span>
               </div>
               <div className="inline-flex px-2.5 py-1 rounded-lg btn-amber-glow text-[10px] font-semibold">
                 {locale === 'de' ? 'Online buchen' : 'Book online'}

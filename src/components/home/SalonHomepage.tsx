@@ -73,7 +73,7 @@ const SALON_FILMS: SalonFilm[] = [
   },
   {
     id: 'film-2',
-    titleDe: 'Das Balayage- & Gloss-Ritual',
+    titleDe: 'Das Balayage- & Glossing-Ritual',
     titleEn: 'The Signature Balayage Ritual',
     duration: '00:58',
     captionDe: 'Handgemalte Farbverläufe, stärkende Bond-Pflege und natürlicher Glanz Schritt für Schritt.',
@@ -88,7 +88,7 @@ const SALON_FILMS: SalonFilm[] = [
   },
   {
     id: 'film-3',
-    titleDe: 'Botanical Spa & Gua Sha',
+    titleDe: 'Botanisches Spa & Gua Sha',
     titleEn: 'Botanical Facial & Gua Sha',
     duration: '01:12',
     captionDe: 'Entschleunigende Hautpflege-Rituale mit Rosenquarz, Pflanzenölen und Lichttherapie.',
@@ -129,7 +129,7 @@ const INITIAL_REVIEWS: ReviewItem[] = [
   {
     id: 'rev-3',
     author: 'Katharina Fuchs',
-    serviceDe: 'Hydra-Glow Facial',
+    serviceDe: 'Hydra-Glow Gesichtsbehandlung',
     serviceEn: 'Hydra-Glow Facial',
     rating: 5,
     dateDe: 'vor 2 Wochen',
@@ -156,7 +156,7 @@ const INITIAL_REVIEWS: ReviewItem[] = [
     rating: 5,
     dateDe: 'vor 3 Wochen',
     dateEn: '3 weeks ago',
-    quoteDe: 'Drei perfekte Stunden Auszeit mit Facial, Blowout und Shellac. Ein echtes Luxus-Erlebnis.',
+    quoteDe: 'Drei perfekte Stunden Auszeit mit Gesichtsbehandlung, Föhnstyling und Shellac. Ein echtes Luxus-Erlebnis.',
     quoteEn: 'Three serene hours combining a facial, blowout, and gel manicure. An unforgettable retreat.',
   },
   {
@@ -176,7 +176,7 @@ const GALLERY_ITEMS = [
   { src: SALON_IMAGES.editorialHero, labelDe: 'Hauptsalon · Maximilianstraße', labelEn: 'Main Atelier · Maximilianstraße', tall: true },
   { src: SALON_IMAGES.serviceBalayage, labelDe: 'Handgemalte Balayage', labelEn: 'Hand-Painted Balayage', tall: false },
   { src: SALON_IMAGES.serviceHair, labelDe: 'Signaturschnitt & Wellen', labelEn: 'Signature Cut & Waves', tall: true },
-  { src: SALON_IMAGES.editorialSpa, labelDe: 'Botanical Spa Suite', labelEn: 'Botanical Spa Suite', tall: false },
+  { src: SALON_IMAGES.editorialSpa, labelDe: 'Botanische Spa-Suite', labelEn: 'Botanical Spa Suite', tall: false },
   { src: SALON_IMAGES.serviceManicure, labelDe: 'Botanische Maniküre', labelEn: 'Botanical Manicure', tall: false },
   { src: SALON_IMAGES.serviceMassage, labelDe: 'Ruhe & Aromatherapie', labelEn: 'Aromatherapy Ritual', tall: false },
   { src: SALON_IMAGES.serviceMensCut, labelDe: 'Herrenschnitt & Finish', labelEn: 'Men’s Tailored Cut', tall: true },
@@ -184,12 +184,12 @@ const GALLERY_ITEMS = [
 ];
 
 const SOCIAL_POSTS = [
-  { src: SALON_IMAGES.serviceBalayage, type: 'reel' as const, filmIdx: 1, likes: '428', captionDe: 'Soft Honey Balayage', captionEn: 'Soft Honey Balayage' },
+  { src: SALON_IMAGES.serviceBalayage, type: 'reel' as const, filmIdx: 1, likes: '428', captionDe: 'Sanfte Honig-Balayage', captionEn: 'Soft Honey Balayage' },
   { src: SALON_IMAGES.editorialHero, type: 'reel' as const, filmIdx: 0, likes: '612', captionDe: 'Morgenlicht im Atelier', captionEn: 'Morning Light in the Atelier' },
-  { src: SALON_IMAGES.serviceBeautyBrows, type: 'photo' as const, likes: '294', captionDe: 'Natural Brow Lamination', captionEn: 'Natural Brow Lamination' },
-  { src: SALON_IMAGES.invGuaShaOil, type: 'reel' as const, filmIdx: 2, likes: '503', captionDe: 'Gua Sha Glow Ritual', captionEn: 'Gua Sha Glow Ritual' },
-  { src: SALON_IMAGES.serviceManicure, type: 'photo' as const, likes: '349', captionDe: 'Ivory & Warm Taupe Nails', captionEn: 'Ivory & Warm Taupe Nails' },
-  { src: SALON_IMAGES.productSkincare, type: 'photo' as const, likes: '387', captionDe: 'Botanical Care Edit', captionEn: 'Botanical Care Edit' },
+  { src: SALON_IMAGES.serviceBeautyBrows, type: 'photo' as const, likes: '294', captionDe: 'Natürliches Brow-Lifting', captionEn: 'Natural Brow Lamination' },
+  { src: SALON_IMAGES.invGuaShaOil, type: 'reel' as const, filmIdx: 2, likes: '503', captionDe: 'Gua-Sha-Glow-Ritual', captionEn: 'Gua Sha Glow Ritual' },
+  { src: SALON_IMAGES.serviceManicure, type: 'photo' as const, likes: '349', captionDe: 'Elfenbein- & Taupe-Nägel', captionEn: 'Ivory & Warm Taupe Nails' },
+  { src: SALON_IMAGES.productSkincare, type: 'photo' as const, likes: '387', captionDe: 'Botanische Pflege-Auswahl', captionEn: 'Botanical Care Edit' },
 ];
 
 const CATEGORY_LABELS: Record<ServiceCategory | 'all' | 'bundles', { de: string; en: string }> = {
@@ -198,12 +198,12 @@ const CATEGORY_LABELS: Record<ServiceCategory | 'all' | 'bundles', { de: string;
   haircut: { de: 'Haarschnitt', en: 'Haircut' },
   coloring: { de: 'Coloration', en: 'Colouring' },
   styling: { de: 'Styling', en: 'Styling' },
-  facial: { de: 'Facial', en: 'Facial' },
-  skincare: { de: 'Skincare', en: 'Skincare' },
+  facial: { de: 'Gesichtspflege', en: 'Facial' },
+  skincare: { de: 'Hautpflege', en: 'Skincare' },
   manicure: { de: 'Maniküre', en: 'Manicure' },
   pedicure: { de: 'Pediküre', en: 'Pedicure' },
   massage: { de: 'Massage', en: 'Massage' },
-  beauty: { de: 'Beauty', en: 'Beauty' },
+  beauty: { de: 'Kosmetik', en: 'Beauty' },
 };
 
 function getInitials(name: string): string {
@@ -314,9 +314,12 @@ export const SalonHomepage: React.FC = () => {
   );
 
   const avgRating = useMemo(() => {
-    if (reviews.length === 0) return '4.9';
-    return (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1);
-  }, [reviews]);
+    const raw =
+      reviews.length === 0
+        ? '4.9'
+        : (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1);
+    return isDe ? raw.replace('.', ',') : raw;
+  }, [reviews, isDe]);
 
   const openBooking = (opts?: { serviceIds?: string[]; proId?: string; promo?: string }) => {
     setBookingInit(opts || {});
@@ -394,7 +397,7 @@ export const SalonHomepage: React.FC = () => {
     const addr = `${data.settings.address}, ${localizeCity(data.settings.city, language)}`;
     if (key === 'impressum') {
       return {
-        title: isDe ? 'Impressum' : 'Legal Notice (Impressum)',
+        title: isDe ? 'Impressum' : 'Legal Notice',
         body: isDe
           ? `Angaben gemäß § 5 TMG:\n\n${salon}\n${addr}\nTelefon: ${data.settings.phone}\nE-Mail: ${data.settings.email}\n\nUmsatzsteuer-ID gemäß § 27 a UStG: DE 314 829 104\nVerantwortlich für den Inhalt nach § 55 Abs. 2 RStV: Geschäftsführung ${salon}.`
           : `Information pursuant to § 5 TMG (German Telemedia Act):\n\n${salon}\n${addr}\nPhone: ${data.settings.phone}\nEmail: ${data.settings.email}\n\nVAT ID pursuant to § 27 a UStG: DE 314 829 104\nResponsible for content: Management of ${salon}.`,
@@ -580,7 +583,7 @@ export const SalonHomepage: React.FC = () => {
             <div className="hidden sm:flex items-center gap-6 px-6 py-2.5 rounded-full bg-[#FAF9F6]/92 backdrop-blur-md text-[12px] text-[#252522] border border-[#EAE6DF]">
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <Star className="w-3.5 h-3.5 fill-[#A58A6A] text-[#A58A6A]" />
-                {avgRating} Google
+                {avgRating} {isDe ? 'Google-Bewertungen' : 'Google Reviews'}
               </span>
               <span className="h-3 w-px bg-[#D8C7B4]" />
               <span className="text-[#77746F]">
@@ -643,6 +646,8 @@ export const SalonHomepage: React.FC = () => {
 
             <EditorialCarousel
               ariaLabel={isDe ? 'Leistungen' : 'Services'}
+              prevLabel={isDe ? 'Vorherige Leistungen' : 'Previous services'}
+              nextLabel={isDe ? 'Nächste Leistungen' : 'Next services'}
               headerLeft={
                 <div>
                   <p className="text-xs uppercase tracking-[0.22em] text-[#A58A6A] font-medium mb-3">
@@ -743,6 +748,8 @@ export const SalonHomepage: React.FC = () => {
           <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
             <EditorialCarousel
               ariaLabel={isDe ? 'Unser Team' : 'Our Team'}
+              prevLabel={isDe ? 'Vorherige Teammitglieder' : 'Previous team members'}
+              nextLabel={isDe ? 'Nächste Teammitglieder' : 'Next team members'}
               headerLeft={
                 <div>
                   <p className="text-xs uppercase tracking-[0.22em] text-[#A58A6A] font-medium mb-3">
@@ -774,7 +781,7 @@ export const SalonHomepage: React.FC = () => {
                     )}
                     <div className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#FAF9F6]/94 text-xs font-medium text-[#252522] inline-flex items-center gap-1 border border-[#EAE6DF]">
                       <Star className="w-3 h-3 fill-[#A58A6A] text-[#A58A6A]" />
-                      {pro.rating.toFixed(1)}
+                      {isDe ? pro.rating.toFixed(1).replace('.', ',') : pro.rating.toFixed(1)}
                     </div>
                   </div>
                   <div className="p-6 flex flex-col flex-1 justify-between gap-4">
@@ -995,12 +1002,16 @@ export const SalonHomepage: React.FC = () => {
           <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
             <EditorialCarousel
               ariaLabel={isDe ? 'Kundenstimmen' : 'Client Reviews'}
+              prevLabel={isDe ? 'Vorherige Bewertung' : 'Previous reviews'}
+              nextLabel={isDe ? 'Nächste Bewertung' : 'Next reviews'}
               autoplayMs={6500}
               headerLeft={
                 <div>
                   <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFFFFF] border border-[#EAE6DF] text-xs font-medium text-[#252522] mb-4">
                     <Star className="w-3.5 h-3.5 fill-[#A58A6A] text-[#A58A6A]" />
-                    <span>{avgRating} / 5.0 · Google Reviews</span>
+                    <span>
+                      {avgRating} / {isDe ? '5,0 · Google-Bewertungen' : '5.0 · Google Reviews'}
+                    </span>
                   </div>
                   <h2 className="font-editorial text-3xl sm:text-5xl font-normal text-[#252522] tracking-[-0.015em]">
                     {isDe ? 'Stimmen unserer Gäste' : 'Words From Our Happy Clients'}
@@ -1282,7 +1293,7 @@ export const SalonHomepage: React.FC = () => {
                 {isDe ? 'Datenschutz' : 'Privacy Policy'}
               </button>
               <button type="button" onClick={() => setLegalModal('impressum')} className="hover:text-[#252522] cursor-pointer">
-                Impressum
+                {isDe ? 'Impressum' : 'Legal Notice'}
               </button>
               <button type="button" onClick={() => setLegalModal('cookies')} className="hover:text-[#252522] cursor-pointer">
                 {isDe ? 'Cookie-Richtlinie' : 'Cookie Policy'}
@@ -1385,7 +1396,7 @@ export const SalonHomepage: React.FC = () => {
               e.stopPropagation();
               setLightboxIdx((lightboxIdx - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length);
             }}
-            aria-label="Previous"
+            aria-label={isDe ? 'Vorheriges Bild' : 'Previous image'}
             className="hidden sm:flex absolute left-6 w-11 h-11 rounded-full bg-[#FFFFFF]/12 text-[#FFFFFF] hover:bg-[#FFFFFF]/25 items-center justify-center cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -1396,7 +1407,7 @@ export const SalonHomepage: React.FC = () => {
               e.stopPropagation();
               setLightboxIdx((lightboxIdx + 1) % GALLERY_ITEMS.length);
             }}
-            aria-label="Next"
+            aria-label={isDe ? 'Nächstes Bild' : 'Next image'}
             className="hidden sm:flex absolute right-6 w-11 h-11 rounded-full bg-[#FFFFFF]/12 text-[#FFFFFF] hover:bg-[#FFFFFF]/25 items-center justify-center cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
@@ -1456,7 +1467,15 @@ export const SalonHomepage: React.FC = () => {
                     type="button"
                     onClick={() => setFilmPlaying((p) => !p)}
                     className="w-11 h-11 rounded-full bg-[#FFFFFF] text-[#252522] flex items-center justify-center shrink-0 cursor-pointer"
-                    aria-label={filmPlaying ? 'Pause' : 'Play'}
+                    aria-label={
+                      filmPlaying
+                        ? isDe
+                          ? 'Pausieren'
+                          : 'Pause'
+                        : isDe
+                        ? 'Abspielen'
+                        : 'Play'
+                    }
                   >
                     {filmPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
                   </button>

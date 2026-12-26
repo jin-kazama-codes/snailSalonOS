@@ -237,7 +237,14 @@ export const DemoRequestModal: React.FC<DemoRequestModalProps> = ({
                         : 'bg-white dark:bg-[#080D0B] text-[#4A5A51] dark:text-[#9BAFA2] border-[#DFE8DF] dark:border-[#294438]'
                     }`}
                   >
-                    {size} {locale === 'de' ? 'Personen' : 'staff'}
+                    {size}{' '}
+                    {size === '1'
+                      ? locale === 'de'
+                        ? 'Person'
+                        : 'person'
+                      : locale === 'de'
+                        ? 'Personen'
+                        : 'staff'}
                   </button>
                 ))}
               </div>

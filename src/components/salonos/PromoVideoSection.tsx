@@ -305,7 +305,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
         if (!response.ok || !payload?.audioBase64) {
           throw new Error(
             payload?.error ||
-              (targetLocale === 'de'
+              (locale === 'de'
                 ? 'Sprachausgabe konnte nicht geladen werden.'
                 : 'Could not generate AI voiceover audio.')
           );
@@ -328,7 +328,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
         inFlightRef.current.delete(cacheKey);
       }
     },
-    [loadManifest]
+    [loadManifest, locale]
   );
 
   // Prefetch next 2 scenes quietly for gapless playback
@@ -449,14 +449,14 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
         const msg =
           err instanceof Error
             ? err.message
-            : targetLocale === 'de'
+            : locale === 'de'
               ? 'KI-Sprachausgabe nicht verfügbar.'
               : 'AI voiceover is currently unavailable.';
         setAudioError(msg);
         setStatus('paused');
       }
     },
-    [fetchSceneAudio, isMuted, prefetchUpcoming, runSilentTimer, silentMode, stopTimersAndAudio]
+    [fetchSceneAudio, isMuted, locale, prefetchUpcoming, runSilentTimer, silentMode, stopTimersAndAudio]
   );
 
   // Wire HTMLAudioElement events cleanly
@@ -593,7 +593,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
       percent: 2,
       sceneIndex: 0,
       sceneLabel:
-        voiceLocale === 'de'
+        locale === 'de'
           ? 'Video-Export wird vorbereitet …'
           : 'Preparing video export …',
     });
@@ -624,7 +624,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
         setAudioError(
           err instanceof Error
             ? err.message
-            : voiceLocale === 'de'
+            : locale === 'de'
               ? 'Video-Export fehlgeschlagen.'
               : 'Failed to export video.'
         );
@@ -662,7 +662,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
       setAudioError(
         err instanceof Error
           ? err.message
-          : voiceLocale === 'de'
+          : locale === 'de'
             ? 'Download der Audiodatei fehlgeschlagen.'
             : 'Failed to prepare audio download.'
       );
@@ -739,7 +739,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
               <PromoVideoStage
                 key={`exit-${prevScene.id}`}
                 scene={prevScene}
-                locale={voiceLocale}
+                locale={locale}
                 isPlaying={isVisualAnimating}
                 isTransitioningOut
                 onExploreDemo={onExploreDemo}
@@ -750,7 +750,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
             <PromoVideoStage
               key={`active-${activeScene.id}-${status === 'ended' ? 'end' : 'run'}`}
               scene={activeScene}
-              locale={voiceLocale}
+              locale={locale}
               isPlaying={isVisualAnimating}
               onExploreDemo={onExploreDemo}
             />
@@ -763,7 +763,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   SalonOS · {String(sceneIndex + 1).padStart(2, '0')} / {String(PROMO_SCENES.length).padStart(2, '0')}
                 </span>
                 <span className="hidden sm:inline text-white/60">
-                  — {activeScene.chapter[voiceLocale]}
+                  — {activeScene.chapter[locale]}
                 </span>
               </div>
 
@@ -780,10 +780,10 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                     }`}
                   >
                     {code === 'de'
-                      ? voiceLocale === 'de'
+                      ? locale === 'de'
                         ? 'DE Stimme'
                         : 'DE Voice'
-                      : voiceLocale === 'de'
+                      : locale === 'de'
                       ? 'EN Stimme'
                       : 'EN Voice'}
                   </button>
@@ -799,7 +799,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                     <Film className="w-5 h-5 text-[#FFB020]" />
                   </div>
                   <p className="text-sm font-semibold">
-                    {voiceLocale === 'de'
+                    {locale === 'de'
                       ? `Promo-Video wird erstellt (${voiceLocale.toUpperCase()})`
                       : `Rendering Promo Video (${voiceLocale.toUpperCase()})`}
                   </p>
@@ -815,7 +815,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   </div>
                   <div className="mt-2 flex items-center justify-between text-[11px] font-mono-num text-[#9BAFA2]">
                     <span>
-                      {voiceLocale === 'de'
+                      {locale === 'de'
                         ? '720p HD · Bild + Voiceover'
                         : '720p HD · Video + Voiceover'}
                     </span>
@@ -828,7 +828,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                     className="mt-5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/18 text-xs font-medium text-white transition-colors cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
-                    <span>{voiceLocale === 'de' ? 'Abbrechen' : 'Cancel'}</span>
+                    <span>{locale === 'de' ? 'Abbrechen' : 'Cancel'}</span>
                   </button>
                 </div>
               </div>
@@ -840,15 +840,15 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                 <button
                   type="button"
                   onClick={handlePlayToggle}
-                  aria-label={voiceLocale === 'de' ? 'Promo-Video abspielen' : 'Play promo video'}
+                  aria-label={locale === 'de' ? 'Promo-Video abspielen' : 'Play promo video'}
                   className="group inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-full btn-amber-glow border border-[#FFE099]/60 transition-transform duration-300 hover:scale-105 cursor-pointer"
                 >
                   <Play className="w-8 h-8 sm:w-9 sm:h-9 ml-1 fill-[#080D0B] text-[#080D0B] transition-transform duration-300 group-hover:scale-110" />
                 </button>
                 <span className="mt-4 px-4 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-xs font-medium text-white">
-                  {voiceLocale === 'de'
-                    ? 'Film mit KI-Voiceover starten (DE)'
-                    : 'Play film with AI voiceover (EN)'}
+                  {locale === 'de'
+                    ? `Film mit KI-Voiceover starten (${voiceLocale.toUpperCase()})`
+                    : `Play film with AI voiceover (${voiceLocale.toUpperCase()})`}
                 </span>
               </div>
             )}
@@ -858,7 +858,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
               <div className="absolute top-14 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-xs text-white">
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FFB020]" />
                 <span>
-                  {voiceLocale === 'de'
+                  {locale === 'de'
                     ? 'KI-Stimme wird vorbereitet …'
                     : 'Preparing AI voiceover …'}
                 </span>
@@ -878,14 +878,14 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                     onClick={handleRetryAudio}
                     className="px-3 py-1.5 rounded-lg btn-amber-glow text-xs font-semibold cursor-pointer"
                   >
-                    {voiceLocale === 'de' ? 'Erneut' : 'Retry'}
+                    {locale === 'de' ? 'Erneut' : 'Retry'}
                   </button>
                   <button
                     type="button"
                     onClick={handleWatchSilently}
                     className="px-3 py-1.5 rounded-lg bg-white/12 text-white text-xs font-medium hover:bg-white/20 cursor-pointer"
                   >
-                    {voiceLocale === 'de' ? 'Ohne Ton ansehen' : 'Watch silently'}
+                    {locale === 'de' ? 'Ohne Ton ansehen' : 'Watch silently'}
                   </button>
                 </div>
               </div>
@@ -913,8 +913,8 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                     key={scene.id}
                     type="button"
                     onClick={() => handleJumpScene(idx)}
-                    title={scene.chapter[voiceLocale]}
-                    aria-label={`${idx + 1}. ${scene.chapter[voiceLocale]}`}
+                    title={scene.chapter[locale]}
+                    aria-label={`${idx + 1}. ${scene.chapter[locale]}`}
                     className="group relative flex-1 h-2 flex items-center cursor-pointer"
                   >
                     <span className="w-full h-1 group-hover:h-1.5 transition-all rounded-full bg-[#294438] overflow-hidden block">
@@ -935,7 +935,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   type="button"
                   onClick={() => handleJumpScene(sceneIndex - 1)}
                   disabled={sceneIndex === 0}
-                  aria-label={voiceLocale === 'de' ? 'Vorherige Szene' : 'Previous scene'}
+                  aria-label={locale === 'de' ? 'Vorherige Szene' : 'Previous scene'}
                   className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-white/10 disabled:opacity-35 cursor-pointer disabled:cursor-default"
                 >
                   <SkipBack className="w-4 h-4" />
@@ -946,8 +946,10 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   onClick={handlePlayToggle}
                   aria-label={
                     status === 'playing'
-                      ? 'Pause'
-                      : voiceLocale === 'de'
+                      ? locale === 'de'
+                        ? 'Pausieren'
+                        : 'Pause'
+                      : locale === 'de'
                         ? 'Abspielen'
                         : 'Play'
                   }
@@ -966,7 +968,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   type="button"
                   onClick={() => handleJumpScene(sceneIndex + 1)}
                   disabled={sceneIndex === PROMO_SCENES.length - 1}
-                  aria-label={voiceLocale === 'de' ? 'Nächste Szene' : 'Next scene'}
+                  aria-label={locale === 'de' ? 'Nächste Szene' : 'Next scene'}
                   className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-white/10 disabled:opacity-35 cursor-pointer disabled:cursor-default"
                 >
                   <SkipForward className="w-4 h-4" />
@@ -980,12 +982,12 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
               {/* Center chapter hint on desktop */}
               <div className="hidden md:flex items-center gap-2 text-xs text-[#9BAFA2]">
                 <span className="font-medium text-[#F4F7F3]">
-                  {activeScene.chapter[voiceLocale]}
+                  {activeScene.chapter[locale]}
                 </span>
                 <span className="text-white/30">·</span>
                 <span className="text-[11px] text-[#9BAFA2]/80">
                   {silentMode
-                    ? voiceLocale === 'de'
+                    ? locale === 'de'
                       ? 'Stumm-Modus'
                       : 'Silent preview'
                     : PROMO_VOICE_LABEL[voiceLocale]}
@@ -1000,15 +1002,15 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                     onClick={handleRetryAudio}
                     className="px-2.5 py-1 rounded-lg bg-[#087D57]/75 hover:bg-[#20D995]/85 text-[11px] font-medium text-white cursor-pointer mr-1"
                   >
-                    {voiceLocale === 'de' ? 'Voiceover an' : 'Enable voice'}
+                    {locale === 'de' ? 'Voiceover an' : 'Enable voice'}
                   </button>
                 )}
 
                 <button
                   type="button"
                   onClick={handleReplay}
-                  title={voiceLocale === 'de' ? 'Von vorn' : 'Replay'}
-                  aria-label={voiceLocale === 'de' ? 'Von vorn' : 'Replay'}
+                  title={locale === 'de' ? 'Von vorn' : 'Replay'}
+                  aria-label={locale === 'de' ? 'Von vorn' : 'Replay'}
                   className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-white/10 text-[#9BAFA2] hover:text-[#F4F7F3] cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -1017,8 +1019,8 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowCaptions((prev) => !prev)}
-                  title={voiceLocale === 'de' ? 'Untertitel' : 'Subtitles'}
-                  aria-label={voiceLocale === 'de' ? 'Untertitel' : 'Subtitles'}
+                  title={locale === 'de' ? 'Untertitel' : 'Subtitles'}
+                  aria-label={locale === 'de' ? 'Untertitel' : 'Subtitles'}
                   className={`inline-flex items-center justify-center w-8 h-8 rounded-lg transition-colors cursor-pointer ${
                     showCaptions ? 'bg-[#20D995]/20 text-[#20D995]' : 'text-[#9BAFA2] hover:bg-white/10'
                   }`}
@@ -1031,19 +1033,19 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   onClick={handleToggleMute}
                   title={
                     isMuted
-                      ? voiceLocale === 'de'
+                      ? locale === 'de'
                         ? 'Ton einschalten'
                         : 'Unmute'
-                      : voiceLocale === 'de'
+                      : locale === 'de'
                       ? 'Stummschalten'
                       : 'Mute'
                   }
                   aria-label={
                     isMuted
-                      ? voiceLocale === 'de'
+                      ? locale === 'de'
                         ? 'Ton einschalten'
                         : 'Unmute'
-                      : voiceLocale === 'de'
+                      : locale === 'de'
                       ? 'Stummschalten'
                       : 'Mute'
                   }
@@ -1057,7 +1059,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   onClick={handleDownloadFullVideo}
                   disabled={isExportingVideo || isExporting}
                   title={
-                    voiceLocale === 'de'
+                    locale === 'de'
                       ? 'Komplettes Promo-Video mit KI-Voiceover herunterladen'
                       : 'Download complete promo video with AI voiceover'
                   }
@@ -1071,9 +1073,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   <span className="hidden sm:inline">
                     {isExportingVideo
                       ? `${exportProgress?.percent ?? 0}%`
-                      : voiceLocale === 'de'
-                        ? `Video (${voiceLocale.toUpperCase()})`
-                        : `Video (${voiceLocale.toUpperCase()})`}
+                      : `Video (${voiceLocale.toUpperCase()})`}
                   </span>
                 </button>
 
@@ -1082,12 +1082,12 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   onClick={handleDownloadVoiceover}
                   disabled={isExporting || isExportingVideo}
                   title={
-                    voiceLocale === 'de'
+                    locale === 'de'
                       ? 'Nur Voiceover-Audio herunterladen (.wav)'
                       : 'Download voiceover audio only (.wav)'
                   }
                   aria-label={
-                    voiceLocale === 'de'
+                    locale === 'de'
                       ? 'Nur Voiceover-Audio herunterladen'
                       : 'Download voiceover audio only'
                   }
@@ -1106,19 +1106,19 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   onClick={handleToggleFullscreen}
                   title={
                     isFullscreen
-                      ? voiceLocale === 'de'
+                      ? locale === 'de'
                         ? 'Vollbild beenden'
                         : 'Exit fullscreen'
-                      : voiceLocale === 'de'
+                      : locale === 'de'
                       ? 'Vollbild'
                       : 'Fullscreen'
                   }
                   aria-label={
                     isFullscreen
-                      ? voiceLocale === 'de'
+                      ? locale === 'de'
                         ? 'Vollbild beenden'
                         : 'Exit fullscreen'
-                      : voiceLocale === 'de'
+                      : locale === 'de'
                       ? 'Vollbild'
                       : 'Fullscreen'
                   }
@@ -1151,7 +1151,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
               <span className="font-mono-num opacity-75 mr-1.5">
                 {String(idx + 1).padStart(2, '0')}
               </span>
-              {scene.chapter[voiceLocale]}
+              {scene.chapter[locale]}
             </button>
           ))}
         </div>

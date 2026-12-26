@@ -356,7 +356,9 @@ export const AIAgentEcosystemSection: React.FC<AIAgentEcosystemSectionProps> = (
 
             <div className="mt-5 grid grid-cols-3 gap-2.5 text-center">
               <div className="rounded-2xl bg-[#EAF0E6] dark:bg-[#17271F] border border-[#DFE8DF] dark:border-[#294438] p-3">
-                <p className="text-[10px] text-[#718078] dark:text-[#9BAFA2]">01 · Trigger</p>
+                <p className="text-[10px] text-[#718078] dark:text-[#9BAFA2]">
+                  01 · {locale === 'de' ? 'Auslöser' : 'Trigger'}
+                </p>
                 <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] mt-1">
                   {modalAgent.workflow.trigger[locale]}
                 </p>

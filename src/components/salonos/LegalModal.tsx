@@ -22,14 +22,14 @@ export const LegalModal: React.FC<LegalModalProps> = ({ doc, locale, onClose }) 
       body:
         locale === 'de'
           ? [
-              `${SALONOS_BRAND.legalEntity}`,
+              `${SALONOS_BRAND.legalEntity.de}`,
               `${SALONOS_BRAND.location.de}`,
               `E-Mail: ${SALONOS_BRAND.contactEmail}`,
               `Telefon: ${SALONOS_BRAND.contactPhone}`,
               'Hinweis: Dies ist eine Produktvorschau. Alle Unternehmens- und Kontaktdaten dienen als Musterangaben und werden vor Livegang durch Ihre realen Daten ersetzt.',
             ]
           : [
-              `${SALONOS_BRAND.legalEntity}`,
+              `${SALONOS_BRAND.legalEntity.en}`,
               `${SALONOS_BRAND.location.en}`,
               `Email: ${SALONOS_BRAND.contactEmail}`,
               `Phone: ${SALONOS_BRAND.contactPhone}`,
@@ -42,14 +42,14 @@ export const LegalModal: React.FC<LegalModalProps> = ({ doc, locale, onClose }) 
         locale === 'de'
           ? [
               'Angaben gemäß § 5 TMG (Mustervorlage):',
-              `${SALONOS_BRAND.legalEntity}`,
+              `${SALONOS_BRAND.legalEntity.de}`,
               `${SALONOS_BRAND.location.de}`,
               `E-Mail: ${SALONOS_BRAND.contactEmail} · Telefon: ${SALONOS_BRAND.contactPhone}`,
               'Vertretungsberechtigte Geschäftsführung, Handelsregistereintrag und USt-IdNr. werden vor Veröffentlichung ergänzt.',
             ]
           : [
               'Legal Notice pursuant to § 5 TMG (Template):',
-              `${SALONOS_BRAND.legalEntity}`,
+              `${SALONOS_BRAND.legalEntity.en}`,
               `${SALONOS_BRAND.location.en}`,
               `Email: ${SALONOS_BRAND.contactEmail} · Phone: ${SALONOS_BRAND.contactPhone}`,
               'Authorized managing directors, commercial register entry, and VAT ID are inserted prior to production launch.',

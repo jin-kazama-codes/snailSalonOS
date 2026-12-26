@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 interface EditorialCarouselProps {
   children: React.ReactNode;
   ariaLabel?: string;
+  prevLabel?: string;
+  nextLabel?: string;
   autoplayMs?: number;
   className?: string;
   controlsAlign?: 'between' | 'end';
@@ -13,6 +15,8 @@ interface EditorialCarouselProps {
 export const EditorialCarousel: React.FC<EditorialCarouselProps> = ({
   children,
   ariaLabel = 'Carousel',
+  prevLabel,
+  nextLabel,
   autoplayMs,
   className = '',
   headerLeft,
@@ -75,7 +79,7 @@ export const EditorialCarousel: React.FC<EditorialCarouselProps> = ({
           <button
             type="button"
             onClick={() => slideBy(-1)}
-            aria-label={`Previous ${ariaLabel}`}
+            aria-label={prevLabel || `Previous ${ariaLabel}`}
             className={`w-11 h-11 rounded-full border border-[#D8C7B4] bg-[#FFFFFF] text-[#252522] flex items-center justify-center transition-all cursor-pointer ${
               canPrev
                 ? 'hover:border-[#A58A6A] hover:bg-[#F1EEE8]'
@@ -87,7 +91,7 @@ export const EditorialCarousel: React.FC<EditorialCarouselProps> = ({
           <button
             type="button"
             onClick={() => slideBy(1)}
-            aria-label={`Next ${ariaLabel}`}
+            aria-label={nextLabel || `Next ${ariaLabel}`}
             className={`w-11 h-11 rounded-full border border-[#D8C7B4] bg-[#FFFFFF] text-[#252522] flex items-center justify-center transition-all cursor-pointer ${
               canNext
                 ? 'hover:border-[#A58A6A] hover:bg-[#F1EEE8]'

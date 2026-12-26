@@ -238,7 +238,7 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
                   {[
                     { name: 'Marie K.', slot: 'Balayage · 10:00', w: '68%', tone: 'bg-[#E6F7F0] text-[#433353]' },
                     { name: 'Jonas W.', slot: locale === 'de' ? 'Schnitt & Styling · 12:30' : 'Cut & Style · 12:30', w: '54%', tone: 'bg-[#E6F6F5] text-[#6a3a44]' },
-                    { name: 'Sofie L.', slot: 'Facial Spa · 15:00', w: '74%', tone: 'bg-[#E6F7F0] text-[#334d3e]' },
+                    { name: 'Sofie L.', slot: locale === 'de' ? 'Gesichtspflege · 15:00' : 'Facial Spa · 15:00', w: '74%', tone: 'bg-[#E6F7F0] text-[#334d3e]' },
                   ].map((row) => (
                     <div key={row.name} className="flex items-center gap-2.5">
                       <span className="w-16 text-[11px] font-medium text-[#4A5A51] shrink-0">
@@ -292,9 +292,11 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
                       {locale === 'de' ? 'Online-Buchung' : 'Online Booking'}
                     </p>
                     <p className="text-sm font-semibold truncate">
-                      {locale === 'de' ? 'Balayage & Gloss' : 'Balayage & Gloss'}
+                      {locale === 'de' ? 'Balayage & Glossing' : 'Balayage & Gloss'}
                     </p>
-                    <p className="text-[11px] text-[#718078]">150 min · {formatEur(185, locale)}</p>
+                    <p className="text-[11px] text-[#718078]">
+                      {locale === 'de' ? '150 Min.' : '150 min'} · {formatEur(185, locale)}
+                    </p>
                   </div>
                 </div>
 
@@ -408,7 +410,7 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
                     </span>
                     <span className="inline-flex items-center gap-0.5 text-xs font-mono-num font-semibold text-[#17251D]">
                       <Star className="w-3.5 h-3.5 fill-[#c49a52] text-[#c49a52]" />
-                      4.9
+                      {locale === 'de' ? '4,9' : '4.9'}
                     </span>
                   </div>
                   <p className="mt-2 text-xs text-[#4A5A51]">

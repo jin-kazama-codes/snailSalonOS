@@ -252,7 +252,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ locale, onBookDemo }) 
                           slot2: {
                             left: '50%',
                             width: '44%',
-                            label: 'Color & Gloss',
+                            label: locale === 'de' ? 'Farbe & Glossing' : 'Color & Gloss',
                             tone: 'bg-[#F3EEFF] dark:bg-[#A78BFA]/16 text-[#5B21B6] dark:text-[#C4B5FD] border-[#6D28D9]/30 dark:border-[#A78BFA]/40',
                           },
                         },
@@ -264,7 +264,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ locale, onBookDemo }) 
                           slot1: {
                             left: '2%',
                             width: '28%',
-                            label: 'Facial Spa',
+                            label: locale === 'de' ? 'Gesichtspflege' : 'Facial Spa',
                             tone: 'bg-[#EFF7E6] dark:bg-[#B7FF4A]/14 text-[#4D7A22] dark:text-[#B7FF4A] border-[#6A9D35]/30 dark:border-[#B7FF4A]/35',
                           },
                           slot2: {
