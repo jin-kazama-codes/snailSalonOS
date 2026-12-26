@@ -45,7 +45,7 @@ import { AVATAR_PALETTES } from '../data/assets';
 
 const STORAGE_DATA_KEY = 'atelier_lumiere_data_v1';
 const STORAGE_LANG_KEY = 'atelier_lumiere_lang_v1';
-const STORAGE_THEME_KEY = 'atelier_lumiere_theme_v1';
+const STORAGE_THEME_KEY = 'atelier_lumiere_theme_v2';
 const STORAGE_USER_KEY = 'atelier_lumiere_user_v1';
 
 interface ToastMessage {
@@ -182,7 +182,7 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   });
   const [theme, setTheme] = useState<ThemeMode>(() => {
     const saved = localStorage.getItem(STORAGE_THEME_KEY);
-    return saved === 'dark' || saved === 'light' ? saved : 'dark';
+    return saved === 'dark' || saved === 'light' ? saved : 'light';
   });
   const [user, setUser] = useState<AuthUser | null>(() => {
     try {

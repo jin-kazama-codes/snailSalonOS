@@ -23,11 +23,13 @@
     />
     <script>
       try {
-        if (localStorage.getItem('atelier_lumiere_theme_v1') !== 'light') {
+        if (localStorage.getItem('atelier_lumiere_theme_v2') === 'dark') {
           document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
         }
       } catch (e) {
-        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('dark');
       }
     </script>
   </head>
