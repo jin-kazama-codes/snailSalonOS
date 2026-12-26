@@ -1,0 +1,160 @@
+import { Language } from '../types';
+
+export function getTodayISO(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function addDaysISO(baseISO: string, days: number): string {
+  const [y, m, d] = baseISO.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + days);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
+export function timeToMinutes(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + (m || 0);
+}
+
+export function minutesToTime(mins: number): string {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+export function formatCurrency(amount: number, lang: Language): string {
+  return new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-IE', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
+export function formatCurrencyExact(amount: number, lang: Language): string {
+  return new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-IE', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
+export function formatDate(isoDate: string, lang: Language, style: 'short' | 'medium' | 'long' = 'medium'): string {
+  if (!isoDate) return '';
+  const parts = isoDate.split('T')[0].split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return isoDate;
+  const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+  const locale = lang === 'de' ? 'de-DE' : 'en-GB';
+  if (style === 'short') {
+    return new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' }).format(dt);
+  }
+  if (style === 'long') {
+    return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(dt);
+  }
+  return new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' }).format(dt);
+}
+
+export function formatWeekdayShort(isoDate: string, lang: Language): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-GB', { weekday: 'short' }).format(dt);
+}
+
+export function formatMonthYear(isoDate: string, lang: Language): string {
+  const [y, m] = isoDate.split('-').map(Number);
+  const dt = new Date(y, m - 1, 1);
+  return new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-GB', { month: 'long', year: 'numeric' }).format(dt);
+}
+
+export function getInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('');
+}
+
+export function hasTimeOverlap(
+  aStart: string,
+  aDuration: number,
+  bStart: string,
+  bDuration: number
+): boolean {
+  const as = timeToMinutes(aStart);
+  const ae = as + aDuration;
+  const bs = timeToMinutes(bStart);
+  const be = bs + bDuration;
+  return as < be && bs < ae;
+}
+
+const UNIT_EN_MAP: Record<string, string> = {
+  Flasche: 'Bottle',
+  Tiegel: 'Jar',
+  Tube: 'Tube',
+  Liter: 'Liter',
+  Dose: 'Tin',
+  Pipette: 'Dropper',
+  Stück: 'pcs',
+  Box: 'Box',
+  Rolle: 'Roll',
+  Gerät: 'Unit',
+  Set: 'Set',
+};
+
+export function localizeUnit(unit: string, lang: Language): string {
+  if (lang === 'de') return unit;
+  return UNIT_EN_MAP[unit] || unit;
+}
+
+export function localizeWorkstationName(name: string, lang: Language): string {
+  if (lang === 'de') return name;
+  return name.replace('Atelier Stuhl', 'Atelier Chair').replace('Stuhl', 'Chair');
+}
+
+const WS_NOTES_EN_MAP: Record<string, string> = {
+  'Fensterplatz Süd': 'South Window Seat',
+  'Lichtbogen-Spiegel': 'Arched Brass Mirror',
+  'Ruhige Ecke': 'Quiet Corner',
+  'Balayage-Bar': 'Balayage Bar',
+  'Tageslichtlampen': 'Daylight Lighting',
+  'Facial & LED': 'Facial & LED',
+  'Massage & Aromatherapie': 'Massage & Aromatherapy',
+  'Maniküre & Pediküre': 'Manicure & Pedicure',
+};
+
+export function localizeWorkstationNotes(notes: string | undefined, lang: Language): string {
+  if (!notes) return '';
+  if (lang === 'de') return notes;
+  return WS_NOTES_EN_MAP[notes] || notes;
+}
+
+export function localizeCity(city: string, lang: Language): string {
+  if (lang === 'de') return city;
+  return city.replace(/München/g, 'Munich');
+}
+
+export function downloadCSV(filename: string, headers: string[], rows: Array<Array<string | number>>) {
+  const escape = (v: string | number) => {
+    const s = String(v ?? '');
+    if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+    return s;
+  };
+  const csv = [headers.map(escape).join(','), ...rows.map((r) => r.map(escape).join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}

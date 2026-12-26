@@ -1,0 +1,6 @@
+{
+  "name": "Atelier Lumière — Salon CRM",
+  "description": "Premium bilingual salon management CRM for European hair salons, beauty studios, and wellness sanctuaries with drag-and-drop scheduling, floor management, cashflow analytics, and an interactive admin assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
