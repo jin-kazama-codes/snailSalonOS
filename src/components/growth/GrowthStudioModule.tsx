@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Check,
   ExternalLink,
@@ -75,6 +75,9 @@ export const GrowthStudioModule: React.FC = () => {
 
   const isDe = language === 'de';
   const [domainInput, setDomainInput] = useState(data.customDomain);
+  useEffect(() => {
+    setDomainInput(data.customDomain);
+  }, [data.customDomain]);
   const [blogModalOpen, setBlogModalOpen] = useState(false);
   const [templateIdx, setTemplateIdx] = useState(0);
   const [draftForm, setDraftForm] = useState({
@@ -323,7 +326,7 @@ export const GrowthStudioModule: React.FC = () => {
                     type="button"
                     onClick={() => deleteBlogPost(post.id)}
                     aria-label="Delete"
-                    className="p-1.5 rounded-lg text-[#9e4747] hover:bg-[#9e4747]/10 cursor-pointer"
+                    className="p-1.5 rounded-lg text-[#9e4747] dark:text-[#e59898] hover:bg-[#9e4747]/10 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -375,7 +378,7 @@ export const GrowthStudioModule: React.FC = () => {
                 type="button"
                 onClick={() => deleteAeoFaq(faq.id)}
                 aria-label="Delete"
-                className="p-1.5 rounded-lg text-[#9e4747] hover:bg-[#9e4747]/10 shrink-0 cursor-pointer"
+                className="p-1.5 rounded-lg text-[#9e4747] dark:text-[#e59898] hover:bg-[#9e4747]/10 shrink-0 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -457,7 +460,7 @@ export const GrowthStudioModule: React.FC = () => {
             <SecondaryButton type="button" onClick={() => setBlogModalOpen(false)}>
               {isDe ? 'Abbrechen' : 'Cancel'}
             </SecondaryButton>
-            <PrimaryButton type="button" onClick={handleSaveBlog}>
+            <PrimaryButton type="button" onClick={handleSaveBlog} disabled={!draftForm.title.trim()}>
               {isDe ? 'Speichern' : 'Save Article'}
             </PrimaryButton>
           </div>
@@ -497,7 +500,11 @@ export const GrowthStudioModule: React.FC = () => {
             <SecondaryButton type="button" onClick={() => setFaqModalOpen(false)}>
               {isDe ? 'Abbrechen' : 'Cancel'}
             </SecondaryButton>
-            <PrimaryButton type="button" onClick={handleSaveFaq}>
+            <PrimaryButton
+              type="button"
+              onClick={handleSaveFaq}
+              disabled={!faqForm.question.trim() || !faqForm.answer.trim()}
+            >
               {isDe ? 'Speichern' : 'Save'}
             </PrimaryButton>
           </div>

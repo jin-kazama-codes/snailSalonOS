@@ -528,7 +528,9 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
               <SecondaryButton onClick={() => setModalOpen(false)}>
                 {t.common.cancel}
               </SecondaryButton>
-              <PrimaryButton onClick={handleSave}>{t.common.save}</PrimaryButton>
+              <PrimaryButton onClick={handleSave} disabled={!form.name.trim()}>
+                {t.common.save}
+              </PrimaryButton>
             </div>
           </div>
         </div>

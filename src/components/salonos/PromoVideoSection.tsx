@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   Download,
+  Film,
   Loader2,
   Maximize2,
   Minimize2,
@@ -13,6 +14,7 @@ import {
   Subtitles,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import { Locale } from '../../config/salonosConfig';
 import {
@@ -22,6 +24,7 @@ import {
   PROMO_VOICE_LABEL,
   PromoScene,
 } from './promoVideoScenes';
+import { exportPromoVideo, ExportProgress } from './promoVideoExporter';
 import { PromoVideoStage } from './PromoVideoStage';
 
 interface PromoVideoSectionProps {
@@ -50,6 +53,8 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
   const [showCaptions, setShowCaptions] = useState(true);
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [isExportingVideo, setIsExportingVideo] = useState(false);
+  const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null);
   const [silentMode, setSilentMode] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -59,6 +64,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
 
   const playerFrameRef = useRef<HTMLDivElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const exportAbortRef = useRef<AbortController | null>(null);
   const audioCacheRef = useRef<Map<string, { url: string; bytes: Uint8Array }>>(new Map());
   const inFlightRef = useRef<Map<string, Promise<{ url: string; bytes: Uint8Array }>>>(
     new Map()
@@ -85,6 +91,10 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
     const cache = audioCacheRef.current;
     return () => {
       playTokenRef.current += 1;
+      if (exportAbortRef.current) {
+        exportAbortRef.current.abort();
+        exportAbortRef.current = null;
+      }
       if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
       if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current);
       if (silentRafRef.current) window.cancelAnimationFrame(silentRafRef.current);
@@ -472,8 +482,81 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
     playScene(0, voiceLocale);
   };
 
+  const handleCancelExport = () => {
+    if (exportAbortRef.current) {
+      exportAbortRef.current.abort();
+      exportAbortRef.current = null;
+    }
+    setIsExportingVideo(false);
+    setExportProgress(null);
+  };
+
+  const handleDownloadFullVideo = async () => {
+    if (isExportingVideo || isExporting) return;
+
+    // Pause live playback so audio doesn't double up while rendering
+    if (status === 'playing') {
+      playTokenRef.current += 1;
+      stopTimersAndAudio();
+      setStatus('paused');
+    }
+
+    const controller = new AbortController();
+    exportAbortRef.current = controller;
+    setIsExportingVideo(true);
+    setAudioError(null);
+    setExportProgress({
+      phase: 'preparing',
+      percent: 2,
+      sceneIndex: 0,
+      sceneLabel:
+        voiceLocale === 'de'
+          ? 'Video-Export wird vorbereitet …'
+          : 'Preparing video export …',
+    });
+
+    try {
+      const result = await exportPromoVideo({
+        locale: voiceLocale,
+        showCaptions,
+        includeAmbient: !isMuted,
+        fetchSceneBytes: async (scene, targetLocale) => {
+          const entry = await fetchSceneAudio(scene, targetLocale);
+          return entry.bytes;
+        },
+        onProgress: (p) => setExportProgress(p),
+        signal: controller.signal,
+      });
+
+      const url = URL.createObjectURL(result.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SalonOS-Promo-${voiceLocale.toUpperCase()}.${result.extension}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch (err) {
+      if ((err as DOMException)?.name !== 'AbortError') {
+        setAudioError(
+          err instanceof Error
+            ? err.message
+            : voiceLocale === 'de'
+              ? 'Video-Export fehlgeschlagen.'
+              : 'Failed to export video.'
+        );
+      }
+    } finally {
+      if (exportAbortRef.current === controller) {
+        exportAbortRef.current = null;
+      }
+      setIsExportingVideo(false);
+      setExportProgress(null);
+    }
+  };
+
   const handleDownloadVoiceover = async () => {
-    if (isExporting) return;
+    if (isExporting || isExportingVideo) return;
     setIsExporting(true);
     setAudioError(null);
     try {
@@ -487,7 +570,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
       const url = URL.createObjectURL(stitched);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `SalonOS-Promo-${voiceLocale.toUpperCase()}.wav`;
+      a.download = `SalonOS-Voiceover-${voiceLocale.toUpperCase()}.wav`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -619,8 +702,51 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
               </div>
             </div>
 
+            {/* Full Video Export Progress Overlay */}
+            {isExportingVideo && exportProgress && (
+              <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/68 backdrop-blur-md px-6">
+                <div className="w-full max-w-md rounded-2xl bg-[#1f1a18]/95 border border-white/15 p-6 text-center text-[#fcfaf7] shadow-2xl">
+                  <div className="mx-auto w-11 h-11 rounded-full bg-white/10 flex items-center justify-center mb-3.5">
+                    <Film className="w-5 h-5 text-[#dfbd86]" />
+                  </div>
+                  <p className="text-sm font-semibold">
+                    {voiceLocale === 'de'
+                      ? `Promo-Video wird erstellt (${voiceLocale.toUpperCase()})`
+                      : `Rendering Promo Video (${voiceLocale.toUpperCase()})`}
+                  </p>
+                  <p className="mt-1 text-xs text-[#c9bfb5] truncate">
+                    {exportProgress.sceneLabel}
+                  </p>
+
+                  <div className="mt-4 h-2 w-full rounded-full bg-white/15 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#b89dc9] to-[#dfbd86] transition-[width] duration-200"
+                      style={{ width: `${exportProgress.percent}%` }}
+                    />
+                  </div>
+                  <div className="mt-2 flex items-center justify-between text-[11px] font-mono-num text-[#c9bfb5]">
+                    <span>
+                      {voiceLocale === 'de'
+                        ? '720p HD · Bild + Voiceover'
+                        : '720p HD · Video + Voiceover'}
+                    </span>
+                    <span>{exportProgress.percent}%</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleCancelExport}
+                    className="mt-5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/18 text-xs font-medium text-white transition-colors cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>{voiceLocale === 'de' ? 'Abbrechen' : 'Cancel'}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Idle Poster Play Overlay */}
-            {status === 'idle' && (
+            {status === 'idle' && !isExportingVideo && (
               <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/15 backdrop-blur-[1px]">
                 <button
                   type="button"
@@ -731,9 +857,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   onClick={handlePlayToggle}
                   aria-label={
                     status === 'playing'
-                      ? voiceLocale === 'de'
-                        ? 'Pause'
-                        : 'Pause'
+                      ? 'Pause'
                       : voiceLocale === 'de'
                         ? 'Abspielen'
                         : 'Play'
@@ -825,21 +949,51 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
 
                 <button
                   type="button"
-                  onClick={handleDownloadVoiceover}
-                  disabled={isExporting}
+                  onClick={handleDownloadFullVideo}
+                  disabled={isExportingVideo || isExporting}
                   title={
                     voiceLocale === 'de'
-                      ? 'Vollständiges Voiceover herunterladen (.wav)'
-                      : 'Download full voiceover (.wav)'
+                      ? 'Komplettes Promo-Video mit KI-Voiceover herunterladen'
+                      : 'Download complete promo video with AI voiceover'
                   }
-                  className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-white/10 hover:bg-white/18 text-[11px] font-medium text-white transition-colors disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-[#fcfaf7] hover:bg-white text-[11px] font-semibold text-[#1f1b19] transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  {isExportingVideo ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Film className="w-3.5 h-3.5" />
+                  )}
+                  <span className="hidden sm:inline">
+                    {isExportingVideo
+                      ? `${exportProgress?.percent ?? 0}%`
+                      : voiceLocale === 'de'
+                        ? `Video (${voiceLocale.toUpperCase()})`
+                        : `Video (${voiceLocale.toUpperCase()})`}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadVoiceover}
+                  disabled={isExporting || isExportingVideo}
+                  title={
+                    voiceLocale === 'de'
+                      ? 'Nur Voiceover-Audio herunterladen (.wav)'
+                      : 'Download voiceover audio only (.wav)'
+                  }
+                  aria-label={
+                    voiceLocale === 'de'
+                      ? 'Nur Voiceover-Audio herunterladen'
+                      : 'Download voiceover audio only'
+                  }
+                  className="inline-flex items-center gap-1 px-2 h-8 rounded-lg bg-white/10 hover:bg-white/18 text-[11px] font-medium text-white transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   {isExporting ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
                     <Download className="w-3.5 h-3.5" />
                   )}
-                  <span className="hidden sm:inline">WAV ({voiceLocale.toUpperCase()})</span>
+                  <span className="hidden md:inline">WAV</span>
                 </button>
 
                 <button

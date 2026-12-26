@@ -3,6 +3,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     --font-display: "Cormorant Garamond", Georgia, serif;
     --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
@@ -36,6 +37,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --canvas-bg: #151312;
     --canvas-elevated: #1c1917;
     --surface-glass: rgba(31, 28, 26, 0.82);

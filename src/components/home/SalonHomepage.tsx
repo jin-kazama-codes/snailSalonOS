@@ -663,6 +663,13 @@ export const SalonHomepage: React.FC = () => {
             ))}
           </div>
 
+          {filteredServices.length === 0 ? (
+            <div className="glass-panel rounded-[20px] py-12 px-6 text-center text-sm text-[#786f67] dark:text-[#9b9187]">
+              {isDe
+                ? 'In dieser Kategorie sind aktuell keine aktiven Leistungen verfügbar.'
+                : 'No active treatments are currently listed in this category.'}
+            </div>
+          ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredServices.map((srv) => {
               const img = getExactServiceImage(srv);
@@ -726,6 +733,7 @@ export const SalonHomepage: React.FC = () => {
               );
             })}
           </div>
+          )}
         </section>
 
         {/* Videos / Salon Films & Photo Lookbook Gallery */}
@@ -1351,7 +1359,11 @@ export const SalonHomepage: React.FC = () => {
             <SecondaryButton type="button" onClick={() => setReviewModalOpen(false)}>
               {t.common.cancel}
             </SecondaryButton>
-            <PrimaryButton type="button" onClick={handleAddReview}>
+            <PrimaryButton
+              type="button"
+              onClick={handleAddReview}
+              disabled={!newReview.author.trim() || !newReview.quote.trim()}
+            >
               {isDe ? 'Veröffentlichen' : 'Submit Review'}
             </PrimaryButton>
           </div>

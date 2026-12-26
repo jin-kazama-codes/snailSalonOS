@@ -247,7 +247,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="sticky top-0 z-20 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 glass-panel border-x-0 border-t-0">
+        <header className="sticky top-0 z-40 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 glass-panel border-x-0 border-t-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
@@ -330,7 +330,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             {/* Notifications Dropdown */}
             <div ref={notifRef} className="relative">
               <button
-                onClick={() => setNotifOpen((v) => !v)}
+                onClick={() => {
+                  setProfileOpen(false);
+                  setNotifOpen((v) => !v);
+                }}
                 aria-label={t.common.notifications}
                 className="relative p-2 rounded-xl glass-subtle text-[#5c534c] dark:text-[#c9bfb5] hover:bg-white/90 dark:hover:bg-white/10 transition-colors"
               >
@@ -400,7 +403,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             {/* Profile & Role Switch Menu */}
             <div ref={profileRef} className="relative">
               <button
-                onClick={() => setProfileOpen((v) => !v)}
+                onClick={() => {
+                  setNotifOpen(false);
+                  setProfileOpen((v) => !v);
+                }}
                 className="flex items-center gap-2 p-1 pr-2 rounded-full glass-subtle hover:bg-white/90 dark:hover:bg-white/10 transition-colors"
               >
                 <Avatar name={user.name} src={user.avatar} color={user.avatarColor} size="xs" />

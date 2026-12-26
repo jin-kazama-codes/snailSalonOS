@@ -301,7 +301,7 @@ export const AdminDashboard: React.FC = () => {
         title={`${greeting}, ${user?.name.split(' ')[0]}`}
         subtitle={`${formatDate(today, language, 'long')} · ${t.dashboard.subtitleAdmin}`}
         actions={
-          <div className="flex items-center gap-2 overflow-x-auto">
+          <div className="flex items-center flex-wrap gap-2">
             {quickActions.map((qa) => {
               const Icon = qa.icon;
               return (

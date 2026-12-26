@@ -5,6 +5,7 @@ import { ServiceCategory, ServiceItem } from '../../types';
 import { formatCurrency } from '../../utils/format';
 import { getExactServiceImage, isPortraitServiceImage } from '../../utils/serviceImages';
 import {
+  EmptyState,
   GlassCard,
   InputClass,
   Modal,
@@ -154,7 +155,20 @@ export const ServicesModule: React.FC = () => {
       </div>
 
       {/* Visual Service Cards with Exact Matching Photography */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      {filtered.length === 0 ? (
+        <GlassCard>
+          <EmptyState
+            icon={<Layers className="w-5 h-5" />}
+            title={language === 'de' ? 'Keine Leistungen gefunden' : 'No services found'}
+            description={
+              language === 'de'
+                ? 'Passen Sie den Filter an oder fügen Sie eine neue Leistung hinzu.'
+                : 'Try another category or add a new service.'
+            }
+          />
+        </GlassCard>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         {filtered.map((srv) => {
           const serviceImg = getExactServiceImage(srv);
           const isPortraitHair = isPortraitServiceImage(serviceImg);
@@ -236,7 +250,8 @@ export const ServicesModule: React.FC = () => {
             </GlassCard>
           );
         })}
-      </div>
+        </div>
+      )}
 
       {/* Add/Edit Service Modal */}
       <Modal
@@ -292,8 +307,9 @@ export const ServicesModule: React.FC = () => {
               </label>
               <input
                 type="number"
+                min={0}
                 value={form.price}
-                onChange={(e) => setForm({ ...form, price: Number(e.target.value) })}
+                onChange={(e) => setForm({ ...form, price: Math.max(0, Number(e.target.value) || 0) })}
                 className={InputClass}
               />
             </div>
@@ -303,9 +319,12 @@ export const ServicesModule: React.FC = () => {
               </label>
               <input
                 type="number"
+                min={15}
                 step={15}
                 value={form.durationMin}
-                onChange={(e) => setForm({ ...form, durationMin: Number(e.target.value) })}
+                onChange={(e) =>
+                  setForm({ ...form, durationMin: Math.max(15, Number(e.target.value) || 15) })
+                }
                 className={InputClass}
               />
             </div>
@@ -332,6 +351,38 @@ export const ServicesModule: React.FC = () => {
               onChange={(e) => setForm({ ...form, descriptionEn: e.target.value })}
               className={InputClass}
             />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              {language === 'de' ? 'Zugeordnete Fachkräfte' : 'Assigned Specialists'}
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {data.professionals.map((pro) => {
+                const selected = form.professionalIds.includes(pro.id);
+                return (
+                  <button
+                    key={pro.id}
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        professionalIds: selected
+                          ? prev.professionalIds.filter((id) => id !== pro.id)
+                          : [...prev.professionalIds, pro.id],
+                      }))
+                    }
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors ${
+                      selected
+                        ? 'bg-[#2d2622] text-[#faf6f0] border-[#2d2622] dark:bg-[#d3b88f] dark:text-[#1b1715] dark:border-[#d3b88f]'
+                        : 'glass-subtle text-[#5c534c] dark:text-[#c9bfb5] border-[#786a5e]/15 dark:border-white/10'
+                    }`}
+                  >
+                    {pro.name}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="flex items-center gap-6 text-xs">
@@ -362,7 +413,7 @@ export const ServicesModule: React.FC = () => {
                   deleteService(editing.id);
                   setModalOpen(false);
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#a94d4d] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#a94d4d] dark:text-[#e59898] hover:underline"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {t.common.delete}
@@ -374,7 +425,12 @@ export const ServicesModule: React.FC = () => {
               <SecondaryButton onClick={() => setModalOpen(false)}>
                 {t.common.cancel}
               </SecondaryButton>
-              <PrimaryButton onClick={handleSave}>{t.common.save}</PrimaryButton>
+              <PrimaryButton
+                onClick={handleSave}
+                disabled={!form.nameDe.trim() && !form.nameEn.trim()}
+              >
+                {t.common.save}
+              </PrimaryButton>
             </div>
           </div>
         </div>

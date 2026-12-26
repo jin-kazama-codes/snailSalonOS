@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { RotateCcw, Sun, Moon, ShieldCheck, Scissors, Clock } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
 import { DEMO_USERS } from '../../data/mockData';
@@ -32,6 +32,10 @@ export const SettingsModule: React.FC = () => {
 
   const [form, setForm] = useState(data.settings);
   const [confirmReset, setConfirmReset] = useState(false);
+
+  useEffect(() => {
+    setForm(data.settings);
+  }, [data.settings]);
 
   return (
     <div className="space-y-6 animate-fade-in max-w-4xl">
@@ -114,8 +118,15 @@ export const SettingsModule: React.FC = () => {
             </label>
             <input
               type="number"
+              min={0}
+              max={100}
               value={form.vatRate}
-              onChange={(e) => setForm({ ...form, vatRate: Number(e.target.value) })}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  vatRate: Math.min(100, Math.max(0, Number(e.target.value) || 0)),
+                })
+              }
               className={InputClass}
             />
           </div>
@@ -125,8 +136,11 @@ export const SettingsModule: React.FC = () => {
             </label>
             <input
               type="number"
+              min={0}
               value={form.bookingBufferMin}
-              onChange={(e) => setForm({ ...form, bookingBufferMin: Number(e.target.value) })}
+              onChange={(e) =>
+                setForm({ ...form, bookingBufferMin: Math.max(0, Number(e.target.value) || 0) })
+              }
               className={InputClass}
             />
           </div>

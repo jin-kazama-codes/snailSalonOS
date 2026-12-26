@@ -22,6 +22,7 @@ import {
   getTodayISO,
 } from '../../utils/format';
 import {
+  EmptyState,
   GlassCard,
   InputClass,
   Modal,
@@ -473,6 +474,17 @@ export const CashflowModule: React.FC = () => {
                 </tbody>
               </table>
             </div>
+            {filteredPayments.length === 0 && (
+              <EmptyState
+                icon={<Download className="w-5 h-5" />}
+                title={language === 'de' ? 'Keine Zahlungen gefunden' : 'No payments found'}
+                description={
+                  language === 'de'
+                    ? 'Für diesen Filter liegen keine Buchungen vor.'
+                    : 'No transactions match this payment method filter.'
+                }
+              />
+            )}
           </GlassCard>
         </div>
       )}
@@ -525,6 +537,17 @@ export const CashflowModule: React.FC = () => {
               </tbody>
             </table>
           </div>
+          {data.expenses.length === 0 && (
+            <EmptyState
+              icon={<Trash2 className="w-5 h-5" />}
+              title={language === 'de' ? 'Keine Ausgaben erfasst' : 'No expenses recorded'}
+              description={
+                language === 'de'
+                  ? 'Erfassen Sie eine Ausgabe, um sie hier zu verfolgen.'
+                  : 'Record an expense to track salon costs here.'
+              }
+            />
+          )}
         </GlassCard>
       )}
 
@@ -561,7 +584,9 @@ export const CashflowModule: React.FC = () => {
                 type="number"
                 min={0}
                 value={entryForm.amount}
-                onChange={(e) => setEntryForm({ ...entryForm, amount: Number(e.target.value) })}
+                onChange={(e) =>
+                  setEntryForm({ ...entryForm, amount: Math.max(0, Number(e.target.value) || 0) })
+                }
                 className={InputClass}
               />
             </div>
@@ -633,7 +658,12 @@ export const CashflowModule: React.FC = () => {
             <SecondaryButton onClick={() => setModalType(null)}>
               {t.common.cancel}
             </SecondaryButton>
-            <PrimaryButton onClick={handleSaveEntry}>{t.common.save}</PrimaryButton>
+            <PrimaryButton
+              onClick={handleSaveEntry}
+              disabled={!entryForm.title.trim() || entryForm.amount <= 0}
+            >
+              {t.common.save}
+            </PrimaryButton>
           </div>
         </div>
       </Modal>

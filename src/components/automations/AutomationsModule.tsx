@@ -324,31 +324,39 @@ export const AutomationsModule: React.FC = () => {
                 ? `Empfohlene freie Zeitfenster für morgen (${formatDate(tomorrow, 'de', 'short')})`
                 : `Suggested open 60-min slots for tomorrow (${formatDate(tomorrow, 'en', 'short')})`}
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {suggestedSlots.map((slot) => (
-                <button
-                  key={`${slot.time}-${slot.proId}`}
-                  type="button"
-                  onClick={() =>
-                    openNewBookingWithDefaults({
-                      date: tomorrow,
-                      startTime: slot.time,
-                      professionalId: slot.proId,
-                      workstationId: slot.seatId,
-                    })
-                  }
-                  className="p-2.5 rounded-xl glass-subtle text-left hover:bg-white/90 dark:hover:bg-white/10 transition-colors cursor-pointer"
-                >
-                  <p className="text-xs font-mono-num font-semibold text-[#231f1d] dark:text-[#f3eee8] inline-flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-[#6e5c7e] dark:text-[#d3b88f]" />
-                    {slot.time}
-                  </p>
-                  <p className="text-[11px] text-[#5c534c] dark:text-[#bfb5ab] truncate mt-0.5">
-                    {slot.proName}
-                  </p>
-                </button>
-              ))}
-            </div>
+            {suggestedSlots.length === 0 ? (
+              <p className="text-xs text-[#786f67] dark:text-[#9b9187] p-3 rounded-xl glass-subtle">
+                {isDe
+                  ? 'Für morgen sind aktuell alle 60-Minuten-Fenster belegt.'
+                  : 'All 60-minute windows for tomorrow are currently booked.'}
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {suggestedSlots.map((slot) => (
+                  <button
+                    key={`${slot.time}-${slot.proId}`}
+                    type="button"
+                    onClick={() =>
+                      openNewBookingWithDefaults({
+                        date: tomorrow,
+                        startTime: slot.time,
+                        professionalId: slot.proId,
+                        workstationId: slot.seatId,
+                      })
+                    }
+                    className="p-2.5 rounded-xl glass-subtle text-left hover:bg-white/90 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                  >
+                    <p className="text-xs font-mono-num font-semibold text-[#231f1d] dark:text-[#f3eee8] inline-flex items-center gap-1">
+                      <Clock className="w-3 h-3 text-[#6e5c7e] dark:text-[#d3b88f]" />
+                      {slot.time}
+                    </p>
+                    <p className="text-[11px] text-[#5c534c] dark:text-[#bfb5ab] truncate mt-0.5">
+                      {slot.proName}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </GlassCard>
       </div>

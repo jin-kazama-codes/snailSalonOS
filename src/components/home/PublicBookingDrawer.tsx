@@ -636,6 +636,13 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                 );
               })}
             </div>
+            {availableSlots.every((s) => !s.available) && (
+              <p className="mt-2.5 text-xs text-[#9e4747] dark:text-[#e59898]">
+                {isDe
+                  ? 'An diesem Tag sind keine Termine frei. Bitte wählen Sie ein anderes Datum oder eine andere Fachkraft.'
+                  : 'No open slots on this date. Please choose another date or select any available specialist.'}
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -734,6 +741,12 @@ export const PublicBookingDrawer: React.FC<Props> = ({
               <input
                 value={promoInput}
                 onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleApplyPromo();
+                  }
+                }}
                 placeholder="LUMIERE15"
                 className={`${InputClass} font-mono-num uppercase`}
               />

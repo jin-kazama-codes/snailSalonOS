@@ -238,10 +238,14 @@ export const BookingModal: React.FC = () => {
         open={quickBookingOpen}
         onClose={close}
         title={editingAppointment ? t.booking.editBooking : t.booking.newBooking}
-        subtitle={`${totalDuration} ${t.common.minutes} · ${formatCurrency(
-          Math.max(0, totalPrice - discount),
-          language
-        )}`}
+        subtitle={
+          isAdmin
+            ? `${totalDuration} ${t.common.minutes} · ${formatCurrency(
+                Math.max(0, totalPrice - discount),
+                language
+              )}`
+            : `${totalDuration} ${t.common.minutes}`
+        }
         widthClass="max-w-xl"
         footer={
           <div className="flex items-center justify-between gap-3">
@@ -389,7 +393,7 @@ export const BookingModal: React.FC = () => {
                         {language === 'de' ? s.nameDe : s.nameEn}
                       </span>
                       <span className="font-mono-num opacity-85 whitespace-nowrap shrink-0">
-                        {s.durationMin}m · {formatCurrency(s.price, language)}
+                        {isAdmin ? `${s.durationMin}m · ${formatCurrency(s.price, language)}` : `${s.durationMin}m`}
                       </span>
                     </button>
                   );
@@ -398,7 +402,7 @@ export const BookingModal: React.FC = () => {
           </div>
 
           {/* Auto-Calculated Summary Strip */}
-          <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl glass-subtle">
+          <div className={`grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-3 p-3.5 rounded-xl glass-subtle`}>
             <div>
               <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
                 {t.common.duration} ({t.booking.autoCalculated})
@@ -407,14 +411,16 @@ export const BookingModal: React.FC = () => {
                 {totalDuration} {t.common.minutes}
               </p>
             </div>
-            <div>
-              <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
-                {t.common.price} ({t.booking.autoCalculated})
-              </p>
-              <p className="font-mono-num text-base font-medium text-[#231f1d] dark:text-[#f3eee8]">
-                {formatCurrency(Math.max(0, totalPrice - discount), language)}
-              </p>
-            </div>
+            {isAdmin && (
+              <div>
+                <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                  {t.common.price} ({t.booking.autoCalculated})
+                </p>
+                <p className="font-mono-num text-base font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                  {formatCurrency(Math.max(0, totalPrice - discount), language)}
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Professional & Workstation */}
@@ -492,7 +498,7 @@ export const BookingModal: React.FC = () => {
           </div>
 
           {/* Status & Payment */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className={`grid grid-cols-1 ${isAdmin ? 'sm:grid-cols-2' : ''} gap-3.5`}>
             <div>
               <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
                 {t.common.status}
@@ -509,22 +515,24 @@ export const BookingModal: React.FC = () => {
                 ))}
               </select>
             </div>
-            <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
-                {t.booking.paymentStatus}
-              </label>
-              <select
-                value={paymentStatus}
-                onChange={(e) => setPaymentStatus(e.target.value as PaymentStatus)}
-                className={InputClass}
-              >
-                {(Object.keys(t.status.payment) as PaymentStatus[]).map((ps) => (
-                  <option key={ps} value={ps}>
-                    {t.status.payment[ps]}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {isAdmin && (
+              <div>
+                <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+                  {t.booking.paymentStatus}
+                </label>
+                <select
+                  value={paymentStatus}
+                  onChange={(e) => setPaymentStatus(e.target.value as PaymentStatus)}
+                  className={InputClass}
+                >
+                  {(Object.keys(t.status.payment) as PaymentStatus[]).map((ps) => (
+                    <option key={ps} value={ps}>
+                      {t.status.payment[ps]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
 
           {isAdmin && (
@@ -554,7 +562,9 @@ export const BookingModal: React.FC = () => {
                   min={0}
                   max={totalPrice}
                   value={discount}
-                  onChange={(e) => setDiscount(Math.max(0, Number(e.target.value)))}
+                  onChange={(e) =>
+                    setDiscount(Math.min(totalPrice, Math.max(0, Number(e.target.value) || 0)))
+                  }
                   className={InputClass}
                 />
               </div>

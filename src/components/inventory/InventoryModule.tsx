@@ -12,6 +12,7 @@ import { useSalon } from '../../context/SalonContext';
 import { InventoryCategory, InventoryMovement, InventoryProduct } from '../../types';
 import { formatCurrency, formatDate, localizeUnit } from '../../utils/format';
 import {
+  EmptyState,
   GlassCard,
   InputClass,
   Modal,
@@ -262,7 +263,20 @@ export const InventoryModule: React.FC = () => {
       </div>
 
       {/* Product Grid with Exact Visuals */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      {filtered.length === 0 ? (
+        <GlassCard>
+          <EmptyState
+            icon={<Search className="w-5 h-5" />}
+            title={language === 'de' ? 'Keine Produkte gefunden' : 'No products found'}
+            description={
+              language === 'de'
+                ? 'Passen Sie Suche oder Filter an.'
+                : 'Adjust your search or category filter.'
+            }
+          />
+        </GlassCard>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {filtered.map((p) => {
           const isOut = p.stock === 0;
           const isLow = p.stock > 0 && p.stock <= p.minStock;
@@ -378,7 +392,8 @@ export const InventoryModule: React.FC = () => {
             </GlassCard>
           );
         })}
-      </div>
+        </div>
+      )}
 
       {/* Add/Edit Product Modal */}
       <Modal
@@ -447,8 +462,11 @@ export const InventoryModule: React.FC = () => {
               </label>
               <input
                 type="number"
+                min={0}
                 value={prodForm.stock}
-                onChange={(e) => setProdForm({ ...prodForm, stock: Number(e.target.value) })}
+                onChange={(e) =>
+                  setProdForm({ ...prodForm, stock: Math.max(0, Number(e.target.value) || 0) })
+                }
                 className={InputClass}
               />
             </div>
@@ -458,8 +476,11 @@ export const InventoryModule: React.FC = () => {
               </label>
               <input
                 type="number"
+                min={0}
                 value={prodForm.minStock}
-                onChange={(e) => setProdForm({ ...prodForm, minStock: Number(e.target.value) })}
+                onChange={(e) =>
+                  setProdForm({ ...prodForm, minStock: Math.max(0, Number(e.target.value) || 0) })
+                }
                 className={InputClass}
               />
             </div>
@@ -469,10 +490,14 @@ export const InventoryModule: React.FC = () => {
               </label>
               <input
                 type="number"
+                min={0}
                 step="0.5"
                 value={prodForm.purchasePrice}
                 onChange={(e) =>
-                  setProdForm({ ...prodForm, purchasePrice: Number(e.target.value) })
+                  setProdForm({
+                    ...prodForm,
+                    purchasePrice: Math.max(0, Number(e.target.value) || 0),
+                  })
                 }
                 className={InputClass}
               />
@@ -483,10 +508,14 @@ export const InventoryModule: React.FC = () => {
               </label>
               <input
                 type="number"
+                min={0}
                 step="0.5"
                 value={prodForm.sellingPrice}
                 onChange={(e) =>
-                  setProdForm({ ...prodForm, sellingPrice: Number(e.target.value) })
+                  setProdForm({
+                    ...prodForm,
+                    sellingPrice: Math.max(0, Number(e.target.value) || 0),
+                  })
                 }
                 className={InputClass}
               />
@@ -521,7 +550,7 @@ export const InventoryModule: React.FC = () => {
                   deleteInventoryProduct(editingProd.id);
                   setProdModalOpen(false);
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#a94d4d] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#a94d4d] dark:text-[#e59898] hover:underline"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {t.common.delete}
@@ -533,7 +562,12 @@ export const InventoryModule: React.FC = () => {
               <SecondaryButton onClick={() => setProdModalOpen(false)}>
                 {t.common.cancel}
               </SecondaryButton>
-              <PrimaryButton onClick={saveProduct}>{t.common.save}</PrimaryButton>
+              <PrimaryButton
+                onClick={saveProduct}
+                disabled={!prodForm.nameDe.trim() && !prodForm.nameEn.trim()}
+              >
+                {t.common.save}
+              </PrimaryButton>
             </div>
           </div>
         </div>
@@ -603,7 +637,12 @@ export const InventoryModule: React.FC = () => {
               <SecondaryButton onClick={() => setStockModal(null)}>
                 {t.common.cancel}
               </SecondaryButton>
-              <PrimaryButton onClick={submitStock}>{t.common.save}</PrimaryButton>
+              <PrimaryButton
+                onClick={submitStock}
+                disabled={stockModal.type !== 'adjustment' && stockQty <= 0}
+              >
+                {t.common.save}
+              </PrimaryButton>
             </div>
           </div>
         )}

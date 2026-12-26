@@ -340,7 +340,11 @@ export const ProfessionalsModule: React.FC = () => {
                           className="w-full rounded-xl px-3 py-1.5 text-xs bg-white/75 dark:bg-black/30 border border-black/10 dark:border-white/12 text-[#231f1d] dark:text-[#f3eee8]"
                         >
                           {(Object.keys(t.status.workstation) as WorkstationStatus[]).map((st) => (
-                            <option key={st} value={st} className="text-[#231f1d]">
+                            <option
+                              key={st}
+                              value={st}
+                              className="bg-white text-[#231f1d] dark:bg-[#24201e] dark:text-[#f3eee8]"
+                            >
                               {t.status.workstation[st]}
                             </option>
                           ))}
@@ -646,7 +650,9 @@ export const ProfessionalsModule: React.FC = () => {
               <SecondaryButton onClick={() => setWsModalOpen(false)}>
                 {t.common.cancel}
               </SecondaryButton>
-              <PrimaryButton onClick={handleSaveWs}>{t.common.save}</PrimaryButton>
+              <PrimaryButton onClick={handleSaveWs} disabled={!wsName.trim()}>
+                {t.common.save}
+              </PrimaryButton>
             </div>
           </div>
         </div>

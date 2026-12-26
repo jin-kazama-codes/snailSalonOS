@@ -268,8 +268,8 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
 
       return {
         content: de
-          ? `In den letzten 30 Tagen hat Atelier Lumière ${formatCurrency(last30, 'de')} Umsatz generiert (${diff >= 0 ? '+' : ''}${diff}% in den letzten 14 Tagen ggü. Vorzeitraum). Spitzenreiter ist ${byPro[0]?.name} mit ${formatCurrency(byPro[0]?.value || 0, 'de')}.`
-          : `Over the last 30 days, Atelier Lumière generated ${formatCurrency(last30, 'en')} (${diff >= 0 ? '+' : ''}${diff}% trend vs the prior two weeks). Top earner is ${byPro[0]?.name} with ${formatCurrency(byPro[0]?.value || 0, 'en')}.`,
+          ? `In den letzten 30 Tagen hat ${data.settings.salonName} ${formatCurrency(last30, 'de')} Umsatz generiert (${diff >= 0 ? '+' : ''}${diff}% in den letzten 14 Tagen ggü. Vorzeitraum). Spitzenreiter ist ${byPro[0]?.name} mit ${formatCurrency(byPro[0]?.value || 0, 'de')}.`
+          : `Over the last 30 days, ${data.settings.salonName} generated ${formatCurrency(last30, 'en')} (${diff >= 0 ? '+' : ''}${diff}% trend vs the prior two weeks). Top earner is ${byPro[0]?.name} with ${formatCurrency(byPro[0]?.value || 0, 'en')}.`,
         chartTitle: t.cashflow.revenueByPro,
         chartUnit: '€',
         chartData: byPro,
@@ -442,8 +442,9 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
 
   const executeAction = (msgId: string, action: PendingAIAction) => {
     const p = action.payload;
+    let succeeded = true;
     if (action.type === 'create_booking') {
-      addAppointment({
+      const created = addAppointment({
         customerId: String(p.customerId),
         professionalId: String(p.professionalId),
         serviceIds: p.serviceIds as string[],
@@ -457,10 +458,11 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
         paymentStatus: 'pending',
         notes: 'Created via Atelier AI Assistant',
       });
+      succeeded = Boolean(created);
     } else if (action.type === 'cancel_booking') {
       updateAppointmentStatus(String(p.appointmentId), 'cancelled');
     } else if (action.type === 'reschedule_booking') {
-      updateAppointment(String(p.appointmentId), {
+      succeeded = updateAppointment(String(p.appointmentId), {
         date: String(p.date),
         startTime: String(p.startTime),
       });
@@ -494,6 +496,8 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
         'Restock via AI Assistant'
       );
     }
+
+    if (!succeeded) return;
 
     setMessages((prev) =>
       prev.map((m) =>
@@ -633,6 +637,13 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
                       <XAxis dataKey="name" tick={{ fill: axisColor, fontSize: 10 }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fill: axisColor, fontSize: 10 }} axisLine={false} tickLine={false} />
                       <Tooltip
+                        contentStyle={{
+                          backgroundColor: theme === 'dark' ? '#26211f' : '#fffcf8',
+                          borderColor: theme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(120,106,94,0.2)',
+                          borderRadius: '10px',
+                          fontSize: '12px',
+                          color: theme === 'dark' ? '#f3eee8' : '#231f1d',
+                        }}
                         formatter={(v: unknown) =>
                           msg.chartUnit === '€' ? formatCurrency(Number(v), language) : String(v)
                         }

@@ -54,11 +54,18 @@ export const ProDashboard: React.FC = () => {
   }, [data.appointments, pro.id, today]);
 
   const statusOpts: ProAvailabilityStatus[] = ['available', 'busy', 'on_break', 'off_duty'];
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12
+      ? t.dashboard.greetingMorning
+      : hour < 18
+      ? t.dashboard.greetingAfternoon
+      : t.dashboard.greetingEvening;
 
   return (
     <div className="space-y-6 animate-fade-in">
       <SectionHeader
-        title={`${t.dashboard.greetingAfternoon}, ${pro.name.split(' ')[0]}`}
+        title={`${greeting}, ${pro.name.split(' ')[0]}`}
         subtitle={`${formatDate(today, language, 'long')} · ${t.dashboard.subtitlePro}`}
         actions={
           <div className="flex items-center p-1 rounded-xl glass-subtle">
@@ -169,7 +176,9 @@ export const ProDashboard: React.FC = () => {
                     )}
 
                     <div className="flex flex-wrap gap-2">
-                      {nextApt.status === 'confirmed' && (
+                      {(nextApt.status === 'new_request' ||
+                        nextApt.status === 'confirmed' ||
+                        nextApt.status === 'checked_in') && (
                         <button
                           onClick={() => updateAppointmentStatus(nextApt.id, 'in_progress')}
                           className="px-4 py-2 rounded-xl text-xs font-medium bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1d1917]"

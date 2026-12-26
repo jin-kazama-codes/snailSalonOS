@@ -350,7 +350,11 @@ export const BookingsModule: React.FC<{
                             className={`rounded-lg px-2 py-1 text-[11px] font-medium bg-transparent border border-[#786a5e]/20 dark:border-white/15 ${st.text}`}
                           >
                             {(Object.keys(t.status.booking) as BookingStatus[]).map((s) => (
-                              <option key={s} value={s} className="text-[#231f1d]">
+                              <option
+                                key={s}
+                                value={s}
+                                className="bg-white text-[#231f1d] dark:bg-[#24201e] dark:text-[#f3eee8]"
+                              >
                                 {t.status.booking[s]}
                               </option>
                             ))}

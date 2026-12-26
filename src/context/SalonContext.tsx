@@ -202,12 +202,12 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   useEffect(() => {
     localStorage.setItem(STORAGE_THEME_KEY, theme);
-    if (theme === 'dark') {
+    if (theme === 'dark' && appSurface !== 'salonos') {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
-  }, [theme]);
+  }, [theme, appSurface]);
 
   const showToast = (message: string, tone: ToastMessage['tone'] = 'success') => {
     const id = `toast-${Date.now()}`;
@@ -545,10 +545,17 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const deleteWorkstation = (id: string) => {
-    setData((prev) => ({
-      ...prev,
-      workstations: prev.workstations.filter((w) => w.id !== id),
-    }));
+    setData((prev) => {
+      const remaining = prev.workstations.filter((w) => w.id !== id);
+      const fallbackId = remaining[0]?.id || '';
+      return {
+        ...prev,
+        workstations: remaining,
+        professionals: prev.professionals.map((p) =>
+          p.assignedWorkstationId === id ? { ...p, assignedWorkstationId: fallbackId } : p
+        ),
+      };
+    });
     showToast(t.common.deletedSuccess, 'info');
   };
 
