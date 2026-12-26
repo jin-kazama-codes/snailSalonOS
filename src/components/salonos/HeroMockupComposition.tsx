@@ -5,6 +5,7 @@ import {
   Check,
   Clock,
   MessageSquare,
+  Play,
   Send,
   TrendingUp,
 } from 'lucide-react';
@@ -94,6 +95,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ locale, onBookDemo }) 
             >
               {UI_COPY.hero.secondaryCta[locale]}
             </button>
+            <a
+              href="#video"
+              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl text-sm font-semibold text-[#514842] hover:text-[#1f1b19] hover:bg-white/60 transition-all whitespace-nowrap"
+            >
+              <Play className="w-3.5 h-3.5 fill-current text-[#665378]" />
+              <span>{locale === 'de' ? 'Promo-Video' : 'Promo Video'}</span>
+            </a>
           </div>
 
           <p className="mt-5 text-xs text-[#70665e]">

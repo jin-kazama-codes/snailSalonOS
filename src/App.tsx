@@ -3,6 +3,7 @@ import { SalonProvider, useSalon } from './context/SalonContext';
 import { LegalDocKey, Locale, PackageId } from './config/salonosConfig';
 import { SalonOSNavbar } from './components/salonos/SalonOSNavbar';
 import { HeroSection } from './components/salonos/HeroMockupComposition';
+import { PromoVideoSection } from './components/salonos/PromoVideoSection';
 import { ProductOverviewSection } from './components/salonos/ProductOverviewSection';
 import { AIAgentEcosystemSection } from './components/salonos/AIAgentEcosystemSection';
 import { PricingSection } from './components/salonos/PricingSection';
@@ -57,6 +58,7 @@ const SalonOSMarketingView: React.FC = () => {
 
       <main>
         <HeroSection locale={locale} onBookDemo={() => enterCrmDemo('dashboard')} />
+        <PromoVideoSection locale={locale} onExploreDemo={() => enterCrmDemo('dashboard')} />
         <ProductOverviewSection locale={locale} />
         <AIAgentEcosystemSection
           locale={locale}
