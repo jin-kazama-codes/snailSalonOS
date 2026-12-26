@@ -139,6 +139,62 @@ export function localizeCity(city: string, lang: Language): string {
   return city.replace(/München/g, 'Munich');
 }
 
+const CUSTOMER_NOTES_PAIRS: Array<[string, string]> = [
+  ['Bevorzugt kühles Blond, trinkt Hafer-Cappuccino.', 'Prefers cool blonde tones, drinks oat cappuccino.'],
+  ['Empfindliche Haut, keine Duftstoffe im Gesicht.', 'Sensitive skin, fragrance-free facial products only.'],
+  ['Stammkundin seit 2022.', 'Regular guest since 2022.'],
+  ['Mag warmen Ingwertee vor der Massage.', 'Enjoys warm ginger tea before massage.'],
+  ['Bevorzugt Beratung auf Englisch.', 'Prefers English consultations.'],
+  ['Wünscht weiche Übergänge ohne harte Linien.', 'Prefers soft blends without harsh lines.'],
+  ['Nude-Töne bevorzugt (Rosewood 04).', 'Prefers nude nail tones (Rosewood 04).'],
+  ['Alle 6 Wochen Ansatzfarbe.', 'Root touch-up every 6 weeks.'],
+  ['Bucht häufig freitags vor Events.', 'Often books Fridays ahead of events.'],
+  ['Interessiert an Retinol-Pflegeserie.', 'Interested in the retinol skincare line.'],
+  ['Liebt ruhige Termine am Vormittag.', 'Loves quiet morning appointments.'],
+  ['Schulterverspannung links beachten.', 'Note tension in left shoulder.'],
+  ['Balayage Auffrischung ca. alle 4 Monate.', 'Balayage refresh roughly every 4 months.'],
+  ['Bucht regelmäßig Kombi-Pakete.', 'Regularly books treatment bundles.'],
+  ['Kurz an den Seiten, oben etwas Länge.', 'Short on the sides, a bit of length on top.'],
+  ['Kommt immer ab 16:30 Uhr.', 'Always visits from 16:30 onwards.'],
+  ['Allergisch auf stark parfümierte Öle.', 'Allergic to heavily scented oils.'],
+  ['Warmer Schokoladenton Rezeptur #4B.', 'Warm chocolate tone formula #4B.'],
+  ['Kombiniert gern mit Fußmassage.', 'Likes to add a foot massage.'],
+  ['Stammkunde bei Maximilian.', 'Regular client of Maximilian.'],
+  ['Geschenkgutschein-Liebhaberin.', 'Frequent gift voucher buyer.'],
+  ['Reist häufig zwischen Zürich und München.', 'Travels frequently between Zurich and Munich.'],
+  ['Bevorzugt kurze eckige Form.', 'Prefers short square nail shape.'],
+  ['Keine Duftwachse beim Finish.', 'No scented waxes during finishing.'],
+  ['Lockiges Haar — nur trocken schneiden.', 'Curly hair — dry cut only.'],
+  ['Bucht vor Urlaubsreisen.', 'Books ahead of holidays.'],
+  ['Mag sanfte Beach Waves.', 'Loves soft beach waves.'],
+  ['Alle 4 Wochen fest eingeplant.', 'Scheduled regularly every 4 weeks.'],
+  ['Fokus auf Pigmentflecken-Reduktion.', 'Focus on pigmentation reduction.'],
+  ['Braut-Termin im Sommer geplant.', 'Bridal appointment planned for summer.'],
+  ['Sehr dankbar für pünktliche Termine.', 'Very appreciative of on-time appointments.'],
+  ['Bevorzugt entspannte Abendtermine.', 'Prefers evening relaxation slots.'],
+  ['Kurzes Beratungsgespräch vorab.', 'Brief consultation beforehand.'],
+  ['Kommt gern sonnabends vormittags.', 'Likes Saturday morning slots.'],
+  ['Wünscht vegane Farbprodukte.', 'Requests vegan colour products.'],
+  ['Mag minimalistisches Nageldesign.', 'Likes minimalist nail design.'],
+  ['Regelmäßiger Business-Kunde.', 'Regular business client.'],
+  ['Seit Eröffnung im Salon.', 'Client since opening day.'],
+  ['Studentin, liebt curtain bangs.', 'Student, loves curtain bangs.'],
+  ['Bucht immer 2 Behandlungen direkt hintereinander.', 'Always books 2 treatments back-to-back.'],
+  ['Schneller Termin zur Mittagszeit.', 'Quick appointment around lunchtime.'],
+  ['Reagiert empfindlich auf Hitze.', 'Sensitive to high heat.'],
+  ['Lässt sich gern neue Seren zeigen.', 'Enjoys discovering new serums.'],
+  ['Geschenk-Abo für Partnerin gebucht.', 'Booked a gift subscription for his partner.'],
+];
+
+const CUSTOMER_NOTES_DE_TO_EN = new Map(CUSTOMER_NOTES_PAIRS);
+const CUSTOMER_NOTES_EN_TO_DE = new Map(CUSTOMER_NOTES_PAIRS.map(([de, en]) => [en, de]));
+
+export function localizeCustomerNotes(notes: string | undefined, lang: Language): string {
+  if (!notes) return '';
+  if (lang === 'en') return CUSTOMER_NOTES_DE_TO_EN.get(notes) || notes;
+  return CUSTOMER_NOTES_EN_TO_DE.get(notes) || notes;
+}
+
 export function downloadCSV(filename: string, headers: string[], rows: Array<Array<string | number>>) {
   const escape = (v: string | number) => {
     const s = String(v ?? '');

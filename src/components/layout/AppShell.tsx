@@ -26,6 +26,8 @@ import {
   Bot,
   TrendingUp,
   Layers,
+  Tag,
+  BarChart3,
 } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
 import { DEMO_USERS } from '../../data/mockData';
@@ -34,11 +36,13 @@ import { Avatar } from '../common/UI';
 
 const ADMIN_NAV: Array<{ id: NavRoute; icon: React.ComponentType<{ className?: string }> }> = [
   { id: 'dashboard', icon: LayoutDashboard },
+  { id: 'insights', icon: BarChart3 },
   { id: 'bookings', icon: ClipboardList },
   { id: 'calendar', icon: CalendarDays },
   { id: 'professionals', icon: Users },
   { id: 'customers', icon: UserRound },
   { id: 'services', icon: Scissors },
+  { id: 'offers', icon: Tag },
   { id: 'inventory', icon: Package },
   { id: 'cashflow', icon: Wallet },
   { id: 'automations', icon: Bot },
@@ -125,7 +129,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     <div className="flex flex-col h-full">
       {/* Brand Lockup */}
       <div
-        className={`flex items-center justify-between gap-2 px-4 h-16 border-b border-[#786a5e]/12 dark:border-white/8 shrink-0 ${
+        className={`flex items-center justify-between gap-2 px-4 h-16 border-b border-[#294438]/12 dark:border-white/8 shrink-0 ${
           !isMobile && collapsed ? 'justify-center px-2' : ''
         }`}
       >
@@ -133,13 +137,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           onClick={() => handleNavClick(isAdmin ? 'dashboard' : 'my_dashboard')}
           className="flex items-center gap-2.5 min-w-0 text-left"
         >
-          <div className="w-8 h-8 rounded-xl bg-[#2d2622] dark:bg-[#d3b88f] flex items-center justify-center shrink-0">
-            <span className="font-display text-lg font-semibold text-[#faf6f0] dark:text-[#1d1917] leading-none">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#087D57] via-[#101B16] to-[#D99A18] dark:from-[#20D995] dark:via-[#101B16] dark:to-[#FFB020] flex items-center justify-center shrink-0 border border-[#20D995]/30">
+            <span className="font-display text-lg font-bold text-[#F4F7F3] leading-none">
               A
             </span>
           </div>
           {(isMobile || !collapsed) && (
-            <span className="font-display text-[22px] font-semibold tracking-tight text-[#231f1d] dark:text-[#f3eee8] whitespace-nowrap truncate">
+            <span className="font-display text-[20px] font-bold tracking-tight text-[#17251D] dark:text-[#F4F7F3] whitespace-nowrap truncate">
               {data.settings.salonName || t.brand}
             </span>
           )}
@@ -147,7 +151,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         {isMobile && (
           <button
             onClick={() => setMobileMenuOpen(false)}
-            className="p-2 rounded-xl text-[#786f67] hover:bg-black/5 dark:hover:bg-white/10"
+            className="p-2 rounded-xl text-[#718078] dark:text-[#9BAFA2] hover:bg-black/5 dark:hover:bg-white/10"
             aria-label={t.common.close}
           >
             <X className="w-4 h-4" />
@@ -165,10 +169,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               key={item.id}
               onClick={() => handleNavClick(item.id)}
               title={!isMobile && collapsed ? t.nav[item.id] : undefined}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap cursor-pointer border ${
                 active
-                  ? 'bg-[#2d2622] text-[#f9f6f1] dark:bg-[#d3b88f] dark:text-[#1b1715]'
-                  : 'text-[#5c534c] dark:text-[#bfb5ab] hover:bg-[#ebe4d9]/70 dark:hover:bg-white/8 hover:text-[#231f1d] dark:hover:text-[#f3eee8]'
+                  ? 'bg-[#FFF6E0] text-[#9A6B0A] border-[#D99A18]/35 dark:bg-[#FFB020]/14 dark:text-[#FFB020] dark:border-[#FFB020]/35 dark:shadow-[0_0_20px_-8px_rgba(255,176,32,0.6)] font-semibold'
+                  : 'border-transparent text-[#4A5A51] dark:text-[#9BAFA2] hover:bg-[#EAF0E6] dark:hover:bg-[#17271F] hover:text-[#17251D] dark:hover:text-[#F4F7F3]'
               } ${!isMobile && collapsed ? 'justify-center px-0' : ''}`}
             >
               <Icon className="w-[18px] h-[18px] shrink-0" />
@@ -179,14 +183,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       </nav>
 
       {/* Sidebar Bottom Controls */}
-      <div className="p-3 border-t border-[#786a5e]/12 dark:border-white/8 space-y-2 shrink-0">
+      <div className="p-3 border-t border-[#294438]/12 dark:border-white/8 space-y-2 shrink-0">
         {!isMobile && (
           <button
             onClick={() => setCollapsed((c) => !c)}
-            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#786f67] dark:text-[#9b9187] hover:bg-black/5 dark:hover:bg-white/5 transition-colors ${
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#718078] dark:text-[#9BAFA2] hover:bg-black/5 dark:hover:bg-white/5 transition-colors ${
               collapsed ? 'justify-center px-0' : ''
             }`}
-            aria-label="Toggle sidebar"
+            aria-label={language === 'de' ? 'Seitenleiste umschalten' : 'Toggle sidebar'}
           >
             {collapsed ? (
               <PanelLeftOpen className="w-4 h-4" />
@@ -207,10 +211,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <Avatar name={user.name} src={user.avatar} color={user.avatarColor} size="sm" />
           {(isMobile || !collapsed) && (
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate">
+              <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate">
                 {user.name}
               </p>
-              <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] truncate">
+              <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] truncate">
                 {isAdmin ? t.settings.adminRole : t.settings.proRole}
               </p>
             </div>
@@ -235,7 +239,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="absolute inset-0 bg-[#1a1614]/40 dark:bg-black/60 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[#080D0B]/40 dark:bg-black/60 backdrop-blur-[2px]"
             onClick={() => setMobileMenuOpen(false)}
           />
           <aside className="relative w-[264px] max-w-[82vw] h-full glass-panel-strong animate-fade-in">
@@ -251,17 +255,17 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-[#5c534c] dark:text-[#c9bfb5] hover:bg-black/5 dark:hover:bg-white/10"
-              aria-label="Open menu"
+              className="lg:hidden p-2 rounded-xl text-[#4A5A51] dark:text-[#9BAFA2] hover:bg-black/5 dark:hover:bg-white/10"
+              aria-label={language === 'de' ? 'Menü öffnen' : 'Open menu'}
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="min-w-0 flex items-center gap-2 text-sm">
-              <span className="text-[#786f67] dark:text-[#9b9187] hidden sm:inline truncate">
+              <span className="text-[#718078] dark:text-[#9BAFA2] hidden sm:inline truncate">
                 {data.settings.salonName}
               </span>
-              <span className="text-[#b8aea3] dark:text-white/20 hidden sm:inline">/</span>
-              <span className="font-medium text-[#231f1d] dark:text-[#f3eee8] whitespace-nowrap truncate">
+              <span className="text-[#9BAFA2]/60 dark:text-white/20 hidden sm:inline">/</span>
+              <span className="font-medium text-[#17251D] dark:text-[#F4F7F3] whitespace-nowrap truncate">
                 {t.nav[activeRoute]}
               </span>
             </div>
@@ -271,23 +275,23 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             <button
               type="button"
               onClick={() => setAppSurface('salonos')}
-              className="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium glass-subtle text-[#231f1d] dark:text-[#f3eee8] hover:bg-white/90 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium glass-subtle text-[#17251D] dark:text-[#F4F7F3] hover:bg-white/90 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Layers className="w-3.5 h-3.5 text-[#6e5c7e] dark:text-[#d3b88f]" />
+              <Layers className="w-3.5 h-3.5 text-[#087D57] dark:text-[#FFB020]" />
               SalonOS
             </button>
             <button
               type="button"
               onClick={() => setPreviewHome(true)}
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium glass-subtle text-[#231f1d] dark:text-[#f3eee8] hover:bg-white/90 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium glass-subtle text-[#17251D] dark:text-[#F4F7F3] hover:bg-white/90 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Globe className="w-3.5 h-3.5 text-[#6e5c7e] dark:text-[#d3b88f]" />
+              <Globe className="w-3.5 h-3.5 text-[#087D57] dark:text-[#FFB020]" />
               {language === 'de' ? 'Website' : 'Salon Website'}
             </button>
             {isAdmin && (
               <button
                 onClick={() => openNewBookingWithDefaults()}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-[#2d2622] text-[#faf6f0] hover:bg-[#3e352f] dark:bg-[#d3b88f] dark:text-[#1c1816] dark:hover:bg-[#e0c8a4] transition-colors whitespace-nowrap shrink-0"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold btn-amber-glow transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 {t.booking.newBooking}
@@ -298,20 +302,20 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             <div className="flex items-center p-0.5 rounded-xl glass-subtle">
               <button
                 onClick={() => setLanguage('de')}
-                className={`px-2 py-1 text-xs font-medium rounded-lg transition-colors ${
+                className={`px-2 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                   language === 'de'
-                    ? 'bg-white dark:bg-[#3c3531] text-[#231f1d] dark:text-[#f3eee8] shadow-xs'
-                    : 'text-[#786f67] dark:text-[#9b9187]'
+                    ? 'bg-white dark:bg-[#20D995]/20 text-[#17251D] dark:text-[#F4F7F3] shadow-xs'
+                    : 'text-[#718078] dark:text-[#9BAFA2]'
                 }`}
               >
                 DE
               </button>
               <button
                 onClick={() => setLanguage('en')}
-                className={`px-2 py-1 text-xs font-medium rounded-lg transition-colors ${
+                className={`px-2 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                   language === 'en'
-                    ? 'bg-white dark:bg-[#3c3531] text-[#231f1d] dark:text-[#f3eee8] shadow-xs'
-                    : 'text-[#786f67] dark:text-[#9b9187]'
+                    ? 'bg-white dark:bg-[#20D995]/20 text-[#17251D] dark:text-[#F4F7F3] shadow-xs'
+                    : 'text-[#718078] dark:text-[#9BAFA2]'
                 }`}
               >
                 EN
@@ -322,7 +326,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             <button
               onClick={toggleTheme}
               aria-label={theme === 'light' ? t.common.themeDark : t.common.themeLight}
-              className="p-2 rounded-xl glass-subtle text-[#5c534c] dark:text-[#c9bfb5] hover:bg-white/90 dark:hover:bg-white/10 transition-colors"
+              className="p-2 rounded-xl glass-subtle text-[#4A5A51] dark:text-[#9BAFA2] hover:bg-white/90 dark:hover:bg-white/10 transition-colors"
             >
               {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
@@ -335,35 +339,35 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   setNotifOpen((v) => !v);
                 }}
                 aria-label={t.common.notifications}
-                className="relative p-2 rounded-xl glass-subtle text-[#5c534c] dark:text-[#c9bfb5] hover:bg-white/90 dark:hover:bg-white/10 transition-colors"
+                className="relative p-2 rounded-xl glass-subtle text-[#4A5A51] dark:text-[#9BAFA2] hover:bg-white/90 dark:hover:bg-white/10 transition-colors"
               >
                 <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#b8848c] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
+                  <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#0F766E] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
                     {unreadCount}
                   </span>
                 )}
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-[320px] sm:w-[360px] glass-panel-strong rounded-[18px] overflow-hidden z-40 animate-fade-in">
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-[#786a5e]/12 dark:border-white/10">
-                    <span className="text-sm font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+                <div className="absolute right-0 mt-2 w-[320px] sm:w-[360px] bg-white/98 dark:bg-[#101B16]/98 backdrop-blur-2xl border border-[#DFE8DF] dark:border-[#294438] shadow-2xl rounded-[18px] overflow-hidden z-50 animate-fade-in">
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-[#DFE8DF] dark:border-[#294438]">
+                    <span className="text-sm font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                       {t.common.notifications}
                     </span>
                     {unreadCount > 0 && (
                       <button
                         onClick={markAllNotificationsRead}
-                        className="inline-flex items-center gap-1 text-xs text-[#6e5c7e] dark:text-[#c7b6d6] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs text-[#087D57] dark:text-[#20D995] hover:underline"
                       >
                         <CheckCheck className="w-3.5 h-3.5" />
                         {t.common.markAllRead}
                       </button>
                     )}
                   </div>
-                  <div className="max-h-[340px] overflow-y-auto divide-y divide-[#786a5e]/10 dark:divide-white/8">
+                  <div className="max-h-[340px] overflow-y-auto divide-y divide-[#294438]/10 dark:divide-white/8">
                     {data.notifications.length === 0 ? (
-                      <p className="py-8 text-center text-xs text-[#786f67] dark:text-[#9b9187]">
+                      <p className="py-8 text-center text-xs text-[#718078] dark:text-[#9BAFA2]">
                         {t.common.noNotifications}
                       </p>
                     ) : (
@@ -378,18 +382,18 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                             setNotifOpen(false);
                           }}
                           className={`w-full text-left px-4 py-3 hover:bg-black/[0.03] dark:hover:bg-white/[0.04] transition-colors ${
-                            !n.read ? 'bg-[#f4eef8]/60 dark:bg-[#342a3d]/30' : ''
+                            !n.read ? 'bg-[#E6F7F0]/75 dark:bg-[#20D995]/10' : ''
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <p className="text-xs font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+                            <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                               {language === 'de' ? n.titleDe : n.titleEn}
                             </p>
-                            <span className="text-[11px] text-[#786f67] dark:text-[#9b9187] tabular-nums shrink-0">
+                            <span className="text-[11px] text-[#718078] dark:text-[#9BAFA2] tabular-nums shrink-0">
                               {renderRelativeTime(n.timestamp)}
                             </span>
                           </div>
-                          <p className="text-xs text-[#5c534c] dark:text-[#bfb5ab] mt-0.5 leading-relaxed">
+                          <p className="text-xs text-[#4A5A51] dark:text-[#9BAFA2] mt-0.5 leading-relaxed">
                             {language === 'de' ? n.messageDe : n.messageEn}
                           </p>
                         </button>
@@ -410,18 +414,18 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 className="flex items-center gap-2 p-1 pr-2 rounded-full glass-subtle hover:bg-white/90 dark:hover:bg-white/10 transition-colors"
               >
                 <Avatar name={user.name} src={user.avatar} color={user.avatarColor} size="xs" />
-                <span className="hidden md:inline text-xs font-medium text-[#231f1d] dark:text-[#f3eee8] whitespace-nowrap">
+                <span className="hidden md:inline text-xs font-medium text-[#17251D] dark:text-[#F4F7F3] whitespace-nowrap">
                   {user.name.split(' ')[0]}
                 </span>
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 mt-2 w-56 glass-panel-strong rounded-[16px] overflow-hidden z-40 animate-fade-in p-1.5">
-                  <div className="px-3 py-2.5 border-b border-[#786a5e]/12 dark:border-white/10 mb-1">
-                    <p className="text-xs font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate">
+                <div className="absolute right-0 mt-2 w-60 bg-white/98 dark:bg-[#101B16]/98 backdrop-blur-2xl border border-[#DFE8DF] dark:border-[#294438] shadow-2xl rounded-[16px] overflow-hidden z-50 animate-fade-in p-1.5">
+                  <div className="px-3 py-2.5 border-b border-[#DFE8DF] dark:border-[#294438] mb-1">
+                    <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate">
                       {user.name}
                     </p>
-                    <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] truncate">
+                    <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] truncate">
                       {language === 'de' ? user.titleDe : user.titleEn}
                     </p>
                   </div>
@@ -430,9 +434,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       setProfileOpen(false);
                       setPreviewHome(true);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#231f1d] dark:text-[#f3eee8] hover:bg-black/5 dark:hover:bg-white/8 transition-colors"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#17251D] dark:text-[#F4F7F3] hover:bg-black/5 dark:hover:bg-white/8 transition-colors"
                   >
-                    <Globe className="w-3.5 h-3.5 text-[#6e5c7e] dark:text-[#d3b88f]" />
+                    <Globe className="w-3.5 h-3.5 text-[#087D57] dark:text-[#FFB020]" />
                     <span>{language === 'de' ? 'Kunden-Homepage ansehen' : 'View Salon Website'}</span>
                   </button>
                   <button
@@ -440,16 +444,16 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       setProfileOpen(false);
                       setAppSurface('salonos');
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#231f1d] dark:text-[#f3eee8] hover:bg-black/5 dark:hover:bg-white/8 transition-colors"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#17251D] dark:text-[#F4F7F3] hover:bg-black/5 dark:hover:bg-white/8 transition-colors"
                   >
-                    <Layers className="w-3.5 h-3.5 text-[#6e5c7e] dark:text-[#d3b88f]" />
+                    <Layers className="w-3.5 h-3.5 text-[#087D57] dark:text-[#FFB020]" />
                     <span>{language === 'de' ? 'SalonOS Preise & Produkt' : 'SalonOS Pricing & Product'}</span>
                   </button>
                   <button
                     onClick={handleSwitchRole}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#231f1d] dark:text-[#f3eee8] hover:bg-black/5 dark:hover:bg-white/8 transition-colors"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#17251D] dark:text-[#F4F7F3] hover:bg-black/5 dark:hover:bg-white/8 transition-colors"
                   >
-                    <RefreshCw className="w-3.5 h-3.5 text-[#6e5c7e] dark:text-[#c7b6d6]" />
+                    <RefreshCw className="w-3.5 h-3.5 text-[#087D57] dark:text-[#20D995]" />
                     <span>
                       {t.common.switchRole} ({isAdmin ? 'Stylist' : 'Admin'})
                     </span>
@@ -459,7 +463,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       setProfileOpen(false);
                       logout();
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#a94d4d] dark:text-[#e59898] hover:bg-[#a94d4d]/10 transition-colors"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#B4434B] dark:text-[#E06C75] hover:bg-[#B4434B]/10 transition-colors"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>{t.common.logout}</span>
@@ -480,11 +484,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {isAdmin && activeRoute !== 'assistant' && !assistantOpen && (
         <button
           onClick={() => setAssistantOpen(true)}
-          className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2.5 pl-4 pr-5 py-3 rounded-full bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1c1816] shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-transform"
+          className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2.5 pl-3.5 pr-5 py-2.5 rounded-full bg-[#101B16] dark:bg-[#101B16] text-[#F4F7F3] border border-[#20D995]/45 animate-ai-pulse hover:scale-[1.03] active:scale-[0.98] transition-transform cursor-pointer"
           aria-label={t.assistant.openAssistant}
         >
-          <Sparkles className="w-4 h-4 text-[#d3b88f] dark:text-[#1c1816]" />
-          <span className="text-sm font-medium whitespace-nowrap">
+          <span className="w-7 h-7 rounded-full ai-gradient-badge flex items-center justify-center shrink-0">
+            <Sparkles className="w-3.5 h-3.5 text-[#080D0B]" />
+          </span>
+          <span className="text-sm font-semibold whitespace-nowrap">
             {language === 'de' ? 'KI-Assistent' : 'AI Assistant'}
           </span>
         </button>
@@ -496,10 +502,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <div
             className={`px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg border backdrop-blur-md ${
               toast.tone === 'warning'
-                ? 'bg-[#f6ede0]/95 text-[#7a5a2b] border-[#b8986b]/40 dark:bg-[#3a2f20]/95 dark:text-[#ecd1a7]'
+                ? 'bg-[#FFF6E0]/95 text-[#9A6B0A] border-[#D99A18]/40 dark:bg-[#2A2310]/95 dark:text-[#FFB020]'
                 : toast.tone === 'error'
-                ? 'bg-[#f7e8e8]/95 text-[#8c3d3d] border-[#b85c5c]/40 dark:bg-[#3a2222]/95 dark:text-[#eab0b0]'
-                : 'bg-[#2d2622]/95 text-[#faf6f0] border-white/15 dark:bg-[#efe9df]/95 dark:text-[#1e1a18]'
+                ? 'bg-[#FCECEE]/95 text-[#B4434B] border-[#B4434B]/40 dark:bg-[#2C181A]/95 dark:text-[#F09299]'
+                : 'bg-[#101B16]/95 text-[#F4F7F3] border-white/15 dark:bg-[#E7EFE4]/95 dark:text-[#101B16]'
             }`}
           >
             {toast.message}

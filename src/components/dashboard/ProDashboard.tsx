@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Clock, CalendarDays, ArrowRight } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
 import { ProAvailabilityStatus } from '../../types';
-import { addDaysISO, formatDate, getTodayISO, localizeWorkstationName } from '../../utils/format';
+import { addDaysISO, formatDate, getTodayISO, localizeCustomerNotes, localizeWorkstationName } from '../../utils/format';
 import {
   Avatar,
   GlassCard,
@@ -75,8 +75,8 @@ export const ProDashboard: React.FC = () => {
                 onClick={() => setProfessionalStatus(pro.id, st)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                   pro.status === st
-                    ? 'bg-white dark:bg-[#3a3430] text-[#231f1d] dark:text-[#f3eee8] shadow-xs'
-                    : 'text-[#786f67] dark:text-[#9b9187]'
+                    ? 'bg-white dark:bg-[#17271F] text-[#17251D] dark:text-[#F4F7F3] shadow-xs'
+                    : 'text-[#718078] dark:text-[#9BAFA2]'
                 }`}
               >
                 {t.status.pro[st]}
@@ -89,34 +89,34 @@ export const ProDashboard: React.FC = () => {
       {/* Personal Summary Cards — ZERO salon revenue/expense data exposed */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <GlassCard className="p-5">
-          <p className="text-xs text-[#786f67] dark:text-[#9b9187]">
+          <p className="text-xs text-[#718078] dark:text-[#9BAFA2]">
             {t.dashboard.todayAppointments}
           </p>
-          <p className="font-mono-num text-3xl font-medium text-[#231f1d] dark:text-[#f3eee8] mt-2">
+          <p className="font-mono-num text-3xl font-medium text-[#17251D] dark:text-[#F4F7F3] mt-2">
             {todayApts.length}
           </p>
         </GlassCard>
         <GlassCard className="p-5">
-          <p className="text-xs text-[#786f67] dark:text-[#9b9187]">
+          <p className="text-xs text-[#718078] dark:text-[#9BAFA2]">
             {t.dashboard.completedToday}
           </p>
-          <p className="font-mono-num text-3xl font-medium text-[#4e6d59] dark:text-[#98bda6] mt-2">
+          <p className="font-mono-num text-3xl font-medium text-[#4D7A22] dark:text-[#B7FF4A] mt-2">
             {completedToday}
           </p>
         </GlassCard>
         <GlassCard className="p-5">
-          <p className="text-xs text-[#786f67] dark:text-[#9b9187]">
+          <p className="text-xs text-[#718078] dark:text-[#9BAFA2]">
             {t.dashboard.upcomingWeek}
           </p>
-          <p className="font-mono-num text-3xl font-medium text-[#231f1d] dark:text-[#f3eee8] mt-2">
+          <p className="font-mono-num text-3xl font-medium text-[#17251D] dark:text-[#F4F7F3] mt-2">
             {upcomingWeek.length}
           </p>
         </GlassCard>
         <GlassCard className="p-5">
-          <p className="text-xs text-[#786f67] dark:text-[#9b9187]">
+          <p className="text-xs text-[#718078] dark:text-[#9BAFA2]">
             {t.dashboard.assignedClients}
           </p>
-          <p className="font-mono-num text-3xl font-medium text-[#6e5c7e] dark:text-[#c7b6d6] mt-2">
+          <p className="font-mono-num text-3xl font-medium text-[#087D57] dark:text-[#20D995] mt-2">
             {uniqueClients}
           </p>
         </GlassCard>
@@ -126,7 +126,7 @@ export const ProDashboard: React.FC = () => {
         {/* Next Client Spotlight */}
         <GlassCard className="lg:col-span-5 p-6 flex flex-col justify-between">
           <div>
-            <p className="text-xs font-medium text-[#786f67] dark:text-[#9b9187] mb-4">
+            <p className="text-xs font-medium text-[#718078] dark:text-[#9BAFA2] mb-4">
               {t.dashboard.nextAppointment}
             </p>
             {nextApt ? (
@@ -140,10 +140,10 @@ export const ProDashboard: React.FC = () => {
                     <div className="flex items-center gap-4">
                       <Avatar name={cust?.name || ''} color={cust?.avatarColor} size="xl" />
                       <div>
-                        <h3 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+                        <h3 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                           {cust?.name}
                         </h3>
-                        <p className="text-sm text-[#5c534c] dark:text-[#c9bfb5]">
+                        <p className="text-sm text-[#4A5A51] dark:text-[#9BAFA2]">
                           {language === 'de' ? srv?.nameDe : srv?.nameEn}
                         </p>
                         <p className={`text-xs font-medium mt-1 ${st.text}`}>
@@ -152,26 +152,26 @@ export const ProDashboard: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3 text-xs pt-4 border-t border-[#786a5e]/12 dark:border-white/10">
+                    <div className="grid grid-cols-2 gap-3 text-xs pt-4 border-t border-[#294438]/12 dark:border-white/10">
                       <div>
-                        <p className="text-[#786f67] dark:text-[#9b9187]">{t.common.time}</p>
-                        <p className="font-mono-num text-sm font-medium text-[#231f1d] dark:text-[#f3eee8] mt-0.5">
+                        <p className="text-[#718078] dark:text-[#9BAFA2]">{t.common.time}</p>
+                        <p className="font-mono-num text-sm font-medium text-[#17251D] dark:text-[#F4F7F3] mt-0.5">
                           {nextApt.startTime} · {nextApt.durationMin} {t.common.minutes}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[#786f67] dark:text-[#9b9187]">
+                        <p className="text-[#718078] dark:text-[#9BAFA2]">
                           {t.booking.selectWorkstation}
                         </p>
-                        <p className="text-sm font-medium text-[#231f1d] dark:text-[#f3eee8] mt-0.5">
+                        <p className="text-sm font-medium text-[#17251D] dark:text-[#F4F7F3] mt-0.5">
                           {seat ? localizeWorkstationName(seat.name, language) : '—'}
                         </p>
                       </div>
                     </div>
 
                     {cust?.notes && (
-                      <p className="text-xs text-[#5c534c] dark:text-[#c9bfb5] p-3 rounded-xl glass-subtle leading-relaxed">
-                        {cust.notes}
+                      <p className="text-xs text-[#4A5A51] dark:text-[#9BAFA2] p-3 rounded-xl glass-subtle leading-relaxed">
+                        {localizeCustomerNotes(cust.notes, language)}
                       </p>
                     )}
 
@@ -181,7 +181,7 @@ export const ProDashboard: React.FC = () => {
                         nextApt.status === 'checked_in') && (
                         <button
                           onClick={() => updateAppointmentStatus(nextApt.id, 'in_progress')}
-                          className="px-4 py-2 rounded-xl text-xs font-medium bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1d1917]"
+                          className="px-4 py-2 rounded-xl text-xs font-medium bg-[#101B16] text-[#F4F7F3] dark:bg-[#FFB020] dark:text-[#1d1917]"
                         >
                           {t.status.booking.in_progress}
                         </button>
@@ -189,7 +189,7 @@ export const ProDashboard: React.FC = () => {
                       {nextApt.status !== 'completed' && (
                         <button
                           onClick={() => updateAppointmentStatus(nextApt.id, 'completed')}
-                          className="px-4 py-2 rounded-xl text-xs font-medium glass-subtle text-[#231f1d] dark:text-[#f3eee8] hover:bg-white/90 dark:hover:bg-white/10"
+                          className="px-4 py-2 rounded-xl text-xs font-medium glass-subtle text-[#17251D] dark:text-[#F4F7F3] hover:bg-white/90 dark:hover:bg-white/10"
                         >
                           {t.status.booking.completed}
                         </button>
@@ -199,7 +199,7 @@ export const ProDashboard: React.FC = () => {
                 );
               })()
             ) : (
-              <p className="text-sm text-[#786f67] dark:text-[#9b9187] py-10">
+              <p className="text-sm text-[#718078] dark:text-[#9BAFA2] py-10">
                 {t.dashboard.noUpcomingToday}
               </p>
             )}
@@ -207,7 +207,7 @@ export const ProDashboard: React.FC = () => {
 
           <button
             onClick={() => setActiveRoute('my_calendar')}
-            className="mt-6 inline-flex items-center gap-1.5 text-xs font-medium text-[#6e5c7e] dark:text-[#d3b88f] hover:underline self-start"
+            className="mt-6 inline-flex items-center gap-1.5 text-xs font-medium text-[#087D57] dark:text-[#FFB020] hover:underline self-start"
           >
             <CalendarDays className="w-3.5 h-3.5" />
             {t.nav.my_calendar}
@@ -218,7 +218,7 @@ export const ProDashboard: React.FC = () => {
         {/* Personal Timeline */}
         <GlassCard className="lg:col-span-7 p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+            <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
               {t.dashboard.todayActivity}
             </h2>
             <span className={`text-xs font-medium ${getProStatusColor(pro.status).text}`}>
@@ -226,9 +226,9 @@ export const ProDashboard: React.FC = () => {
             </span>
           </div>
 
-          <div className="divide-y divide-[#786a5e]/10 dark:divide-white/8">
+          <div className="divide-y divide-[#294438]/10 dark:divide-white/8">
             {todayApts.length === 0 ? (
-              <p className="py-10 text-sm text-[#786f67] dark:text-[#9b9187] text-center">
+              <p className="py-10 text-sm text-[#718078] dark:text-[#9BAFA2] text-center">
                 {t.dashboard.noUpcomingToday}
               </p>
             ) : (
@@ -243,20 +243,20 @@ export const ProDashboard: React.FC = () => {
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div className="w-14 shrink-0">
-                        <p className="font-mono-num text-sm font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                        <p className="font-mono-num text-sm font-medium text-[#17251D] dark:text-[#F4F7F3]">
                           {apt.startTime}
                         </p>
-                        <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] inline-flex items-center gap-1">
+                        <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] inline-flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {apt.durationMin}m
                         </p>
                       </div>
                       <Avatar name={cust?.name || ''} color={cust?.avatarColor} size="sm" />
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#231f1d] dark:text-[#f3eee8] truncate">
+                        <p className="text-sm font-medium text-[#17251D] dark:text-[#F4F7F3] truncate">
                           {cust?.name}
                         </p>
-                        <p className="text-xs text-[#786f67] dark:text-[#9b9187] truncate">
+                        <p className="text-xs text-[#718078] dark:text-[#9BAFA2] truncate">
                           {language === 'de' ? srv?.nameDe : srv?.nameEn}
                         </p>
                       </div>

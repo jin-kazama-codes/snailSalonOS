@@ -21,6 +21,7 @@ import {
   INITIAL_AUTOMATIONS,
   INITIAL_BLOG_POSTS,
   INITIAL_CUSTOM_DOMAIN,
+  createInitialOffers,
 } from './growthSeed';
 import { addDaysISO, getTodayISO, hasTimeOverlap } from '../utils/format';
 
@@ -995,6 +996,7 @@ export function createInitialSalonData(): SalonDataState {
     blogPosts: INITIAL_BLOG_POSTS,
     automations: INITIAL_AUTOMATIONS,
     aeoFaqs: INITIAL_AEO_FAQS,
+    offers: createInitialOffers(),
     customDomain: INITIAL_CUSTOM_DOMAIN,
     googleCalendarConnected: true,
     googleLastSyncAt: new Date(Date.now() - 8 * 60000).toISOString(),

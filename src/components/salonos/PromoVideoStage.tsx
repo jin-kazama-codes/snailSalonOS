@@ -67,7 +67,7 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
 
       {scene.id === 'operations' && (
         <div
-          className={`absolute inset-0 bg-gradient-to-br from-[#231d24] via-[#1c1816] to-[#2a231c] ${motionClass}`}
+          className={`absolute inset-0 bg-gradient-to-br from-[#231d24] via-[#0D1512] to-[#2a231c] ${motionClass}`}
           style={playStateStyle}
         >
           <img
@@ -93,7 +93,7 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
 
       {scene.id === 'agents' && (
         <div
-          className={`absolute inset-0 bg-gradient-to-br from-[#1d1824] via-[#261f2b] to-[#1f1916] ${motionClass}`}
+          className={`absolute inset-0 bg-gradient-to-br from-[#1d1824] via-[#261f2b] to-[#101B16] ${motionClass}`}
           style={playStateStyle}
         />
       )}
@@ -133,14 +133,14 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
           aria-hidden="true"
           className={
             scene.id === 'intro' || scene.id === 'outro'
-              ? 'absolute inset-0 bg-gradient-to-t from-[#141110]/85 via-[#181312]/48 to-[#181312]/38'
-              : 'absolute inset-0 bg-gradient-to-tr from-[#141110]/82 via-[#181414]/52 to-[#1f1a18]/35'
+              ? 'absolute inset-0 bg-gradient-to-t from-[#080D0B]/88 via-[#0D1A15]/50 to-[#080D0B]/38'
+              : 'absolute inset-0 bg-gradient-to-tr from-[#080D0B]/85 via-[#0D1A15]/54 to-[#101B16]/35'
           }
         />
       ) : (
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(169,134,86,0.22),transparent_52%),radial-gradient(circle_at_15%_80%,rgba(102,83,120,0.2),transparent_52%)]"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(255,176,32,0.18),transparent_52%),radial-gradient(circle_at_15%_80%,rgba(32,217,149,0.2),transparent_52%)]"
         />
       )}
 
@@ -154,9 +154,9 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
       <div className="relative z-10 h-full w-full flex flex-col justify-center px-6 sm:px-10 md:px-14 pb-16 sm:pb-20 pt-10">
         {/* Scene 1: INTRO */}
         {scene.id === 'intro' && (
-          <div className="max-w-3xl mx-auto text-center text-[#fcfaf7] promo-content-enter">
+          <div className="max-w-3xl mx-auto text-center text-[#FFFFFF] promo-content-enter">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs tracking-[0.16em] uppercase text-[#efe2cd] mb-5">
-              <Sparkles className="w-3.5 h-3.5 text-[#d9bc8c]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#FFB020]" />
               <span>{scene.kicker[locale]}</span>
             </div>
             <h3
@@ -168,15 +168,15 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
             <p className="mt-4 font-display italic text-xl sm:text-3xl text-[#f3e5cf] drop-shadow-sm">
               “{scene.subline[locale]}”
             </p>
-            <div className="mt-7 mx-auto w-24 h-px bg-gradient-to-r from-transparent via-[#d9bc8c] to-transparent" />
+            <div className="mt-7 mx-auto w-24 h-px bg-gradient-to-r from-transparent via-[#FFB020] to-transparent" />
           </div>
         )}
 
         {/* Scene 2: OPERATIONS */}
         {scene.id === 'operations' && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center max-w-5xl mx-auto w-full promo-content-enter">
-            <div className="md:col-span-5 text-[#fcfaf7]">
-              <p className="text-[11px] sm:text-xs font-mono-num uppercase tracking-[0.18em] text-[#d9bc8c] mb-3">
+            <div className="md:col-span-5 text-[#FFFFFF]">
+              <p className="text-[11px] sm:text-xs font-mono-num uppercase tracking-[0.18em] text-[#FFB020] mb-3">
                 {scene.kicker[locale]}
               </p>
               <h3
@@ -185,45 +185,45 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
               >
                 {scene.headline[locale]}
               </h3>
-              <p className="mt-3 text-xs sm:text-sm text-[#ddd3c7] leading-relaxed">
+              <p className="mt-3 text-xs sm:text-sm text-[#9BAFA2] leading-relaxed">
                 {scene.subline[locale]}
               </p>
             </div>
 
             <div className="md:col-span-7 promo-card-float">
-              <div className="rounded-2xl sm:rounded-3xl bg-[#fcfaf7]/95 border border-white/50 shadow-2xl p-4 sm:p-5 text-[#1f1b19] backdrop-blur-xl">
-                <div className="flex items-center justify-between pb-3 border-b border-[#5e5146]/12">
+              <div className="rounded-2xl sm:rounded-3xl bg-[#FFFFFF]/95 border border-white/50 shadow-2xl p-4 sm:p-5 text-[#17251D] backdrop-blur-xl">
+                <div className="flex items-center justify-between pb-3 border-b border-[#294438]/12">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
-                    <Calendar className="w-3.5 h-3.5 text-[#665378]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#087D57]" />
                     {locale === 'de' ? 'Tagesplan · Live' : 'Daily Floor · Live'}
                   </span>
-                  <span className="text-[11px] font-mono-num text-[#70665e]">
+                  <span className="text-[11px] font-mono-num text-[#718078]">
                     86% {locale === 'de' ? 'Auslastung' : 'Occupancy'}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2.5 mt-3.5">
-                  <div className="rounded-xl bg-[#f7f2eb] p-2.5 sm:p-3">
-                    <p className="text-[10px] text-[#70665e]">
+                  <div className="rounded-xl bg-[#F1F6EE] p-2.5 sm:p-3">
+                    <p className="text-[10px] text-[#718078]">
                       {locale === 'de' ? 'Umsatz heute' : 'Today'}
                     </p>
                     <p className="mt-0.5 font-mono-num text-sm sm:text-lg font-semibold">
                       {formatEur(2480, locale)}
                     </p>
-                    <span className="inline-flex items-center gap-0.5 text-[10px] text-[#4c6f59]">
+                    <span className="inline-flex items-center gap-0.5 text-[10px] text-[#087D57]">
                       <TrendingUp className="w-2.5 h-2.5" /> +19%
                     </span>
                   </div>
-                  <div className="rounded-xl bg-[#f3eef8] p-2.5 sm:p-3">
-                    <p className="text-[10px] text-[#665378]">
+                  <div className="rounded-xl bg-[#E6F7F0] p-2.5 sm:p-3">
+                    <p className="text-[10px] text-[#087D57]">
                       {locale === 'de' ? 'Termine' : 'Bookings'}
                     </p>
                     <p className="mt-0.5 font-mono-num text-sm sm:text-lg font-semibold">14</p>
-                    <span className="text-[10px] text-[#665378]">
+                    <span className="text-[10px] text-[#087D57]">
                       {locale === 'de' ? 'Bestätigt' : 'Confirmed'}
                     </span>
                   </div>
-                  <div className="rounded-xl bg-[#f6eee2] p-2.5 sm:p-3">
+                  <div className="rounded-xl bg-[#FFF6E0] p-2.5 sm:p-3">
                     <p className="text-[10px] text-[#8a6a3e]">
                       {locale === 'de' ? 'Stühle aktiv' : 'Active seats'}
                     </p>
@@ -236,15 +236,15 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
 
                 <div className="mt-3.5 space-y-2 hidden sm:block">
                   {[
-                    { name: 'Marie K.', slot: 'Balayage · 10:00', w: '68%', tone: 'bg-[#ebe4f1] text-[#433353]' },
-                    { name: 'Jonas W.', slot: locale === 'de' ? 'Schnitt & Styling · 12:30' : 'Cut & Style · 12:30', w: '54%', tone: 'bg-[#f4e8e9] text-[#6a3a44]' },
-                    { name: 'Sofie L.', slot: 'Facial Spa · 15:00', w: '74%', tone: 'bg-[#e7efe9] text-[#334d3e]' },
+                    { name: 'Marie K.', slot: 'Balayage · 10:00', w: '68%', tone: 'bg-[#E6F7F0] text-[#433353]' },
+                    { name: 'Jonas W.', slot: locale === 'de' ? 'Schnitt & Styling · 12:30' : 'Cut & Style · 12:30', w: '54%', tone: 'bg-[#E6F6F5] text-[#6a3a44]' },
+                    { name: 'Sofie L.', slot: 'Facial Spa · 15:00', w: '74%', tone: 'bg-[#E6F7F0] text-[#334d3e]' },
                   ].map((row) => (
                     <div key={row.name} className="flex items-center gap-2.5">
-                      <span className="w-16 text-[11px] font-medium text-[#514842] shrink-0">
+                      <span className="w-16 text-[11px] font-medium text-[#4A5A51] shrink-0">
                         {row.name}
                       </span>
-                      <div className="flex-1 h-7 rounded-lg bg-[#f1ebe2] overflow-hidden p-0.5">
+                      <div className="flex-1 h-7 rounded-lg bg-[#EAF0E6] overflow-hidden p-0.5">
                         <div
                           className={`h-full rounded-md px-2.5 flex items-center text-[10px] font-medium ${row.tone}`}
                           style={{ width: row.w }}
@@ -263,8 +263,8 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
         {/* Scene 3: WEBSITE & BOOKING */}
         {scene.id === 'booking' && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center max-w-5xl mx-auto w-full promo-content-enter">
-            <div className="md:col-span-6 text-[#fcfaf7]">
-              <p className="text-[11px] sm:text-xs font-mono-num uppercase tracking-[0.18em] text-[#ecd1a7] mb-3">
+            <div className="md:col-span-6 text-[#FFFFFF]">
+              <p className="text-[11px] sm:text-xs font-mono-num uppercase tracking-[0.18em] text-[#FFB020] mb-3">
                 {scene.kicker[locale]}
               </p>
               <h3
@@ -279,7 +279,7 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
             </div>
 
             <div className="md:col-span-6 flex justify-center md:justify-end promo-card-float">
-              <div className="w-full max-w-[330px] rounded-3xl bg-[#fcfaf7]/95 backdrop-blur-xl p-4 sm:p-5 shadow-2xl border border-white/60 text-[#1f1b19]">
+              <div className="w-full max-w-[330px] rounded-3xl bg-[#FFFFFF]/95 backdrop-blur-xl p-4 sm:p-5 shadow-2xl border border-white/60 text-[#17251D]">
                 <div className="flex items-center gap-3">
                   <img
                     src={SALONOS_ASSETS.serviceHair}
@@ -288,32 +288,32 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
                     className="w-12 h-12 rounded-xl object-cover object-top shrink-0"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[10px] uppercase tracking-wider text-[#665378] font-semibold">
+                    <p className="text-[10px] uppercase tracking-wider text-[#087D57] font-semibold">
                       {locale === 'de' ? 'Online-Buchung' : 'Online Booking'}
                     </p>
                     <p className="text-sm font-semibold truncate">
                       {locale === 'de' ? 'Balayage & Gloss' : 'Balayage & Gloss'}
                     </p>
-                    <p className="text-[11px] text-[#70665e]">150 min · {formatEur(185, locale)}</p>
+                    <p className="text-[11px] text-[#718078]">150 min · {formatEur(185, locale)}</p>
                   </div>
                 </div>
 
-                <div className="mt-3.5 rounded-xl bg-[#f3eef8] border border-[#665378]/15 px-3 py-2 flex items-center justify-between text-xs">
+                <div className="mt-3.5 rounded-xl bg-[#E6F7F0] border border-[#087D57]/15 px-3 py-2 flex items-center justify-between text-xs">
                   <span className="font-mono-num font-semibold text-[#553f69]">LUMIERE15</span>
-                  <span className="text-[#4c6f59] font-medium">−15%</span>
+                  <span className="text-[#087D57] font-medium">−15%</span>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between text-[11px] text-[#514842]">
+                <div className="mt-3 flex items-center justify-between text-[11px] text-[#4A5A51]">
                   <span className="inline-flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-[#4c6f59]" />
+                    <Check className="w-3.5 h-3.5 text-[#087D57]" />
                     {locale === 'de' ? 'WhatsApp-Erinnerung' : 'WhatsApp reminder'}
                   </span>
-                  <span className="font-mono-num font-semibold text-[#1f1b19]">
+                  <span className="font-mono-num font-semibold text-[#17251D]">
                     {formatEur(157, locale)}
                   </span>
                 </div>
 
-                <div className="mt-3.5 rounded-xl bg-[#1f1b19] text-[#fcfaf7] py-2.5 text-center text-xs font-semibold">
+                <div className="mt-3.5 rounded-xl bg-[#17251D] text-[#FFFFFF] py-2.5 text-center text-xs font-semibold">
                   {locale === 'de' ? 'Termin & Zahlung bestätigt' : 'Booking & Payment Confirmed'}
                 </div>
               </div>
@@ -324,11 +324,11 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
         {/* Scene 4: 7 AI AGENTS */}
         {scene.id === 'agents' && (
           <div className="max-w-5xl mx-auto w-full text-center promo-content-enter">
-            <p className="text-[11px] sm:text-xs font-mono-num uppercase tracking-[0.18em] text-[#d9bc8c] mb-2">
+            <p className="text-[11px] sm:text-xs font-mono-num uppercase tracking-[0.18em] text-[#FFB020] mb-2">
               {scene.kicker[locale]}
             </p>
             <h3
-              className="font-display font-semibold text-[#fcfaf7] leading-[1.04] tracking-[-0.02em]"
+              className="font-display font-semibold text-[#FFFFFF] leading-[1.04] tracking-[-0.02em]"
               style={{ fontSize: 'clamp(1.85rem, 4vw, 3.1rem)' }}
             >
               {scene.headline[locale]}
@@ -367,8 +367,8 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
         {/* Scene 5: GROWTH, SEO & AEO */}
         {scene.id === 'growth' && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center max-w-5xl mx-auto w-full promo-content-enter">
-            <div className="md:col-span-5 text-[#fcfaf7]">
-              <p className="text-[11px] sm:text-xs font-mono-num uppercase tracking-[0.18em] text-[#ecd1a7] mb-3">
+            <div className="md:col-span-5 text-[#FFFFFF]">
+              <p className="text-[11px] sm:text-xs font-mono-num uppercase tracking-[0.18em] text-[#FFB020] mb-3">
                 {scene.kicker[locale]}
               </p>
               <h3
@@ -383,8 +383,8 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
             </div>
 
             <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5 promo-card-float">
-              <div className="rounded-2xl bg-[#fcfaf7]/95 p-4 text-[#1f1b19] shadow-2xl border border-white/60">
-                <div className="flex items-center gap-2 text-[11px] font-semibold text-[#665378]">
+              <div className="rounded-2xl bg-[#FFFFFF]/95 p-4 text-[#17251D] shadow-2xl border border-white/60">
+                <div className="flex items-center gap-2 text-[11px] font-semibold text-[#087D57]">
                   <FileText className="w-3.5 h-3.5" />
                   <span>{locale === 'de' ? 'KI-Blog · Veröffentlicht' : 'AI Blog · Published'}</span>
                 </div>
@@ -393,35 +393,35 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
                     ? 'Balayage im Frühling: Pflege für langanhaltenden Glanz'
                     : 'Spring Balayage: Care Guide for Lasting Gloss'}
                 </p>
-                <p className="mt-2 text-[11px] text-[#70665e] inline-flex items-center gap-1">
-                  <Globe className="w-3 h-3 text-[#4c6f59]" />
+                <p className="mt-2 text-[11px] text-[#718078] inline-flex items-center gap-1">
+                  <Globe className="w-3 h-3 text-[#087D57]" />
                   {locale === 'de' ? 'SEO & AEO optimiert' : 'SEO & AEO ready'}
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-[#fcfaf7]/95 p-4 text-[#1f1b19] shadow-2xl border border-white/60 flex flex-col justify-between">
+              <div className="rounded-2xl bg-[#FFFFFF]/95 p-4 text-[#17251D] shadow-2xl border border-white/60 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#514842]">
-                      <MapPin className="w-3.5 h-3.5 text-[#a98656]" />
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4A5A51]">
+                      <MapPin className="w-3.5 h-3.5 text-[#D99A18]" />
                       Google Maps
                     </span>
-                    <span className="inline-flex items-center gap-0.5 text-xs font-mono-num font-semibold text-[#1f1b19]">
+                    <span className="inline-flex items-center gap-0.5 text-xs font-mono-num font-semibold text-[#17251D]">
                       <Star className="w-3.5 h-3.5 fill-[#c49a52] text-[#c49a52]" />
                       4.9
                     </span>
                   </div>
-                  <p className="mt-2 text-xs text-[#514842]">
+                  <p className="mt-2 text-xs text-[#4A5A51]">
                     {locale === 'de'
                       ? 'Optimiertes Unternehmensprofil mit direkten Buchungslinks.'
                       : 'Optimized Business Profile with direct booking actions.'}
                   </p>
                 </div>
-                <div className="mt-3 pt-2.5 border-t border-[#5e5146]/12 flex items-center justify-between text-[10.5px]">
-                  <span className="text-[#70665e]">
+                <div className="mt-3 pt-2.5 border-t border-[#294438]/12 flex items-center justify-between text-[10.5px]">
+                  <span className="text-[#718078]">
                     {locale === 'de' ? 'KI-Suche (AEO)' : 'AI Answers (AEO)'}
                   </span>
-                  <span className="text-[#4c6f59] font-semibold">
+                  <span className="text-[#087D57] font-semibold">
                     {locale === 'de' ? 'Aktiv' : 'Active'}
                   </span>
                 </div>
@@ -434,11 +434,11 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
         {scene.id === 'packages' && (
           <div className="max-w-5xl mx-auto w-full promo-content-enter">
             <div className="text-center mb-6 sm:mb-7">
-              <p className="text-[11px] sm:text-xs font-mono-num uppercase tracking-[0.18em] text-[#665378] mb-1.5">
+              <p className="text-[11px] sm:text-xs font-mono-num uppercase tracking-[0.18em] text-[#087D57] mb-1.5">
                 {scene.kicker[locale]}
               </p>
               <h3
-                className="font-display font-semibold text-[#1f1b19] leading-[1.03] tracking-[-0.02em]"
+                className="font-display font-semibold text-[#17251D] leading-[1.03] tracking-[-0.02em]"
                 style={{ fontSize: 'clamp(1.85rem, 3.8vw, 3.1rem)' }}
               >
                 {scene.headline[locale]}
@@ -451,14 +451,14 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
                   key={pkg.id}
                   className={`rounded-2xl p-3 sm:p-5 flex flex-col justify-between transition-transform ${
                     pkg.highlighted
-                      ? 'bg-[#1f1b19] text-[#fcfaf7] shadow-2xl scale-[1.03] border border-[#d9bc8c]/50'
-                      : 'bg-white/88 text-[#1f1b19] border border-[#5e5146]/15 shadow-lg'
+                      ? 'bg-[#17251D] text-[#FFFFFF] shadow-2xl scale-[1.03] border border-[#FFB020]/50'
+                      : 'bg-white/88 text-[#17251D] border border-[#294438]/15 shadow-lg'
                   }`}
                 >
                   <div>
                     <p
                       className={`text-[10px] sm:text-xs uppercase tracking-[0.12em] font-semibold ${
-                        pkg.highlighted ? 'text-[#d9bc8c]' : 'text-[#665378]'
+                        pkg.highlighted ? 'text-[#FFB020]' : 'text-[#087D57]'
                       }`}
                     >
                       {pkg.name}
@@ -468,7 +468,7 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
                     </p>
                     <p
                       className={`mt-1 hidden sm:block text-xs leading-relaxed ${
-                        pkg.highlighted ? 'text-[#ddd3c7]' : 'text-[#635952]'
+                        pkg.highlighted ? 'text-[#9BAFA2]' : 'text-[#4A5A51]'
                       }`}
                     >
                       {pkg.subtitle[locale]}
@@ -476,7 +476,7 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
                   </div>
                   <p
                     className={`mt-2 sm:mt-4 text-[9.5px] sm:text-[11px] font-medium ${
-                      pkg.highlighted ? 'text-[#f0dfc2]' : 'text-[#70665e]'
+                      pkg.highlighted ? 'text-[#B7FF4A]' : 'text-[#718078]'
                     }`}
                   >
                     {locale === 'de' ? 'Einmalig' : 'One-time'}
@@ -489,8 +489,8 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
 
         {/* Scene 7: OUTRO */}
         {scene.id === 'outro' && (
-          <div className="max-w-3xl mx-auto text-center text-[#fcfaf7] promo-content-enter">
-            <p className="text-[11px] sm:text-xs font-mono-num uppercase tracking-[0.2em] text-[#ecd1a7] mb-3">
+          <div className="max-w-3xl mx-auto text-center text-[#FFFFFF] promo-content-enter">
+            <p className="text-[11px] sm:text-xs font-mono-num uppercase tracking-[0.2em] text-[#FFB020] mb-3">
               {scene.kicker[locale]}
             </p>
             <h3
@@ -506,7 +506,7 @@ export const PromoVideoStage: React.FC<PromoVideoStageProps> = ({
               <button
                 type="button"
                 onClick={onExploreDemo}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#fcfaf7] text-[#1f1b19] hover:bg-white text-sm font-semibold shadow-2xl transition-transform hover:scale-[1.02] cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#FFFFFF] text-[#17251D] hover:bg-white text-sm font-semibold shadow-2xl transition-transform hover:scale-[1.02] cursor-pointer"
               >
                 <span>{locale === 'de' ? 'Demo ansehen' : 'View Demo'}</span>
                 <ArrowRight className="w-4 h-4" />

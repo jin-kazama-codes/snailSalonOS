@@ -71,11 +71,11 @@ const DroppableCell: React.FC<{
       ref={setNodeRef}
       onClick={onClickEmpty}
       style={{ width: SLOT_WIDTH }}
-      className={`h-full shrink-0 border-r border-[#786a5e]/10 dark:border-white/[0.06] transition-colors ${
+      className={`h-full shrink-0 border-r border-[#294438]/10 dark:border-white/[0.06] transition-colors ${
         disabled
-          ? 'bg-[#eae6e0]/45 dark:bg-white/[0.02] cursor-not-allowed'
+          ? 'bg-[#E7EFE4]/45 dark:bg-white/[0.02] cursor-not-allowed'
           : isOver
-          ? 'bg-[#6e5c7e]/20 dark:bg-[#d3b88f]/20 ring-1 ring-inset ring-[#6e5c7e]/50 cursor-pointer'
+          ? 'bg-[#087D57]/20 dark:bg-[#FFB020]/20 ring-1 ring-inset ring-[#087D57]/50 cursor-pointer'
           : 'hover:bg-[#ede7dd]/45 dark:hover:bg-white/[0.03] cursor-pointer'
       }`}
       title={time}
@@ -124,21 +124,21 @@ const DraggableAptBlock: React.FC<{
       }}
       className={`absolute top-2 bottom-2 rounded-[12px] border px-2.5 py-1.5 flex flex-col justify-between overflow-hidden cursor-grab active:cursor-grabbing select-none transition-shadow ${
         st.surface
-      } ${isDragging ? 'shadow-xl opacity-95 ring-2 ring-[#6e5c7e]/50' : 'hover:shadow-md'}`}
+      } ${isDragging ? 'shadow-xl opacity-95 ring-2 ring-[#087D57]/50' : 'hover:shadow-md'}`}
     >
       <div className="flex items-start justify-between gap-1 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
-          <GripVertical className="w-3 h-3 text-[#786f67]/60 shrink-0 hidden sm:block" />
-          <p className="text-xs font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate leading-tight">
+          <GripVertical className="w-3 h-3 text-[#718078] dark:text-[#9BAFA2]/60 shrink-0 hidden sm:block" />
+          <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate leading-tight">
             {cust?.name || (language === 'de' ? 'Gast' : 'Guest')}
           </p>
         </div>
-        <span className="font-mono-num text-[10px] text-[#5c534c] dark:text-[#c9bfb5] shrink-0">
+        <span className="font-mono-num text-[10px] text-[#4A5A51] dark:text-[#9BAFA2] shrink-0">
           {apt.startTime}
         </span>
       </div>
 
-      <p className="text-[11px] text-[#5c534c] dark:text-[#bfb5ab] truncate leading-tight">
+      <p className="text-[11px] text-[#4A5A51] dark:text-[#9BAFA2] truncate leading-tight">
         {language === 'de' ? srv?.nameDe : srv?.nameEn}
       </p>
 
@@ -146,7 +146,7 @@ const DraggableAptBlock: React.FC<{
         <span className={`font-medium truncate ${st.text}`}>
           {t.status.booking[apt.status]}
         </span>
-        <span className="font-mono-num text-[#786f67] dark:text-[#9b9187] shrink-0">
+        <span className="font-mono-num text-[#718078] dark:text-[#9BAFA2] shrink-0">
           {apt.durationMin}m
           {widthPx > 140 && metaExtra ? ` · ${metaExtra}` : ''}
         </span>
@@ -318,7 +318,7 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
     <div className="space-y-3">
       {/* Board Sub-Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p className="text-xs text-[#786f67] dark:text-[#9b9187]">
+        <p className="text-xs text-[#718078] dark:text-[#9BAFA2]">
           {laneMode === 'pro'
             ? t.booking.dragHint
             : language === 'de'
@@ -332,8 +332,8 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
               onClick={() => setLaneMode('pro')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                 laneMode === 'pro'
-                  ? 'bg-white dark:bg-[#3a3430] text-[#231f1d] dark:text-[#f3eee8] shadow-xs'
-                  : 'text-[#786f67] dark:text-[#9b9187]'
+                  ? 'bg-white dark:bg-[#17271F] text-[#17251D] dark:text-[#F4F7F3] shadow-xs'
+                  : 'text-[#718078] dark:text-[#9BAFA2]'
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
@@ -344,8 +344,8 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
               onClick={() => setLaneMode('seat')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                 laneMode === 'seat'
-                  ? 'bg-white dark:bg-[#3a3430] text-[#231f1d] dark:text-[#f3eee8] shadow-xs'
-                  : 'text-[#786f67] dark:text-[#9b9187]'
+                  ? 'bg-white dark:bg-[#17271F] text-[#17251D] dark:text-[#F4F7F3] shadow-xs'
+                  : 'text-[#718078] dark:text-[#9BAFA2]'
               }`}
             >
               <Armchair className="w-3.5 h-3.5" />
@@ -361,8 +361,8 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
           <div className="overflow-x-auto">
             <div style={{ minWidth: 218 + timelineWidth }}>
               {/* Timeline Header */}
-              <div className="flex border-b border-[#786a5e]/15 dark:border-white/10 bg-[#f2ece2]/65 dark:bg-[#231f1d]/65">
-                <div className="w-[218px] shrink-0 px-4 py-3 text-xs font-semibold text-[#5c534c] dark:text-[#c9bfb5] sticky left-0 z-20 bg-[#f2ece2] dark:bg-[#231f1d] border-r border-[#786a5e]/15 dark:border-white/10">
+              <div className="flex border-b border-[#294438]/15 dark:border-white/10 bg-[#f2ece2]/65 dark:bg-[#17251D]/65">
+                <div className="w-[218px] shrink-0 px-4 py-3 text-xs font-semibold text-[#4A5A51] dark:text-[#9BAFA2] sticky left-0 z-20 bg-[#f2ece2] dark:bg-[#17251D] border-r border-[#294438]/15 dark:border-white/10">
                   {laneMode === 'pro' ? t.booking.selectPro : t.booking.selectWorkstation}
                 </div>
                 <div className="flex">
@@ -370,10 +370,10 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
                     <div
                       key={tm}
                       style={{ width: SLOT_WIDTH }}
-                      className={`shrink-0 py-3 px-2 text-xs font-mono-num border-r border-[#786a5e]/10 dark:border-white/[0.06] ${
+                      className={`shrink-0 py-3 px-2 text-xs font-mono-num border-r border-[#294438]/10 dark:border-white/[0.06] ${
                         idx % 2 === 0
-                          ? 'text-[#231f1d] dark:text-[#f3eee8] font-medium'
-                          : 'text-[#968c83] dark:text-[#6f665f] text-[10px]'
+                          ? 'text-[#17251D] dark:text-[#F4F7F3] font-medium'
+                          : 'text-[#718078] dark:text-[#6f665f] text-[10px]'
                       }`}
                     >
                       {idx % 2 === 0 ? tm : ':30'}
@@ -383,7 +383,7 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
               </div>
 
               {/* Lanes */}
-              <div className="divide-y divide-[#786a5e]/12 dark:divide-white/[0.08]">
+              <div className="divide-y divide-[#294438]/12 dark:divide-white/[0.08]">
                 {lanes.map((lane) => {
                   const laneApts = dayApts.filter((a) =>
                     laneMode === 'pro'
@@ -411,7 +411,7 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
                           }
                         }}
                         title={t.common.viewDetails}
-                        className="w-[218px] shrink-0 px-3.5 py-2.5 flex items-center gap-2.5 text-left sticky left-0 z-20 bg-[#fbf8f4]/95 dark:bg-[#1e1a18]/95 hover:bg-[#f1eae0] dark:hover:bg-[#2a2523] backdrop-blur-md border-r border-[#786a5e]/15 dark:border-white/10 transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6e5c7e]/50 dark:focus-visible:ring-[#d3b88f]/50"
+                        className="w-[218px] shrink-0 px-3.5 py-2.5 flex items-center gap-2.5 text-left sticky left-0 z-20 bg-[#F4F7F1]/95 dark:bg-[#101B16]/95 hover:bg-[#f1eae0] dark:hover:bg-[#2a2523] backdrop-blur-md border-r border-[#294438]/15 dark:border-white/10 transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#087D57]/50 dark:focus-visible:ring-[#FFB020]/50"
                       >
                         {laneMode === 'pro' ? (
                           <Avatar
@@ -424,39 +424,39 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
                           <div
                             className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                               lane.isUnavailable
-                                ? 'bg-[#e6e1da] dark:bg-white/5 text-[#8c837b]'
-                                : 'bg-[#ebe3d7] dark:bg-white/8 text-[#6e5c7e] dark:text-[#d3b88f]'
+                                ? 'bg-[#e6e1da] dark:bg-white/5 text-[#718078] dark:text-[#9BAFA2]'
+                                : 'bg-[#ebe3d7] dark:bg-white/8 text-[#087D57] dark:text-[#FFB020]'
                             }`}
                           >
                             <Armchair className="w-4 h-4" />
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate group-hover:text-[#6e5c7e] dark:group-hover:text-[#d3b88f] transition-colors">
+                          <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate group-hover:text-[#087D57] dark:group-hover:text-[#FFB020] transition-colors">
                             {lane.title}
                           </p>
-                          <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] truncate">
+                          <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] truncate">
                             {lane.subtitle}
                           </p>
                           <div className="flex items-center gap-1.5 text-[10px] mt-0.5 tabular-nums">
                             <span className={`font-medium ${lane.statusColor}`}>
                               {lane.statusLabel}
                             </span>
-                            <span aria-hidden="true" className="text-[#9b9187]">·</span>
-                            <span className="text-[#786f67] dark:text-[#9b9187]">
+                            <span aria-hidden="true" className="text-[#9BAFA2]">·</span>
+                            <span className="text-[#718078] dark:text-[#9BAFA2]">
                               {Math.round((totalBookedMin / 60) * 10) / 10}h
                             </span>
                             {!restrictedProId && laneRevenue > 0 && (
                               <>
-                                <span aria-hidden="true" className="text-[#9b9187]">·</span>
-                                <span className="text-[#786f67] dark:text-[#9b9187]">
+                                <span aria-hidden="true" className="text-[#9BAFA2]">·</span>
+                                <span className="text-[#718078] dark:text-[#9BAFA2]">
                                   {formatCurrency(laneRevenue, language)}
                                 </span>
                               </>
                             )}
                           </div>
                         </div>
-                        <ChevronRight className="w-3.5 h-3.5 text-[#9b9187] opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
+                        <ChevronRight className="w-3.5 h-3.5 text-[#9BAFA2] opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
                       </button>
 
                       {/* Droppable Time Slots & Floating Appointments */}
@@ -592,9 +592,9 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
                   size="lg"
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 text-xs text-[#786f67] dark:text-[#9b9187]">
-                    <span className="inline-flex items-center gap-1 font-mono-num text-[#231f1d] dark:text-[#f3eee8] font-medium">
-                      <Star className="w-3.5 h-3.5 text-[#b8986b] fill-[#b8986b]" />
+                  <div className="flex items-center gap-2 text-xs text-[#718078] dark:text-[#9BAFA2]">
+                    <span className="inline-flex items-center gap-1 font-mono-num text-[#17251D] dark:text-[#F4F7F3] font-medium">
+                      <Star className="w-3.5 h-3.5 text-[#D99A18] dark:text-[#FFB020] fill-[#D99A18]" />
                       {selectedPro.rating.toFixed(1)}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -602,7 +602,7 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
                       {selectedPro.yearsExperience} {t.professionals.years}
                     </span>
                   </div>
-                  <p className="text-xs text-[#5c534c] dark:text-[#bfb5ab] mt-1 leading-relaxed">
+                  <p className="text-xs text-[#4A5A51] dark:text-[#9BAFA2] mt-1 leading-relaxed">
                     {language === 'de' ? selectedPro.bioDe : selectedPro.bioEn}
                   </p>
                 </div>
@@ -610,12 +610,12 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
 
               {/* Contact & Seat */}
               <div className="glass-subtle rounded-xl p-3.5 space-y-2 text-xs">
-                <div className="flex items-center gap-2 text-[#5c534c] dark:text-[#c9bfb5]">
-                  <Phone className="w-3.5 h-3.5 text-[#786f67] shrink-0" />
+                <div className="flex items-center gap-2 text-[#4A5A51] dark:text-[#9BAFA2]">
+                  <Phone className="w-3.5 h-3.5 text-[#718078] dark:text-[#9BAFA2] shrink-0" />
                   <span className="font-mono-num">{selectedPro.phone}</span>
                 </div>
-                <div className="flex items-center gap-2 text-[#5c534c] dark:text-[#c9bfb5]">
-                  <Mail className="w-3.5 h-3.5 text-[#786f67] shrink-0" />
+                <div className="flex items-center gap-2 text-[#4A5A51] dark:text-[#9BAFA2]">
+                  <Mail className="w-3.5 h-3.5 text-[#718078] dark:text-[#9BAFA2] shrink-0" />
                   <span className="truncate">{selectedPro.email}</span>
                 </div>
                 {assignedWs && (
@@ -625,7 +625,7 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
                       setSelectedProId(null);
                       setSelectedWsId(assignedWs.id);
                     }}
-                    className="flex items-center gap-2 text-[#6e5c7e] dark:text-[#d3b88f] hover:underline"
+                    className="flex items-center gap-2 text-[#087D57] dark:text-[#FFB020] hover:underline"
                   >
                     <Armchair className="w-3.5 h-3.5 shrink-0" />
                     <span>{localizeWorkstationName(assignedWs.name, language)}</span>
@@ -636,7 +636,7 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
               {/* Availability Status Switcher */}
               {(!restrictedProId || restrictedProId === selectedPro.id) && (
                 <div>
-                  <p className="text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-2">
+                  <p className="text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-2">
                     {t.common.status}
                   </p>
                   <div className="grid grid-cols-2 gap-2">
@@ -649,8 +649,8 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
                           onClick={() => setProfessionalStatus(selectedPro.id, st)}
                           className={`px-3 py-2 rounded-xl text-xs font-medium border transition-colors ${
                             active
-                              ? 'bg-[#2d2622] text-[#faf6f0] border-[#2d2622] dark:bg-[#d3b88f] dark:text-[#1b1715] dark:border-[#d3b88f]'
-                              : 'border-[#786a5e]/15 dark:border-white/10 text-[#5c534c] dark:text-[#c9bfb5] hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
+                              ? 'bg-[#101B16] text-[#F4F7F3] border-[#101B16] dark:bg-[#FFB020] dark:text-[#080D0B] dark:border-[#FFB020]'
+                              : 'border-[#294438]/15 dark:border-white/10 text-[#4A5A51] dark:text-[#9BAFA2] hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
                           }`}
                         >
                           {t.status.pro[st]}
@@ -664,27 +664,27 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
               {/* Day Metrics */}
               <div className={`grid gap-2.5 ${restrictedProId ? 'grid-cols-2' : 'grid-cols-3'}`}>
                 <div className="glass-subtle rounded-xl p-3">
-                  <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                  <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                     {language === 'de' ? 'Termine' : 'Bookings'}
                   </p>
-                  <p className="font-mono-num text-lg font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                  <p className="font-mono-num text-lg font-medium text-[#17251D] dark:text-[#F4F7F3]">
                     {activeApts.length}
                   </p>
                 </div>
                 <div className="glass-subtle rounded-xl p-3">
-                  <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                  <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                     {language === 'de' ? 'Auslastung' : 'Booked'}
                   </p>
-                  <p className="font-mono-num text-lg font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                  <p className="font-mono-num text-lg font-medium text-[#17251D] dark:text-[#F4F7F3]">
                     {Math.round((bookedMin / 60) * 10) / 10}h
                   </p>
                 </div>
                 {!restrictedProId && (
                   <div className="glass-subtle rounded-xl p-3">
-                    <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                    <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                       {language === 'de' ? 'Umsatz' : 'Revenue'}
                     </p>
-                    <p className="font-mono-num text-lg font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                    <p className="font-mono-num text-lg font-medium text-[#17251D] dark:text-[#F4F7F3]">
                       {formatCurrency(revenue, language)}
                     </p>
                   </div>
@@ -693,12 +693,12 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
 
               {/* Appointments List for Selected Date */}
               <div>
-                <p className="text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-2">
+                <p className="text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-2">
                   {formatDate(date, language, 'medium')} · {selectedProDayApts.length}{' '}
                   {language === 'de' ? 'Termine' : 'appointments'}
                 </p>
                 {selectedProDayApts.length === 0 ? (
-                  <div className="glass-subtle rounded-xl p-5 text-center text-xs text-[#786f67] dark:text-[#9b9187]">
+                  <div className="glass-subtle rounded-xl p-5 text-center text-xs text-[#718078] dark:text-[#9BAFA2]">
                     <CalendarDays className="w-5 h-5 mx-auto mb-1.5 opacity-60" />
                     {language === 'de'
                       ? 'Keine Termine an diesem Tag.'
@@ -723,15 +723,15 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
                           className={`w-full text-left p-3 rounded-xl border transition-shadow hover:shadow-sm ${st.surface}`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate">
+                            <span className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate">
                               {cust?.name || (language === 'de' ? 'Gast' : 'Guest')}
                             </span>
-                            <span className="font-mono-num text-[11px] text-[#5c534c] dark:text-[#c9bfb5] shrink-0">
+                            <span className="font-mono-num text-[11px] text-[#4A5A51] dark:text-[#9BAFA2] shrink-0">
                               {apt.startTime} · {apt.durationMin}m
                             </span>
                           </div>
                           <div className="flex items-center justify-between gap-2 mt-1 text-[11px]">
-                            <span className="text-[#5c534c] dark:text-[#bfb5ab] truncate">
+                            <span className="text-[#4A5A51] dark:text-[#9BAFA2] truncate">
                               {language === 'de' ? srv?.nameDe : srv?.nameEn}
                               {seat ? ` · ${localizeWorkstationName(seat.name, language)}` : ''}
                             </span>
@@ -814,14 +814,14 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
           return (
             <div className="space-y-5">
               {selectedWs.notes && (
-                <p className="text-xs text-[#5c534c] dark:text-[#bfb5ab] glass-subtle rounded-xl p-3">
+                <p className="text-xs text-[#4A5A51] dark:text-[#9BAFA2] glass-subtle rounded-xl p-3">
                   {localizeWorkstationNotes(selectedWs.notes, language)}
                 </p>
               )}
 
               {/* Assigned Professional */}
               <div>
-                <p className="text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-2">
+                <p className="text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-2">
                   {t.professionals.assignedPro}
                 </p>
                 {assignedPro ? (
@@ -840,17 +840,17 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
                       size="sm"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate">
+                      <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate">
                         {assignedPro.name}
                       </p>
-                      <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] truncate">
+                      <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] truncate">
                         {language === 'de' ? assignedPro.jobTitleDe : assignedPro.jobTitleEn}
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#9b9187]" />
+                    <ChevronRight className="w-4 h-4 text-[#9BAFA2]" />
                   </button>
                 ) : (
-                  <div className="glass-subtle rounded-xl p-3 text-xs text-[#786f67] dark:text-[#9b9187]">
+                  <div className="glass-subtle rounded-xl p-3 text-xs text-[#718078] dark:text-[#9BAFA2]">
                     {t.professionals.unassigned}
                   </div>
                 )}
@@ -859,7 +859,7 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
               {/* Workstation Status Switcher */}
               {!restrictedProId && (
                 <div>
-                  <p className="text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-2">
+                  <p className="text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-2">
                     {t.common.status}
                   </p>
                   <div className="grid grid-cols-2 gap-2">
@@ -872,8 +872,8 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
                           onClick={() => updateWorkstation(selectedWs.id, { status: st })}
                           className={`px-3 py-2 rounded-xl text-xs font-medium border transition-colors ${
                             active
-                              ? 'bg-[#2d2622] text-[#faf6f0] border-[#2d2622] dark:bg-[#d3b88f] dark:text-[#1b1715] dark:border-[#d3b88f]'
-                              : 'border-[#786a5e]/15 dark:border-white/10 text-[#5c534c] dark:text-[#c9bfb5] hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
+                              ? 'bg-[#101B16] text-[#F4F7F3] border-[#101B16] dark:bg-[#FFB020] dark:text-[#080D0B] dark:border-[#FFB020]'
+                              : 'border-[#294438]/15 dark:border-white/10 text-[#4A5A51] dark:text-[#9BAFA2] hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
                           }`}
                         >
                           {t.status.workstation[st]}
@@ -887,27 +887,27 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
               {/* Day Metrics */}
               <div className={`grid gap-2.5 ${restrictedProId ? 'grid-cols-2' : 'grid-cols-3'}`}>
                 <div className="glass-subtle rounded-xl p-3">
-                  <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                  <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                     {language === 'de' ? 'Termine' : 'Bookings'}
                   </p>
-                  <p className="font-mono-num text-lg font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                  <p className="font-mono-num text-lg font-medium text-[#17251D] dark:text-[#F4F7F3]">
                     {activeApts.length}
                   </p>
                 </div>
                 <div className="glass-subtle rounded-xl p-3">
-                  <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                  <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                     {language === 'de' ? 'Belegt' : 'Booked'}
                   </p>
-                  <p className="font-mono-num text-lg font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                  <p className="font-mono-num text-lg font-medium text-[#17251D] dark:text-[#F4F7F3]">
                     {Math.round((bookedMin / 60) * 10) / 10}h
                   </p>
                 </div>
                 {!restrictedProId && (
                   <div className="glass-subtle rounded-xl p-3">
-                    <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                    <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                       {language === 'de' ? 'Umsatz' : 'Revenue'}
                     </p>
-                    <p className="font-mono-num text-lg font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                    <p className="font-mono-num text-lg font-medium text-[#17251D] dark:text-[#F4F7F3]">
                       {formatCurrency(revenue, language)}
                     </p>
                   </div>
@@ -916,12 +916,12 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
 
               {/* Appointments at this Workstation */}
               <div>
-                <p className="text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-2">
+                <p className="text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-2">
                   {formatDate(date, language, 'medium')} · {selectedWsDayApts.length}{' '}
                   {language === 'de' ? 'Termine' : 'appointments'}
                 </p>
                 {selectedWsDayApts.length === 0 ? (
-                  <div className="glass-subtle rounded-xl p-5 text-center text-xs text-[#786f67] dark:text-[#9b9187]">
+                  <div className="glass-subtle rounded-xl p-5 text-center text-xs text-[#718078] dark:text-[#9BAFA2]">
                     <Armchair className="w-5 h-5 mx-auto mb-1.5 opacity-60" />
                     {language === 'de'
                       ? 'Keine Termine an diesem Platz.'
@@ -946,15 +946,15 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
                           className={`w-full text-left p-3 rounded-xl border transition-shadow hover:shadow-sm ${st.surface}`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate">
+                            <span className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate">
                               {cust?.name || (language === 'de' ? 'Gast' : 'Guest')}
                             </span>
-                            <span className="font-mono-num text-[11px] text-[#5c534c] dark:text-[#c9bfb5] shrink-0">
+                            <span className="font-mono-num text-[11px] text-[#4A5A51] dark:text-[#9BAFA2] shrink-0">
                               {apt.startTime} · {apt.durationMin}m
                             </span>
                           </div>
                           <div className="flex items-center justify-between gap-2 mt-1 text-[11px]">
-                            <span className="text-[#5c534c] dark:text-[#bfb5ab] truncate">
+                            <span className="text-[#4A5A51] dark:text-[#9BAFA2] truncate">
                               {language === 'de' ? srv?.nameDe : srv?.nameEn}
                               {pro ? ` · ${pro.name}` : ''}
                             </span>

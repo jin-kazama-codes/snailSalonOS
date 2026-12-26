@@ -1,4 +1,6 @@
 export const SALON_IMAGES = {
+  editorialHero: '/src/assets/images/luxury_salon_editorial_hero_1798306278308.jpg',
+  editorialSpa: '/src/assets/images/luxury_salon_spa_experience_1798306278354.jpg',
   loginHero: '/src/assets/images/salon_login_hero_1798289603981.jpg',
   serviceHair: '/src/assets/images/salon_service_hair_1798289604173.jpg',
   serviceSpa: '/src/assets/images/salon_service_spa_1798289604301.jpg',
@@ -45,12 +47,12 @@ export const SALON_IMAGES = {
 } as const;
 
 export const AVATAR_PALETTES = [
-  '#8A799A', // Soft Lavender
-  '#C29F74', // Champagne Gold
-  '#BD8D94', // Muted Rose
-  '#7B9183', // Sage Grey
-  '#9A8A78', // Warm Taupe
-  '#7D869B', // Dusty Slate Blue
-  '#A88A80', // Soft Clay
-  '#897E73', // Espresso Grey
+  '#087D57', // Deep Emerald
+  '#D99A18', // Electric Amber
+  '#0F766E', // Soft Teal
+  '#6A9D35', // Botanical Lime
+  '#6D28D9', // Deep Violet
+  '#115E59', // Midnight Teal
+  '#B45309', // Burnished Amber
+  '#047857', // Forest Emerald
 ];

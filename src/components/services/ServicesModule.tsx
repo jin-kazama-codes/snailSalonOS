@@ -122,8 +122,8 @@ export const ServicesModule: React.FC = () => {
           onClick={() => setCategory('all')}
           className={`px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
             category === 'all'
-              ? 'bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1b1715]'
-              : 'glass-subtle text-[#5c534c] dark:text-[#c9bfb5] hover:bg-white/80 dark:hover:bg-white/10'
+              ? 'bg-[#101B16] text-[#F4F7F3] dark:bg-[#FFB020] dark:text-[#080D0B]'
+              : 'glass-subtle text-[#4A5A51] dark:text-[#9BAFA2] hover:bg-white/80 dark:hover:bg-white/10'
           }`}
         >
           {t.common.all}
@@ -132,8 +132,8 @@ export const ServicesModule: React.FC = () => {
           onClick={() => setCategory('bundles')}
           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
             category === 'bundles'
-              ? 'bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1b1715]'
-              : 'glass-subtle text-[#5c534c] dark:text-[#c9bfb5] hover:bg-white/80 dark:hover:bg-white/10'
+              ? 'bg-[#101B16] text-[#F4F7F3] dark:bg-[#FFB020] dark:text-[#080D0B]'
+              : 'glass-subtle text-[#4A5A51] dark:text-[#9BAFA2] hover:bg-white/80 dark:hover:bg-white/10'
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
@@ -145,8 +145,8 @@ export const ServicesModule: React.FC = () => {
             onClick={() => setCategory(cat)}
             className={`px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
               category === cat
-                ? 'bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1b1715]'
-                : 'glass-subtle text-[#5c534c] dark:text-[#c9bfb5] hover:bg-white/80 dark:hover:bg-white/10'
+                ? 'bg-[#101B16] text-[#F4F7F3] dark:bg-[#FFB020] dark:text-[#080D0B]'
+                : 'glass-subtle text-[#4A5A51] dark:text-[#9BAFA2] hover:bg-white/80 dark:hover:bg-white/10'
             }`}
           >
             {t.status.serviceCategory[cat]}
@@ -178,7 +178,7 @@ export const ServicesModule: React.FC = () => {
               key={srv.id}
               className={`group overflow-hidden flex flex-col ${!srv.active ? 'opacity-60' : ''}`}
             >
-              <div className="relative aspect-[4/3] bg-[#e6ddd1] dark:bg-[#231f1d] overflow-hidden">
+              <div className="relative aspect-[4/3] bg-[#DFE8DF] dark:bg-[#17251D] overflow-hidden">
                 <img
                   src={serviceImg}
                   alt={language === 'de' ? srv.nameDe : srv.nameEn}
@@ -194,25 +194,25 @@ export const ServicesModule: React.FC = () => {
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                      <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                         {t.status.serviceCategory[srv.category]}
                         {srv.isBundle ? ` · ${t.services.bundles}` : ''}
                       </p>
-                      <h3 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8] leading-snug mt-0.5">
+                      <h3 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3] leading-snug mt-0.5">
                         {language === 'de' ? srv.nameDe : srv.nameEn}
                       </h3>
                     </div>
-                    <span className="font-mono-num text-lg font-medium text-[#231f1d] dark:text-[#f3eee8] shrink-0">
+                    <span className="font-mono-num text-lg font-medium text-[#17251D] dark:text-[#F4F7F3] shrink-0">
                       {formatCurrency(srv.price, language)}
                     </span>
                   </div>
-                  <p className="text-xs text-[#5c534c] dark:text-[#bfb5ab] mt-2 leading-relaxed line-clamp-2">
+                  <p className="text-xs text-[#4A5A51] dark:text-[#9BAFA2] mt-2 leading-relaxed line-clamp-2">
                     {language === 'de' ? srv.descriptionDe : srv.descriptionEn}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-[#786a5e]/12 dark:border-white/8 flex items-center justify-between gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1 text-[#786f67] dark:text-[#9b9187] tabular-nums">
+                <div className="pt-3 border-t border-[#294438]/12 dark:border-white/8 flex items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1 text-[#718078] dark:text-[#9BAFA2] tabular-nums">
                     <Clock className="w-3.5 h-3.5" />
                     {srv.durationMin} {t.common.minutes} · {srv.professionalIds.length}{' '}
                     {language === 'de' ? 'Fachkräfte' : 'specialists'}
@@ -221,14 +221,14 @@ export const ServicesModule: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => updateService(srv.id, { active: !srv.active })}
-                      className="text-[11px] text-[#786f67] dark:text-[#9b9187] hover:underline"
+                      className="text-[11px] text-[#718078] dark:text-[#9BAFA2] hover:underline"
                     >
                       {srv.active ? t.common.active : t.common.inactive}
                     </button>
                     <button
                       type="button"
                       onClick={() => openModal(srv)}
-                      className="text-[11px] font-medium text-[#231f1d] dark:text-[#f3eee8] hover:underline"
+                      className="text-[11px] font-medium text-[#17251D] dark:text-[#F4F7F3] hover:underline"
                     >
                       {t.common.edit}
                     </button>
@@ -240,7 +240,7 @@ export const ServicesModule: React.FC = () => {
                           professionalId: srv.professionalIds[0],
                         })
                       }
-                      className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1b1715] hover:opacity-90 transition-opacity"
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#101B16] text-[#F4F7F3] dark:bg-[#FFB020] dark:text-[#080D0B] hover:opacity-90 transition-opacity"
                     >
                       {language === 'de' ? 'Buchen' : 'Book'}
                     </button>
@@ -263,7 +263,7 @@ export const ServicesModule: React.FC = () => {
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.services.serviceNameDe}
               </label>
               <input
@@ -273,7 +273,7 @@ export const ServicesModule: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.services.serviceNameEn}
               </label>
               <input
@@ -286,7 +286,7 @@ export const ServicesModule: React.FC = () => {
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.services.category}
               </label>
               <select
@@ -302,7 +302,7 @@ export const ServicesModule: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.common.price} (€)
               </label>
               <input
@@ -314,7 +314,7 @@ export const ServicesModule: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.common.duration}
               </label>
               <input
@@ -331,7 +331,7 @@ export const ServicesModule: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.services.descriptionDe}
             </label>
             <textarea
@@ -342,7 +342,7 @@ export const ServicesModule: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.services.descriptionEn}
             </label>
             <textarea
@@ -354,7 +354,7 @@ export const ServicesModule: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {language === 'de' ? 'Zugeordnete Fachkräfte' : 'Assigned Specialists'}
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -374,8 +374,8 @@ export const ServicesModule: React.FC = () => {
                     }
                     className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors ${
                       selected
-                        ? 'bg-[#2d2622] text-[#faf6f0] border-[#2d2622] dark:bg-[#d3b88f] dark:text-[#1b1715] dark:border-[#d3b88f]'
-                        : 'glass-subtle text-[#5c534c] dark:text-[#c9bfb5] border-[#786a5e]/15 dark:border-white/10'
+                        ? 'bg-[#101B16] text-[#F4F7F3] border-[#101B16] dark:bg-[#FFB020] dark:text-[#080D0B] dark:border-[#FFB020]'
+                        : 'glass-subtle text-[#4A5A51] dark:text-[#9BAFA2] border-[#294438]/15 dark:border-white/10'
                     }`}
                   >
                     {pro.name}
@@ -391,7 +391,7 @@ export const ServicesModule: React.FC = () => {
                 type="checkbox"
                 checked={form.isBundle}
                 onChange={(e) => setForm({ ...form, isBundle: e.target.checked })}
-                className="accent-[#6e5c7e]"
+                className="accent-[#087D57]"
               />
               {t.services.isBundle}
             </label>
@@ -400,7 +400,7 @@ export const ServicesModule: React.FC = () => {
                 type="checkbox"
                 checked={form.active}
                 onChange={(e) => setForm({ ...form, active: e.target.checked })}
-                className="accent-[#6e5c7e]"
+                className="accent-[#087D57]"
               />
               {t.common.active}
             </label>
@@ -413,7 +413,7 @@ export const ServicesModule: React.FC = () => {
                   deleteService(editing.id);
                   setModalOpen(false);
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#a94d4d] dark:text-[#e59898] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B4434B] dark:text-[#E06C75] hover:underline"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {t.common.delete}

@@ -11,9 +11,10 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 
 import { useSalon } from '../../context/SalonContext';
 import { ChatMessage, PendingAIAction } from '../../types';
 import { addDaysISO, formatCurrency, formatDate, getTodayISO, hasTimeOverlap, localizeUnit } from '../../utils/format';
+import { SparklesCore } from '../common/AceternityEffects';
 import { GlassCard, InputClass } from '../common/UI';
 
-const MINI_COLORS = ['#8a799a', '#b8986b', '#b8848c', '#6b8273', '#9a8a78'];
+const MINI_COLORS = ['#20D995', '#FFB020', '#B7FF4A', '#4FD1C5', '#A78BFA'];
 
 function daysUntilBday(iso: string): number {
   const [, m, d] = iso.split('-').map(Number);
@@ -518,21 +519,22 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
     );
   };
 
-  const axisColor = theme === 'dark' ? '#9b9187' : '#786f67';
+  const axisColor = theme === 'dark' ? '#9BAFA2' : '#718078';
 
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#786a5e]/15 dark:border-white/10 shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#2d2622] dark:bg-[#d3b88f] flex items-center justify-center shrink-0">
-            <Sparkles className="w-4 h-4 text-[#d3b88f] dark:text-[#1c1816]" />
+      <div className="relative overflow-hidden flex items-center justify-between gap-3 px-5 py-4 border-b border-[#DFE8DF] dark:border-[#294438] bg-gradient-to-r from-[#E6F7F0]/60 via-transparent to-[#FFF6E0]/50 dark:from-[#20D995]/10 dark:via-transparent dark:to-[#FFB020]/10 shrink-0">
+        <SparklesCore className="opacity-45" />
+        <div className="relative z-10 flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl ai-gradient-badge ai-glow-ring flex items-center justify-center shrink-0">
+            <Sparkles className="w-4 h-4 text-[#080D0B]" />
           </div>
           <div className="min-w-0">
-            <h2 className="font-display text-xl font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate">
+            <h2 className="font-display text-xl font-bold text-[#17251D] dark:text-[#F4F7F3] truncate">
               {t.assistant.title}
             </h2>
-            <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] truncate">
+            <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] truncate">
               {t.assistant.subtitle}
             </p>
           </div>
@@ -549,7 +551,7 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
                 },
               ])
             }
-            className="p-2 rounded-xl text-[#786f67] hover:bg-black/5 dark:hover:bg-white/10"
+            className="p-2 rounded-xl text-[#718078] dark:text-[#9BAFA2] hover:bg-black/5 dark:hover:bg-white/10"
             title={t.assistant.newChat}
           >
             <RotateCcw className="w-4 h-4" />
@@ -557,7 +559,7 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
           {onClose && (
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-[#786f67] hover:bg-black/5 dark:hover:bg-white/10"
+              className="p-2 rounded-xl text-[#718078] dark:text-[#9BAFA2] hover:bg-black/5 dark:hover:bg-white/10"
               aria-label={t.common.close}
             >
               <X className="w-4 h-4" />
@@ -568,7 +570,7 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
 
       {/* Chat Stream */}
       <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
-        <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] glass-subtle rounded-xl px-3.5 py-2">
+        <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] glass-subtle rounded-xl px-3.5 py-2">
           {t.assistant.demoNotice}
         </p>
 
@@ -582,8 +584,8 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
             <div
               className={`max-w-[90%] sm:max-w-[82%] rounded-[16px] px-4 py-3 text-sm leading-relaxed ${
                 msg.role === 'user'
-                  ? 'bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1b1715]'
-                  : 'glass-subtle text-[#231f1d] dark:text-[#f3eee8]'
+                  ? 'bg-[#101B16] text-[#F4F7F3] dark:bg-[#FFB020] dark:text-[#080D0B]'
+                  : 'glass-subtle text-[#17251D] dark:text-[#F4F7F3]'
               }`}
             >
               {msg.content}
@@ -598,22 +600,22 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
                     className="p-3 rounded-xl glass-panel flex items-center justify-between gap-2 text-xs"
                   >
                     <div className="min-w-0">
-                      <p className="font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate">
+                      <p className="font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate">
                         {c.title}
                       </p>
-                      <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] truncate">
+                      <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] truncate">
                         {c.subtitle}
                       </p>
                     </div>
                     <span
                       className={`font-mono-num font-semibold shrink-0 ${
                         c.tone === 'danger'
-                          ? 'text-[#9e4747] dark:text-[#e59898]'
+                          ? 'text-[#B4434B] dark:text-[#E06C75]'
                           : c.tone === 'warn'
-                          ? 'text-[#8c6e42] dark:text-[#e0c496]'
+                          ? 'text-[#9A6B0A] dark:text-[#FFB020]'
                           : c.tone === 'good'
-                          ? 'text-[#4e6d59] dark:text-[#98bda6]'
-                          : 'text-[#231f1d] dark:text-[#f3eee8]'
+                          ? 'text-[#4D7A22] dark:text-[#B7FF4A]'
+                          : 'text-[#17251D] dark:text-[#F4F7F3]'
                       }`}
                     >
                       {c.meta}
@@ -627,7 +629,7 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
             {msg.chartData && (
               <div className="w-full max-w-[92%] mt-2 p-4 rounded-xl glass-panel">
                 {msg.chartTitle && (
-                  <p className="text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-2">
+                  <p className="text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-2">
                     {msg.chartTitle}
                   </p>
                 )}
@@ -638,11 +640,11 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
                       <YAxis tick={{ fill: axisColor, fontSize: 10 }} axisLine={false} tickLine={false} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: theme === 'dark' ? '#26211f' : '#fffcf8',
-                          borderColor: theme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(120,106,94,0.2)',
-                          borderRadius: '10px',
+                          backgroundColor: theme === 'dark' ? '#101B16' : '#FFFFFF',
+                          borderColor: theme === 'dark' ? '#294438' : '#DFE8DF',
+                          borderRadius: '12px',
                           fontSize: '12px',
-                          color: theme === 'dark' ? '#f3eee8' : '#231f1d',
+                          color: theme === 'dark' ? '#F4F7F3' : '#17251D',
                         }}
                         formatter={(v: unknown) =>
                           msg.chartUnit === '€' ? formatCurrency(Number(v), language) : String(v)
@@ -661,12 +663,12 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
 
             {/* Action Confirmation Card */}
             {msg.action && (
-              <div className="w-full max-w-[92%] mt-2 p-4 rounded-[14px] glass-panel border border-[#b8986b]/45 space-y-3">
+              <div className="w-full max-w-[92%] mt-2 p-4 rounded-[14px] glass-panel border border-[#D99A18]/45 space-y-3">
                 <div>
-                  <p className="text-[11px] font-medium text-[#8c6e42] dark:text-[#e0c496]">
+                  <p className="text-[11px] font-medium text-[#9A6B0A] dark:text-[#FFB020]">
                     {t.assistant.confirmationRequired}
                   </p>
-                  <p className="text-xs font-medium text-[#231f1d] dark:text-[#f3eee8] mt-1">
+                  <p className="text-xs font-medium text-[#17251D] dark:text-[#F4F7F3] mt-1">
                     {language === 'de' ? msg.action.summaryDe : msg.action.summaryEn}
                   </p>
                 </div>
@@ -674,21 +676,21 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => executeAction(msg.id, msg.action!)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1b1715]"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#101B16] text-[#F4F7F3] dark:bg-[#FFB020] dark:text-[#080D0B]"
                     >
                       <Check className="w-3.5 h-3.5" />
                       {t.assistant.confirmAction}
                     </button>
                     <button
                       onClick={() => dismissAction(msg.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium glass-subtle text-[#5c534c] dark:text-[#c9bfb5]"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium glass-subtle text-[#4A5A51] dark:text-[#9BAFA2]"
                     >
                       <XCircle className="w-3.5 h-3.5" />
                       {t.assistant.dismissAction}
                     </button>
                   </div>
                 ) : (
-                  <p className="text-xs font-medium text-[#4e6d59] dark:text-[#98bda6]">
+                  <p className="text-xs font-medium text-[#4D7A22] dark:text-[#B7FF4A]">
                     {msg.action.status === 'executed'
                       ? t.assistant.actionExecuted
                       : t.assistant.actionDismissed}
@@ -701,22 +703,22 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
 
         {typing && (
           <div className="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl glass-subtle">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#786f67] typing-dot" />
-            <span className="w-1.5 h-1.5 rounded-full bg-[#786f67] typing-dot" />
-            <span className="w-1.5 h-1.5 rounded-full bg-[#786f67] typing-dot" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#718078] typing-dot" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#718078] typing-dot" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#718078] typing-dot" />
           </div>
         )}
         <div ref={endRef} />
       </div>
 
       {/* Suggested Prompts + Input */}
-      <div className="p-4 border-t border-[#786a5e]/15 dark:border-white/10 space-y-3 shrink-0">
+      <div className="p-4 border-t border-[#294438]/15 dark:border-white/10 space-y-3 shrink-0">
         <div className="flex gap-1.5 overflow-x-auto pb-1">
           {t.assistant.prompts.slice(0, compact ? 4 : 8).map((pr) => (
             <button
               key={pr}
               onClick={() => handleSend(pr)}
-              className="px-3 py-1.5 rounded-xl text-[11px] font-medium glass-subtle text-[#5c534c] dark:text-[#c9bfb5] hover:bg-white/90 dark:hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
+              className="px-3 py-1.5 rounded-xl text-[11px] font-medium glass-subtle text-[#4A5A51] dark:text-[#9BAFA2] hover:bg-white/90 dark:hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
             >
               {pr}
             </button>
@@ -739,7 +741,7 @@ const AssistantBody: React.FC<{ compact?: boolean; onClose?: () => void }> = ({
           <button
             type="submit"
             disabled={!input.trim() || typing}
-            className="p-2.5 rounded-xl bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1b1715] disabled:opacity-40 transition-opacity shrink-0"
+            className="p-2.5 rounded-xl bg-[#101B16] text-[#F4F7F3] dark:bg-[#FFB020] dark:text-[#080D0B] disabled:opacity-40 transition-opacity shrink-0"
             aria-label={t.assistant.send}
           >
             <Send className="w-4 h-4" />
@@ -757,10 +759,10 @@ export const AIAssistantDrawer: React.FC = () => {
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div
-        className="absolute inset-0 bg-[#1a1614]/30 dark:bg-black/55 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[#080D0B]/30 dark:bg-black/55 backdrop-blur-[2px]"
         onClick={() => setAssistantOpen(false)}
       />
-      <aside className="relative w-full max-w-md h-full glass-panel-strong animate-fade-in border-l border-[#786a5e]/20 dark:border-white/10">
+      <aside className="relative w-full max-w-md h-full glass-panel-strong animate-fade-in border-l border-[#294438]/20 dark:border-white/10">
         <AssistantBody compact onClose={() => setAssistantOpen(false)} />
       </aside>
     </div>

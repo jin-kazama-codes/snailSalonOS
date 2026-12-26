@@ -27,6 +27,7 @@ export const BookingModal: React.FC = () => {
     deleteAppointment,
     addCustomer,
     checkConflict,
+    validateOfferCode,
     user,
   } = useSalon();
 
@@ -42,6 +43,7 @@ export const BookingModal: React.FC = () => {
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>('pending');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('card');
   const [discount, setDiscount] = useState(0);
+  const [promoCode, setPromoCode] = useState('');
   const [notes, setNotes] = useState('');
 
   const [showNewCustomer, setShowNewCustomer] = useState(false);
@@ -81,6 +83,7 @@ export const BookingModal: React.FC = () => {
       setPaymentStatus(editingAppointment.paymentStatus);
       setPaymentMethod(editingAppointment.paymentMethod || 'card');
       setDiscount(editingAppointment.discount || 0);
+      setPromoCode(editingAppointment.promoCode || '');
       setNotes(editingAppointment.notes || '');
     } else {
       const defServiceIds =
@@ -121,6 +124,7 @@ export const BookingModal: React.FC = () => {
       setPaymentStatus('pending');
       setPaymentMethod('card');
       setDiscount(0);
+      setPromoCode('');
       setNotes('');
     }
     setShowNewCustomer(false);
@@ -196,6 +200,7 @@ export const BookingModal: React.FC = () => {
         durationMin: totalDuration,
         price: totalPrice,
         discount,
+        promoCode: promoCode || undefined,
         status,
         paymentStatus,
         paymentMethod,
@@ -216,6 +221,7 @@ export const BookingModal: React.FC = () => {
         durationMin: totalDuration,
         price: totalPrice,
         discount,
+        promoCode: promoCode || undefined,
         status,
         paymentStatus,
         paymentMethod,
@@ -253,7 +259,7 @@ export const BookingModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[#a94d4d] dark:text-[#e59898] hover:bg-[#a94d4d]/10 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[#B4434B] dark:text-[#E06C75] hover:bg-[#B4434B]/10 transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {t.common.delete}
@@ -279,7 +285,7 @@ export const BookingModal: React.FC = () => {
         <div className="space-y-5">
           {/* Conflict Alert */}
           {(conflicts.proConflict || conflicts.seatConflict) && (
-            <div className="p-3.5 rounded-xl bg-[#f7e8e8] dark:bg-[#3a2323]/80 border border-[#b85c5c]/30 flex items-start justify-between gap-3 text-xs text-[#8f3d3d] dark:text-[#eab3b3]">
+            <div className="p-3.5 rounded-xl bg-[#FCECEE] dark:bg-[#3a2323]/80 border border-[#B4434B]/30 flex items-start justify-between gap-3 text-xs text-[#8f3d3d] dark:text-[#eab3b3]">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <div>
@@ -311,13 +317,13 @@ export const BookingModal: React.FC = () => {
           {/* Customer Selector + Inline Creation */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5]">
+              <label className="text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2]">
                 {t.booking.selectCustomer}
               </label>
               <button
                 type="button"
                 onClick={() => setShowNewCustomer((v) => !v)}
-                className="text-xs font-medium text-[#6e5c7e] dark:text-[#d3b88f] hover:underline"
+                className="text-xs font-medium text-[#087D57] dark:text-[#FFB020] hover:underline"
               >
                 {showNewCustomer ? t.common.cancel : t.booking.newCustomerInline}
               </button>
@@ -370,7 +376,7 @@ export const BookingModal: React.FC = () => {
 
           {/* Service Multi-Select */}
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.booking.selectService}
             </label>
             <div className="max-h-44 overflow-y-auto grid grid-cols-1 gap-1.5 p-2 rounded-xl glass-subtle">
@@ -385,8 +391,8 @@ export const BookingModal: React.FC = () => {
                       onClick={() => toggleService(s.id)}
                       className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left text-xs transition-colors ${
                         selected
-                          ? 'bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1b1715]'
-                          : 'hover:bg-white/70 dark:hover:bg-white/8 text-[#231f1d] dark:text-[#f3eee8]'
+                          ? 'bg-[#101B16] text-[#F4F7F3] dark:bg-[#FFB020] dark:text-[#080D0B]'
+                          : 'hover:bg-white/70 dark:hover:bg-white/8 text-[#17251D] dark:text-[#F4F7F3]'
                       }`}
                     >
                       <span className="font-medium truncate">
@@ -404,19 +410,19 @@ export const BookingModal: React.FC = () => {
           {/* Auto-Calculated Summary Strip */}
           <div className={`grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-3 p-3.5 rounded-xl glass-subtle`}>
             <div>
-              <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+              <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                 {t.common.duration} ({t.booking.autoCalculated})
               </p>
-              <p className="font-mono-num text-base font-medium text-[#231f1d] dark:text-[#f3eee8]">
+              <p className="font-mono-num text-base font-medium text-[#17251D] dark:text-[#F4F7F3]">
                 {totalDuration} {t.common.minutes}
               </p>
             </div>
             {isAdmin && (
               <div>
-                <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                   {t.common.price} ({t.booking.autoCalculated})
                 </p>
-                <p className="font-mono-num text-base font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                <p className="font-mono-num text-base font-medium text-[#17251D] dark:text-[#F4F7F3]">
                   {formatCurrency(Math.max(0, totalPrice - discount), language)}
                 </p>
               </div>
@@ -426,7 +432,7 @@ export const BookingModal: React.FC = () => {
           {/* Professional & Workstation */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.booking.selectPro}
               </label>
               <select
@@ -449,7 +455,7 @@ export const BookingModal: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.booking.selectWorkstation}
               </label>
               <select
@@ -469,7 +475,7 @@ export const BookingModal: React.FC = () => {
           {/* Date & Time */}
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.common.date}
               </label>
               <input
@@ -480,7 +486,7 @@ export const BookingModal: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.common.time}
               </label>
               <select
@@ -500,7 +506,7 @@ export const BookingModal: React.FC = () => {
           {/* Status & Payment */}
           <div className={`grid grid-cols-1 ${isAdmin ? 'sm:grid-cols-2' : ''} gap-3.5`}>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.common.status}
               </label>
               <select
@@ -517,7 +523,7 @@ export const BookingModal: React.FC = () => {
             </div>
             {isAdmin && (
               <div>
-                <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+                <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                   {t.booking.paymentStatus}
                 </label>
                 <select
@@ -538,7 +544,7 @@ export const BookingModal: React.FC = () => {
           {isAdmin && (
             <div className="grid grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+                <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                   {t.booking.paymentMethod}
                 </label>
                 <select
@@ -554,7 +560,7 @@ export const BookingModal: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+                <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                   {t.booking.discount}
                 </label>
                 <input
@@ -568,12 +574,44 @@ export const BookingModal: React.FC = () => {
                   className={InputClass}
                 />
               </div>
+              <div className="col-span-2">
+                <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
+                  {language === 'de' ? 'Angebot / Rabattcode (optional)' : 'Apply Offer / Promo Code (optional)'}
+                </label>
+                <select
+                  value={promoCode}
+                  onChange={(e) => {
+                    const code = e.target.value;
+                    setPromoCode(code);
+                    if (!code) {
+                      setDiscount(0);
+                      return;
+                    }
+                    const res = validateOfferCode(code, totalPrice, serviceIds);
+                    if (res.valid) {
+                      setDiscount(res.discountAmount);
+                    }
+                  }}
+                  className={InputClass}
+                >
+                  <option value="">
+                    {language === 'de' ? 'Kein Code (manueller Rabatt)' : 'No code (manual discount)'}
+                  </option>
+                  {data.offers
+                    .filter((o) => o.active)
+                    .map((o) => (
+                      <option key={o.id} value={o.code}>
+                        {o.code} — {o.type === 'percent' ? `−${o.value}%` : `−€${o.value}`} · {language === 'de' ? o.titleDe : o.titleEn}
+                      </option>
+                    ))}
+                </select>
+              </div>
             </div>
           )}
 
           {/* Notes */}
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.common.notes}
             </label>
             <textarea

@@ -15,6 +15,7 @@ import {
   SALONOS_ASSETS,
   UI_COPY,
 } from '../../config/salonosConfig';
+import { CardSpotlight } from '../common/AceternityEffects';
 
 interface ProductOverviewSectionProps {
   locale: Locale;
@@ -27,23 +28,23 @@ const PillarVisual: React.FC<{ visualKey: ProductPillar['visualKey']; locale: Lo
   switch (visualKey) {
     case 'management':
       return (
-        <div className="h-[172px] rounded-2xl bg-[#fbf8f4] border border-[#5e5146]/10 p-3.5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-[11px] text-[#70665e]">
+        <div className="h-[172px] rounded-2xl bg-[#F4F7F1] dark:bg-[#101B16]/90 border border-[#DFE8DF] dark:border-[#294438] p-3.5 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-[11px] text-[#718078] dark:text-[#9BAFA2]">
             <span>{locale === 'de' ? 'Arbeitsplätze' : 'Workstations'}</span>
-            <span className="font-mono-num">6 / 7</span>
+            <span className="font-mono-num text-[#17251D] dark:text-[#F4F7F3] font-medium">6 / 7</span>
           </div>
           <div className="grid grid-cols-3 gap-2 my-auto">
             {[
-              { seat: locale === 'de' ? 'Stuhl 1' : 'Seat 1', state: locale === 'de' ? 'Belegt' : 'Active', cls: 'bg-[#ebe4f1] text-[#453554]' },
-              { seat: locale === 'de' ? 'Stuhl 2' : 'Seat 2', state: locale === 'de' ? 'Frei' : 'Open', cls: 'bg-[#e8efe9] text-[#3a5243]' },
-              { seat: locale === 'de' ? 'Stuhl 3' : 'Seat 3', state: locale === 'de' ? 'Belegt' : 'Active', cls: 'bg-[#f2e7d7] text-[#60482a]' },
-              { seat: 'Spa 1', state: locale === 'de' ? 'Belegt' : 'Active', cls: 'bg-[#f4e8e9] text-[#693c46]' },
-              { seat: locale === 'de' ? 'Stuhl 4' : 'Seat 4', state: locale === 'de' ? 'Pause' : 'Break', cls: 'bg-[#ece8e3] text-[#5c534c]' },
-              { seat: locale === 'de' ? 'Stuhl 5' : 'Seat 5', state: locale === 'de' ? 'Belegt' : 'Active', cls: 'bg-[#ebe4f1] text-[#453554]' },
+              { seat: locale === 'de' ? 'Stuhl 1' : 'Seat 1', state: locale === 'de' ? 'Belegt' : 'Active', cls: 'bg-[#FFF6E0] dark:bg-[#FFB020]/16 text-[#9A6B0A] dark:text-[#FFB020] border border-[#D99A18]/25 dark:border-[#FFB020]/30' },
+              { seat: locale === 'de' ? 'Stuhl 2' : 'Seat 2', state: locale === 'de' ? 'Frei' : 'Open', cls: 'bg-[#EFF7E6] dark:bg-[#B7FF4A]/14 text-[#4D7A22] dark:text-[#B7FF4A] border border-[#6A9D35]/25 dark:border-[#B7FF4A]/30' },
+              { seat: locale === 'de' ? 'Stuhl 3' : 'Seat 3', state: locale === 'de' ? 'Belegt' : 'Active', cls: 'bg-[#E6F7F0] dark:bg-[#20D995]/14 text-[#066345] dark:text-[#20D995] border border-[#087D57]/25 dark:border-[#20D995]/30' },
+              { seat: 'Spa 1', state: locale === 'de' ? 'Belegt' : 'Active', cls: 'bg-[#F3EEFF] dark:bg-[#A78BFA]/15 text-[#5B21B6] dark:text-[#C4B5FD] border border-[#6D28D9]/25 dark:border-[#A78BFA]/30' },
+              { seat: locale === 'de' ? 'Stuhl 4' : 'Seat 4', state: locale === 'de' ? 'Pause' : 'Break', cls: 'bg-[#EAF0E6] dark:bg-[#17271F] text-[#4A5A51] dark:text-[#9BAFA2] border border-[#DFE8DF] dark:border-[#294438]' },
+              { seat: locale === 'de' ? 'Stuhl 5' : 'Seat 5', state: locale === 'de' ? 'Belegt' : 'Active', cls: 'bg-[#E6F6F5] dark:bg-[#4FD1C5]/14 text-[#0F615B] dark:text-[#4FD1C5] border border-[#0F766E]/25 dark:border-[#4FD1C5]/30' },
             ].map((item) => (
               <div key={item.seat} className={`rounded-xl px-2 py-2.5 text-center ${item.cls}`}>
                 <p className="text-[11px] font-semibold leading-tight">{item.seat}</p>
-                <p className="text-[10px] opacity-80 mt-0.5">{item.state}</p>
+                <p className="text-[10px] opacity-90 mt-0.5">{item.state}</p>
               </div>
             ))}
           </div>
@@ -52,35 +53,35 @@ const PillarVisual: React.FC<{ visualKey: ProductPillar['visualKey']; locale: Lo
 
     case 'customers':
       return (
-        <div className="h-[172px] rounded-2xl bg-[#fbf8f4] border border-[#5e5146]/10 p-3.5 flex flex-col justify-between">
+        <div className="h-[172px] rounded-2xl bg-[#F4F7F1] dark:bg-[#101B16]/90 border border-[#DFE8DF] dark:border-[#294438] p-3.5 flex flex-col justify-between">
           <div className="flex items-center gap-3">
             <img
               src={SALONOS_ASSETS.agentReminder}
-              alt="Customer profile preview"
+              alt={locale === 'de' ? 'Vorschau Kundenprofil' : 'Customer profile preview'}
               referrerPolicy="no-referrer"
-              className="w-11 h-11 rounded-full object-cover object-top shrink-0"
+              className="w-11 h-11 rounded-full object-cover object-top shrink-0 ring-1 ring-[#20D995]/30"
             />
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#1f1b19] truncate">Hannah Becker</p>
-              <p className="text-[11px] text-[#70665e]">
+              <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate">Hannah Becker</p>
+              <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                 {locale === 'de' ? 'Stammkundin · 14 Besuche' : 'Regular · 14 visits'}
               </p>
             </div>
           </div>
-          <div className="space-y-2 pt-2 border-t border-[#5e5146]/10 text-[11px]">
+          <div className="space-y-2 pt-2 border-t border-[#DFE8DF] dark:border-[#294438] text-[11px]">
             <div className="flex justify-between gap-2">
-              <span className="text-[#70665e]">{locale === 'de' ? 'Letzter Service' : 'Last visit'}</span>
-              <span className="font-medium text-[#1f1b19]">Balayage & Gloss</span>
+              <span className="text-[#718078] dark:text-[#9BAFA2]">{locale === 'de' ? 'Letzter Service' : 'Last visit'}</span>
+              <span className="font-medium text-[#17251D] dark:text-[#F4F7F3]">Balayage & Gloss</span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-[#70665e]">{locale === 'de' ? 'Präferenz' : 'Preference'}</span>
-              <span className="font-medium text-[#1f1b19]">
+              <span className="text-[#718078] dark:text-[#9BAFA2]">{locale === 'de' ? 'Präferenz' : 'Preference'}</span>
+              <span className="font-medium text-[#17251D] dark:text-[#F4F7F3]">
                 {locale === 'de' ? 'Ruhiger Platz · Tee' : 'Quiet seat · Tea'}
               </span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-[#70665e]">{locale === 'de' ? 'Nächster Zyklus' : 'Next cycle'}</span>
-              <span className="font-medium text-[#665378]">
+              <span className="text-[#718078] dark:text-[#9BAFA2]">{locale === 'de' ? 'Nächster Zyklus' : 'Next cycle'}</span>
+              <span className="font-semibold text-[#087D57] dark:text-[#20D995]">
                 {locale === 'de' ? 'In 6 Wochen' : 'In 6 weeks'}
               </span>
             </div>
@@ -90,17 +91,17 @@ const PillarVisual: React.FC<{ visualKey: ProductPillar['visualKey']; locale: Lo
 
     case 'intelligence':
       return (
-        <div className="h-[172px] rounded-2xl bg-[#fbf8f4] border border-[#5e5146]/10 p-3.5 flex flex-col justify-between">
+        <div className="h-[172px] rounded-2xl bg-[#F4F7F1] dark:bg-[#101B16]/90 border border-[#DFE8DF] dark:border-[#294438] p-3.5 flex flex-col justify-between">
           <div className="flex items-end justify-between gap-2">
             <div>
-              <p className="text-[11px] text-[#70665e]">
+              <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                 {locale === 'de' ? 'Cashflow-Übersicht' : 'Cashflow Overview'}
               </p>
-              <p className="font-mono-num text-xl font-medium text-[#1f1b19]">
+              <p className="font-display text-2xl font-bold tabular-nums text-[#D99A18] dark:text-[#FFB020]">
                 {locale === 'de' ? '34.820 €' : '€34,820'}
               </p>
             </div>
-            <span className="text-[11px] text-[#55705f] font-medium">
+            <span className="text-[11px] text-[#4D7A22] dark:text-[#B7FF4A] font-medium">
               {locale === 'de' ? 'Beispielansicht' : 'Sample view'}
             </span>
           </div>
@@ -110,8 +111,8 @@ const PillarVisual: React.FC<{ visualKey: ProductPillar['visualKey']; locale: Lo
                 key={i}
                 className={`flex-1 rounded-t-md ${
                   i >= 6
-                    ? 'bg-gradient-to-t from-[#665378] to-[#a98656]'
-                    : 'bg-[#e5ddd2]'
+                    ? 'bg-gradient-to-t from-[#087D57] via-[#20D995] to-[#FFB020]'
+                    : 'bg-[#C9DBD0] dark:bg-[#294438]'
                 }`}
                 style={{ height: `${height}%` }}
               />
@@ -122,30 +123,30 @@ const PillarVisual: React.FC<{ visualKey: ProductPillar['visualKey']; locale: Lo
 
     case 'digital':
       return (
-        <div className="h-[172px] rounded-2xl bg-[#fbf8f4] border border-[#5e5146]/10 overflow-hidden flex flex-col">
-          <div className="flex items-center gap-2 px-3 py-2 bg-[#f3ede4] border-b border-[#5e5146]/10 text-[10px] text-[#665d55]">
-            <Globe className="w-3 h-3 text-[#665378]" />
+        <div className="h-[172px] rounded-2xl bg-[#F4F7F1] dark:bg-[#101B16]/90 border border-[#DFE8DF] dark:border-[#294438] overflow-hidden flex flex-col">
+          <div className="flex items-center gap-2 px-3 py-2 bg-[#EAF0E6] dark:bg-[#17271F] border-b border-[#DFE8DF] dark:border-[#294438] text-[10px] text-[#4A5A51] dark:text-[#9BAFA2]">
+            <Globe className="w-3 h-3 text-[#087D57] dark:text-[#20D995]" />
             <span className="truncate font-mono-num">ihr-salon.de</span>
           </div>
           <div className="relative flex-1 flex items-center gap-3 p-3">
             <img
               src={SALONOS_ASSETS.salonHeroVertical}
-              alt="Salon website preview"
+              alt={locale === 'de' ? 'Vorschau Salon-Website' : 'Salon website preview'}
               referrerPolicy="no-referrer"
               className="w-20 h-full rounded-xl object-cover shrink-0"
             />
             <div className="min-w-0 flex-1 space-y-2">
-              <p className="font-display text-lg font-semibold leading-tight text-[#1f1b19]">
+              <p className="font-display text-lg font-bold leading-tight text-[#17251D] dark:text-[#F4F7F3]">
                 {locale === 'de' ? 'Ihr Salon online' : 'Your Salon Online'}
               </p>
-              <div className="flex items-center gap-1 text-[10px] text-[#70665e]">
-                <MapPin className="w-3 h-3 text-[#a98656] shrink-0" />
+              <div className="flex items-center gap-1 text-[10px] text-[#718078] dark:text-[#9BAFA2]">
+                <MapPin className="w-3 h-3 text-[#D99A18] dark:text-[#FFB020] shrink-0" />
                 <span>Google Maps</span>
                 <span aria-hidden="true">·</span>
-                <Star className="w-3 h-3 fill-[#a98656] text-[#a98656] shrink-0" />
-                <span>4.9</span>
+                <Star className="w-3 h-3 fill-[#D99A18] text-[#D99A18] dark:fill-[#FFB020] dark:text-[#FFB020] shrink-0" />
+                <span className="text-[#17251D] dark:text-[#F4F7F3] font-medium">4.9</span>
               </div>
-              <div className="inline-flex px-2.5 py-1 rounded-lg bg-[#1f1b19] text-[#fcfaf7] text-[10px] font-medium">
+              <div className="inline-flex px-2.5 py-1 rounded-lg btn-amber-glow text-[10px] font-semibold">
                 {locale === 'de' ? 'Online buchen' : 'Book online'}
               </div>
             </div>
@@ -155,32 +156,32 @@ const PillarVisual: React.FC<{ visualKey: ProductPillar['visualKey']; locale: Lo
 
     case 'automation':
       return (
-        <div className="h-[172px] rounded-2xl bg-[#fbf8f4] border border-[#5e5146]/10 p-3.5 flex flex-col justify-center gap-2.5">
+        <div className="h-[172px] rounded-2xl bg-[#F4F7F1] dark:bg-[#101B16]/90 border border-[#DFE8DF] dark:border-[#294438] p-3.5 flex flex-col justify-center gap-2.5">
           {[
             {
-              icon: <MessageCircle className="w-3.5 h-3.5 text-[#55705f]" />,
+              icon: <MessageCircle className="w-3.5 h-3.5 text-[#4D7A22] dark:text-[#B7FF4A]" />,
               title: 'WhatsApp',
               text: locale === 'de' ? 'Terminerinnerung 48 h vorher' : 'Reminder 48 h before visit',
-              bg: 'bg-[#edf3ee]',
+              bg: 'bg-[#EFF7E6] dark:bg-[#B7FF4A]/12 border border-[#6A9D35]/20 dark:border-[#B7FF4A]/25',
             },
             {
-              icon: <Mail className="w-3.5 h-3.5 text-[#665378]" />,
+              icon: <Mail className="w-3.5 h-3.5 text-[#087D57] dark:text-[#20D995]" />,
               title: locale === 'de' ? 'E-Mail' : 'Email',
               text: locale === 'de' ? 'Pflegetipps nach Behandlung' : 'Post-visit care summary',
-              bg: 'bg-[#f1ebf6]',
+              bg: 'bg-[#E6F7F0] dark:bg-[#20D995]/12 border border-[#087D57]/20 dark:border-[#20D995]/25',
             },
             {
-              icon: <Check className="w-3.5 h-3.5 text-[#a98656]" />,
+              icon: <Check className="w-3.5 h-3.5 text-[#D99A18] dark:text-[#FFB020]" />,
               title: locale === 'de' ? 'Reaktivierung' : 'Re-engagement',
               text: locale === 'de' ? 'Freundlicher Impuls nach 8 Wochen' : 'Polite check-in after 8 weeks',
-              bg: 'bg-[#f5ede0]',
+              bg: 'bg-[#FFF6E0] dark:bg-[#FFB020]/12 border border-[#D99A18]/20 dark:border-[#FFB020]/25',
             },
           ].map((row) => (
             <div key={row.title} className={`flex items-center gap-2.5 rounded-xl px-3 py-2 ${row.bg}`}>
               <span className="shrink-0">{row.icon}</span>
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-[#1f1b19] leading-tight">{row.title}</p>
-                <p className="text-[10px] text-[#514842] truncate">{row.text}</p>
+                <p className="text-[11px] font-semibold text-[#17251D] dark:text-[#F4F7F3] leading-tight">{row.title}</p>
+                <p className="text-[10px] text-[#4A5A51] dark:text-[#9BAFA2] truncate">{row.text}</p>
               </div>
             </div>
           ))}
@@ -189,26 +190,26 @@ const PillarVisual: React.FC<{ visualKey: ProductPillar['visualKey']; locale: Lo
 
     case 'growth':
       return (
-        <div className="h-[172px] rounded-2xl bg-[#fbf8f4] border border-[#5e5146]/10 p-3.5 flex flex-col justify-between">
-          <div className="flex items-center gap-2 rounded-xl bg-[#f3ede4] px-3 py-2 text-[11px] text-[#514842]">
-            <Search className="w-3.5 h-3.5 text-[#665378] shrink-0" />
+        <div className="h-[172px] rounded-2xl bg-[#F4F7F1] dark:bg-[#101B16]/90 border border-[#DFE8DF] dark:border-[#294438] p-3.5 flex flex-col justify-between">
+          <div className="flex items-center gap-2 rounded-xl bg-[#EAF0E6] dark:bg-[#17271F] border border-[#DFE8DF] dark:border-[#294438] px-3 py-2 text-[11px] text-[#17251D] dark:text-[#F4F7F3]">
+            <Search className="w-3.5 h-3.5 text-[#087D57] dark:text-[#20D995] shrink-0" />
             <span className="truncate">
               {locale === 'de' ? 'Balayage Salon in meiner Nähe' : 'Balayage salon near me'}
             </span>
           </div>
           <div className="space-y-2">
-            <div className="rounded-xl bg-[#f1ebf6] border border-[#665378]/15 p-2.5">
-              <p className="text-[10px] font-semibold text-[#665378]">
+            <div className="rounded-xl bg-[#E6F7F0] dark:bg-[#20D995]/12 border border-[#087D57]/25 dark:border-[#20D995]/30 p-2.5">
+              <p className="text-[10px] font-semibold text-[#087D57] dark:text-[#20D995]">
                 {locale === 'de' ? 'KI-Blog · Entwurf bereit' : 'AI Blog · Ready to publish'}
               </p>
-              <p className="text-xs font-medium text-[#1f1b19] mt-0.5 truncate">
+              <p className="text-xs font-medium text-[#17251D] dark:text-[#F4F7F3] mt-0.5 truncate">
                 {locale === 'de'
                   ? 'Pflegeguide für langanhaltende Farbe'
                   : 'Care guide for long-lasting color'}
               </p>
             </div>
-            <div className="flex items-center justify-between text-[10px] text-[#70665e] px-1">
-              <span>SEO · AEO</span>
+            <div className="flex items-center justify-between text-[10px] text-[#718078] dark:text-[#9BAFA2] px-1">
+              <span className="font-semibold text-[#D99A18] dark:text-[#FFB020]">SEO · AEO</span>
               <span>{locale === 'de' ? 'Strukturierte Inhalte' : 'Structured content'}</span>
             </div>
           </div>
@@ -224,50 +225,52 @@ export const ProductOverviewSection: React.FC<ProductOverviewSectionProps> = ({
     <section id="features" className="py-20 sm:py-24 px-4 sm:px-6">
       <div className="mx-auto max-w-[1220px]">
         <div className="max-w-2xl mb-12 sm:mb-14">
-          <p className="text-xs sm:text-sm font-medium text-[#665378] mb-2.5">
+          <p className="text-xs sm:text-sm font-semibold tracking-[0.14em] uppercase text-[#087D57] dark:text-[#20D995] mb-2.5">
             {UI_COPY.overview.eyebrow[locale]}
           </p>
           <h2
-            className="font-display font-semibold text-[#1f1b19] leading-[1.08]"
+            className="font-display font-bold text-[#17251D] dark:text-[#F4F7F3] tracking-[-0.025em] leading-[1.08]"
             style={{ fontSize: 'clamp(2rem, 3.6vw, 3.1rem)' }}
           >
             {UI_COPY.overview.heading[locale]}
           </h2>
-          <p className="mt-3.5 text-base text-[#514842] leading-relaxed">
+          <p className="mt-3.5 text-base text-[#4A5A51] dark:text-[#9BAFA2] leading-relaxed">
             {UI_COPY.overview.subheading[locale]}
           </p>
         </div>
 
-        {/* 6 Visual Feature Cards in airy responsive grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {PRODUCT_PILLARS.map((pillar) => (
-            <article
+            <CardSpotlight
               key={pillar.id}
-              className="salon-glass rounded-[24px] p-5 sm:p-6 flex flex-col gap-5 hover:shadow-[0_22px_50px_-24px_rgba(42,32,24,0.2)] transition-shadow duration-200"
+              spotlightColor="rgba(32, 217, 149, 0.12)"
+              className="salon-glass rounded-[20px] p-5 sm:p-6 flex flex-col gap-5 hover:border-[#087D57]/40 dark:hover:border-[#20D995]/40 transition-colors"
             >
-              <PillarVisual visualKey={pillar.visualKey} locale={locale} />
+              <div className="flex flex-col gap-5 h-full">
+                <PillarVisual visualKey={pillar.visualKey} locale={locale} />
 
-              <div>
-                <p className="text-xs font-mono-num text-[#70665e] mb-1">
-                  {pillar.index}
-                </p>
-                <h3 className="font-display text-[26px] font-semibold leading-tight text-[#1f1b19]">
-                  {pillar.title[locale]}
-                </h3>
-                <p className="mt-2 text-sm text-[#514842] leading-relaxed">
-                  {pillar.summary[locale]}
-                </p>
+                <div>
+                  <p className="text-xs font-mono-num font-semibold text-[#D99A18] dark:text-[#FFB020] mb-1">
+                    {pillar.index}
+                  </p>
+                  <h3 className="font-display text-[24px] font-bold leading-tight text-[#17251D] dark:text-[#F4F7F3]">
+                    {pillar.title[locale]}
+                  </h3>
+                  <p className="mt-2 text-sm text-[#4A5A51] dark:text-[#9BAFA2] leading-relaxed">
+                    {pillar.summary[locale]}
+                  </p>
+                </div>
+
+                <ul className="mt-auto pt-4 border-t border-[#DFE8DF] dark:border-[#294438] grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-[#17251D] dark:text-[#F4F7F3]/90">
+                  {pillar.items[locale].map((item) => (
+                    <li key={item} className="flex items-center gap-1.5 min-w-0">
+                      <Check className="w-3.5 h-3.5 text-[#087D57] dark:text-[#20D995] shrink-0" />
+                      <span className="truncate">{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-
-              <ul className="mt-auto pt-4 border-t border-[#5e5146]/12 grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-[#3b342f]">
-                {pillar.items[locale].map((item) => (
-                  <li key={item} className="flex items-center gap-1.5 min-w-0">
-                    <Check className="w-3.5 h-3.5 text-[#665378] shrink-0" />
-                    <span className="truncate">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </article>
+            </CardSpotlight>
           ))}
         </div>
       </div>

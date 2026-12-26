@@ -46,12 +46,12 @@ export const SettingsModule: React.FC = () => {
 
       {/* Salon Profile */}
       <GlassCard className="p-6 space-y-5">
-        <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+        <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
           {t.settings.salonProfile}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.settings.salonName}
             </label>
             <input
@@ -61,7 +61,7 @@ export const SettingsModule: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.settings.city}
             </label>
             <input
@@ -71,7 +71,7 @@ export const SettingsModule: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.settings.address}
             </label>
             <input
@@ -81,7 +81,7 @@ export const SettingsModule: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.customers.phone}
             </label>
             <input
@@ -91,7 +91,7 @@ export const SettingsModule: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.settings.openingTime}
             </label>
             <input
@@ -102,7 +102,7 @@ export const SettingsModule: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.settings.closingTime}
             </label>
             <input
@@ -113,7 +113,7 @@ export const SettingsModule: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.settings.vatRate}
             </label>
             <input
@@ -131,7 +131,7 @@ export const SettingsModule: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.settings.bufferMin}
             </label>
             <input
@@ -145,12 +145,12 @@ export const SettingsModule: React.FC = () => {
             />
           </div>
         </div>
-        <label className="inline-flex items-center gap-2 text-xs text-[#5c534c] dark:text-[#c9bfb5] cursor-pointer">
+        <label className="inline-flex items-center gap-2 text-xs text-[#4A5A51] dark:text-[#9BAFA2] cursor-pointer">
           <input
             type="checkbox"
             checked={form.autoConfirmBookings}
             onChange={(e) => setForm({ ...form, autoConfirmBookings: e.target.checked })}
-            className="accent-[#6e5c7e]"
+            className="accent-[#087D57]"
           />
           {t.settings.autoConfirm}
         </label>
@@ -161,19 +161,19 @@ export const SettingsModule: React.FC = () => {
 
       {/* Preferences */}
       <GlassCard className="p-6 space-y-4">
-        <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+        <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
           {t.settings.preferences}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex items-center justify-between p-4 rounded-xl glass-subtle">
-            <span className="text-sm font-medium text-[#231f1d] dark:text-[#f3eee8]">
+            <span className="text-sm font-medium text-[#17251D] dark:text-[#F4F7F3]">
               {t.common.language}
             </span>
             <div className="flex p-1 rounded-lg bg-black/5 dark:bg-white/10">
               <button
                 onClick={() => setLanguage('de')}
                 className={`px-3 py-1 rounded-md text-xs font-medium ${
-                  language === 'de' ? 'bg-white dark:bg-[#3a3430] text-[#231f1d] dark:text-[#f3eee8]' : 'text-[#786f67]'
+                  language === 'de' ? 'bg-white dark:bg-[#17271F] text-[#17251D] dark:text-[#F4F7F3]' : 'text-[#718078]'
                 }`}
               >
                 DE
@@ -181,7 +181,7 @@ export const SettingsModule: React.FC = () => {
               <button
                 onClick={() => setLanguage('en')}
                 className={`px-3 py-1 rounded-md text-xs font-medium ${
-                  language === 'en' ? 'bg-white dark:bg-[#3a3430] text-[#231f1d] dark:text-[#f3eee8]' : 'text-[#786f67]'
+                  language === 'en' ? 'bg-white dark:bg-[#17271F] text-[#17251D] dark:text-[#F4F7F3]' : 'text-[#718078]'
                 }`}
               >
                 EN
@@ -189,7 +189,7 @@ export const SettingsModule: React.FC = () => {
             </div>
           </div>
           <div className="flex items-center justify-between p-4 rounded-xl glass-subtle">
-            <span className="text-sm font-medium text-[#231f1d] dark:text-[#f3eee8]">
+            <span className="text-sm font-medium text-[#17251D] dark:text-[#F4F7F3]">
               {theme === 'light' ? t.common.themeLight : t.common.themeDark}
             </span>
             <SecondaryButton onClick={toggleTheme} className="py-1.5 text-xs">
@@ -202,7 +202,7 @@ export const SettingsModule: React.FC = () => {
 
       {/* Demo Accounts */}
       <GlassCard className="p-6 space-y-4">
-        <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+        <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
           {t.settings.demoAccounts}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -210,18 +210,18 @@ export const SettingsModule: React.FC = () => {
             <button
               key={u.id}
               onClick={() => login(u, true)}
-              className="p-3.5 rounded-xl glass-subtle text-left hover:border-[#b8986b]/50 transition-colors flex items-center gap-3"
+              className="p-3.5 rounded-xl glass-subtle text-left hover:border-[#D99A18]/50 transition-colors flex items-center gap-3"
             >
               <Avatar name={u.name} src={u.avatar} color={u.avatarColor} size="sm" />
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate">
+                <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate">
                   {u.name}
                 </p>
-                <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] inline-flex items-center gap-1">
+                <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] inline-flex items-center gap-1">
                   {u.role === 'admin' ? (
-                    <ShieldCheck className="w-3 h-3 text-[#6e5c7e]" />
+                    <ShieldCheck className="w-3 h-3 text-[#087D57] dark:text-[#20D995]" />
                   ) : (
-                    <Scissors className="w-3 h-3 text-[#6b8273]" />
+                    <Scissors className="w-3 h-3 text-[#6A9D35]" />
                   )}
                   {u.role === 'admin' ? 'Admin' : 'Stylist'}
                 </p>
@@ -234,16 +234,16 @@ export const SettingsModule: React.FC = () => {
       {/* Reset Demo Data */}
       <GlassCard className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+          <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
             {t.settings.demoManagement}
           </h2>
-          <p className="text-xs text-[#786f67] dark:text-[#9b9187] mt-1 max-w-xl">
+          <p className="text-xs text-[#718078] dark:text-[#9BAFA2] mt-1 max-w-xl">
             {t.settings.demoDesc}
           </p>
         </div>
         <button
           onClick={() => setConfirmReset(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium bg-[#a94d4d] text-white hover:bg-[#914040] transition-colors shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium bg-[#B4434B] text-white hover:bg-[#9B363E] transition-colors shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           {t.settings.resetDemo}
@@ -280,7 +280,7 @@ export const ProAvailabilityView: React.FC = () => {
       />
 
       <GlassCard className="p-6 space-y-4">
-        <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+        <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
           {t.dashboard.myStatus}
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -290,8 +290,8 @@ export const ProAvailabilityView: React.FC = () => {
               onClick={() => setProfessionalStatus(pro.id, st)}
               className={`py-2.5 px-3 rounded-xl text-xs font-medium transition-colors ${
                 pro.status === st
-                  ? 'bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1b1715]'
-                  : 'glass-subtle text-[#231f1d] dark:text-[#f3eee8]'
+                  ? 'bg-[#101B16] text-[#F4F7F3] dark:bg-[#FFB020] dark:text-[#080D0B]'
+                  : 'glass-subtle text-[#17251D] dark:text-[#F4F7F3]'
               }`}
             >
               {t.status.pro[st]}
@@ -301,14 +301,14 @@ export const ProAvailabilityView: React.FC = () => {
       </GlassCard>
 
       <GlassCard className="p-6 space-y-4">
-        <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8] inline-flex items-center gap-2">
-          <Clock className="w-5 h-5 text-[#6e5c7e] dark:text-[#d3b88f]" />
+        <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3] inline-flex items-center gap-2">
+          <Clock className="w-5 h-5 text-[#087D57] dark:text-[#FFB020]" />
           {t.professionals.workingHours}
         </h2>
-        <div className="divide-y divide-[#786a5e]/12 dark:divide-white/8">
+        <div className="divide-y divide-[#294438]/12 dark:divide-white/8">
           {pro.workingHours.map((wh, idx) => (
             <div key={wh.day} className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <label className="inline-flex items-center gap-2.5 font-medium text-[#231f1d] dark:text-[#f3eee8] w-32">
+              <label className="inline-flex items-center gap-2.5 font-medium text-[#17251D] dark:text-[#F4F7F3] w-32">
                 <input
                   type="checkbox"
                   checked={wh.active}
@@ -318,18 +318,18 @@ export const ProAvailabilityView: React.FC = () => {
                     );
                     updateProfessional(pro.id, { workingHours: next });
                   }}
-                  className="accent-[#6e5c7e]"
+                  className="accent-[#087D57]"
                 />
                 {dayNames[idx]}
               </label>
               {wh.active ? (
-                <div className="flex items-center gap-2 font-mono-num text-[#5c534c] dark:text-[#c9bfb5]">
+                <div className="flex items-center gap-2 font-mono-num text-[#4A5A51] dark:text-[#9BAFA2]">
                   <span>{wh.start} – {wh.end}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="text-[#786f67]">{t.professionals.breaks}: {wh.breakStart}–{wh.breakEnd}</span>
+                  <span className="text-[#718078] dark:text-[#9BAFA2]">{t.professionals.breaks}: {wh.breakStart}–{wh.breakEnd}</span>
                 </div>
               ) : (
-                <span className="text-[#968c83]">{t.status.pro.off_duty}</span>
+                <span className="text-[#718078] dark:text-[#9BAFA2]">{t.status.pro.off_duty}</span>
               )}
             </div>
           ))}
@@ -337,7 +337,7 @@ export const ProAvailabilityView: React.FC = () => {
       </GlassCard>
 
       <GlassCard className="p-6 space-y-4">
-        <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+        <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
           {t.professionals.holidays}
         </h2>
         <div className="flex gap-2">
@@ -363,7 +363,7 @@ export const ProAvailabilityView: React.FC = () => {
           {pro.holidays.map((h) => (
             <span
               key={h}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs glass-subtle text-[#231f1d] dark:text-[#f3eee8]"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs glass-subtle text-[#17251D] dark:text-[#F4F7F3]"
             >
               {formatDate(h, language, 'medium')}
               <button
@@ -372,7 +372,7 @@ export const ProAvailabilityView: React.FC = () => {
                     holidays: pro.holidays.filter((x) => x !== h),
                   })
                 }
-                className="text-[#a94d4d]"
+                className="text-[#B4434B] dark:text-[#E06C75]"
               >
                 ×
               </button>
@@ -398,40 +398,40 @@ export const ProProfileView: React.FC = () => {
         <div className="flex items-center gap-4">
           <Avatar name={pro.name} src={pro.avatar} color={pro.avatarColor} size="xl" />
           <div>
-            <h2 className="font-display text-3xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+            <h2 className="font-display text-3xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
               {pro.name}
             </h2>
-            <p className="text-sm text-[#786f67] dark:text-[#9b9187]">
+            <p className="text-sm text-[#718078] dark:text-[#9BAFA2]">
               {language === 'de' ? pro.jobTitleDe : pro.jobTitleEn}
             </p>
           </div>
         </div>
-        <p className="text-sm text-[#5c534c] dark:text-[#c9bfb5] leading-relaxed">
+        <p className="text-sm text-[#4A5A51] dark:text-[#9BAFA2] leading-relaxed">
           {language === 'de' ? pro.bioDe : pro.bioEn}
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#786a5e]/12 dark:border-white/8 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#294438]/12 dark:border-white/8 text-xs">
           <div>
-            <p className="text-[#786f67] dark:text-[#9b9187]">{t.customers.email}</p>
-            <p className="text-sm text-[#231f1d] dark:text-[#f3eee8] mt-0.5">{pro.email}</p>
+            <p className="text-[#718078] dark:text-[#9BAFA2]">{t.customers.email}</p>
+            <p className="text-sm text-[#17251D] dark:text-[#F4F7F3] mt-0.5">{pro.email}</p>
           </div>
           <div>
-            <p className="text-[#786f67] dark:text-[#9b9187]">{t.customers.phone}</p>
-            <p className="text-sm text-[#231f1d] dark:text-[#f3eee8] mt-0.5">{pro.phone}</p>
+            <p className="text-[#718078] dark:text-[#9BAFA2]">{t.customers.phone}</p>
+            <p className="text-sm text-[#17251D] dark:text-[#F4F7F3] mt-0.5">{pro.phone}</p>
           </div>
           <div>
-            <p className="text-[#786f67] dark:text-[#9b9187]">{t.booking.selectWorkstation}</p>
-            <p className="text-sm text-[#231f1d] dark:text-[#f3eee8] mt-0.5">
+            <p className="text-[#718078] dark:text-[#9BAFA2]">{t.booking.selectWorkstation}</p>
+            <p className="text-sm text-[#17251D] dark:text-[#F4F7F3] mt-0.5">
               {ws ? localizeWorkstationName(ws.name, language) : '—'}
             </p>
           </div>
           <div>
-            <p className="text-[#786f67] dark:text-[#9b9187]">{t.professionals.experience}</p>
-            <p className="text-sm text-[#231f1d] dark:text-[#f3eee8] mt-0.5">
+            <p className="text-[#718078] dark:text-[#9BAFA2]">{t.professionals.experience}</p>
+            <p className="text-sm text-[#17251D] dark:text-[#F4F7F3] mt-0.5">
               {pro.yearsExperience} {t.professionals.years}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3 pt-4 border-t border-[#786a5e]/12 dark:border-white/8">
+        <div className="flex items-center gap-3 pt-4 border-t border-[#294438]/12 dark:border-white/8">
           <SecondaryButton onClick={() => setLanguage(language === 'de' ? 'en' : 'de')}>
             {language === 'de' ? 'Switch to English' : 'Auf Deutsch wechseln'}
           </SecondaryButton>

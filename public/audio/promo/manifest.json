@@ -1,0 +1,58 @@
+{
+  "en:intro": {
+    "file": "en-intro.wav",
+    "digest": "6aa5f7a21775aa7215fd",
+    "mimeType": "audio/wav",
+    "voice": "Zephyr",
+    "text": "Meet SalonOS. The calm, intelligent operating system crafted for modern hair salons, beauty studios, and wellness sanctuaries.",
+    "updatedAt": "2026-12-26T16:34:16.736Z"
+  },
+  "en:operations": {
+    "file": "en-operations.wav",
+    "digest": "0b19eb5f62aa7beea26c",
+    "mimeType": "audio/wav",
+    "voice": "Zephyr",
+    "text": "Manage bookings, team schedules, seats, and daily cashflow in one crystal-clear workspace—built for effortless salon days.",
+    "updatedAt": "2026-12-26T16:34:16.738Z"
+  },
+  "en:booking": {
+    "file": "en-booking.wav",
+    "digest": "c7ac277b27906e4e95c2",
+    "mimeType": "audio/wav",
+    "voice": "Zephyr",
+    "text": "Turn visitors into regulars with your bespoke salon website, twenty-four-seven online booking, and instant checkout.",
+    "updatedAt": "2026-12-26T16:34:16.739Z"
+  },
+  "en:agents": {
+    "file": "en-agents.wav",
+    "digest": "2a9d61d2482dcca15b70",
+    "mimeType": "audio/wav",
+    "voice": "Zephyr",
+    "text": "Seven specialized AI agents work quietly behind the scenes—sending reminders, following up on WhatsApp, syncing calendars, and answering questions.",
+    "updatedAt": "2026-12-26T16:34:16.740Z"
+  },
+  "en:growth": {
+    "file": "en-growth.wav",
+    "digest": "9254c72854e715bd8af3",
+    "mimeType": "audio/wav",
+    "voice": "Zephyr",
+    "text": "Stay effortlessly discoverable with automated salon articles, Google Maps optimization, and visibility designed for AI search.",
+    "updatedAt": "2026-12-26T16:34:16.741Z"
+  },
+  "en:packages": {
+    "file": "en-packages.wav",
+    "digest": "54f3c5aeddcbb0601345",
+    "mimeType": "audio/wav",
+    "voice": "Zephyr",
+    "text": "Choose from three transparent one-time packages—Starter, Growth, or Professional—in both English and German, with no forced lock-in.",
+    "updatedAt": "2026-12-26T16:34:16.742Z"
+  },
+  "en:outro": {
+    "file": "en-outro.wav",
+    "digest": "876e4e5ca7d302a67ec9",
+    "mimeType": "audio/wav",
+    "voice": "Zephyr",
+    "text": "Your salon. Your business. Powered by AI. Explore the interactive SalonOS demo today.",
+    "updatedAt": "2026-12-26T16:34:16.742Z"
+  }
+}

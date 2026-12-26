@@ -106,29 +106,29 @@ export const LegalModal: React.FC<LegalModalProps> = ({ doc, locale, onClose }) 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f1b19]/50 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#080D0B]/65 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-lg rounded-[26px] bg-[#fcfaf7] border border-[#5e5146]/18 shadow-2xl p-6 sm:p-7 animate-fade-up"
+        className="w-full max-w-lg rounded-[24px] glass-panel-strong p-6 sm:p-7 animate-fade-up"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
-          <h3 className="font-display text-3xl font-semibold text-[#1f1b19] leading-tight">
+          <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#17251D] dark:text-[#F4F7F3] leading-tight">
             {docData.title}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
-            className="p-2 rounded-xl hover:bg-[#efe9e0] text-[#514842] cursor-pointer"
+            aria-label={locale === 'de' ? 'Schließen' : 'Close'}
+            className="p-2 rounded-xl hover:bg-[#EAF0E6] dark:hover:bg-[#17271F] text-[#4A5A51] dark:text-[#9BAFA2] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="mt-4 space-y-3 text-sm text-[#514842] leading-relaxed">
+        <div className="mt-4 space-y-3 text-sm text-[#4A5A51] dark:text-[#9BAFA2] leading-relaxed">
           {docData.body.map((line) => (
             <p key={line}>{line}</p>
           ))}
@@ -137,7 +137,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ doc, locale, onClose }) 
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl text-xs font-semibold bg-[#1f1b19] text-[#fcfaf7] hover:bg-[#352d29] cursor-pointer"
+            className="px-5 py-2.5 rounded-xl text-xs font-semibold btn-amber-glow cursor-pointer"
           >
             {locale === 'de' ? 'Schließen' : 'Close'}
           </button>

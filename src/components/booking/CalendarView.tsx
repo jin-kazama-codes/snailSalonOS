@@ -70,7 +70,7 @@ export const CalendarView: React.FC<Props> = ({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium text-[#231f1d] dark:text-[#f3eee8]">
+        <p className="text-sm font-medium text-[#17251D] dark:text-[#F4F7F3]">
           {mode === 'month' ? formatMonthYear(date, language) : formatDate(date, language, 'long')}
         </p>
         <div className="flex items-center p-1 rounded-xl glass-subtle">
@@ -80,8 +80,8 @@ export const CalendarView: React.FC<Props> = ({
               onClick={() => setMode(m)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                 mode === m
-                  ? 'bg-white dark:bg-[#3a3430] text-[#231f1d] dark:text-[#f3eee8] shadow-xs'
-                  : 'text-[#786f67] dark:text-[#9b9187]'
+                  ? 'bg-white dark:bg-[#17271F] text-[#17251D] dark:text-[#F4F7F3] shadow-xs'
+                  : 'text-[#718078] dark:text-[#9BAFA2]'
               }`}
             >
               {t.booking.viewMode[m]}
@@ -92,7 +92,7 @@ export const CalendarView: React.FC<Props> = ({
 
       {/* Day View */}
       {mode === 'day' && (
-        <div className="glass-panel rounded-[18px] divide-y divide-[#786a5e]/12 dark:divide-white/8 overflow-hidden">
+        <div className="glass-panel rounded-[18px] divide-y divide-[#294438]/12 dark:divide-white/8 overflow-hidden">
           {Array.from({ length: 11 }, (_, i) => i + 9).map((hour) => {
             const prefix = `${String(hour).padStart(2, '0')}:`;
             const hourApts = appointments
@@ -100,7 +100,7 @@ export const CalendarView: React.FC<Props> = ({
               .sort((a, b) => a.startTime.localeCompare(b.startTime));
             return (
               <div key={hour} className="flex min-h-[68px]">
-                <div className="w-20 shrink-0 p-3 font-mono-num text-xs text-[#786f67] dark:text-[#9b9187] border-r border-[#786a5e]/10 dark:border-white/8">
+                <div className="w-20 shrink-0 p-3 font-mono-num text-xs text-[#718078] dark:text-[#9BAFA2] border-r border-[#294438]/10 dark:border-white/8">
                   {prefix}00
                 </div>
                 <div
@@ -127,10 +127,10 @@ export const CalendarView: React.FC<Props> = ({
                       >
                         <Avatar name={cust?.name || ''} color={cust?.avatarColor} size="xs" />
                         <div>
-                          <p className="text-xs font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+                          <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                             {apt.startTime} · {cust?.name}
                           </p>
-                          <p className="text-[11px] text-[#5c534c] dark:text-[#c9bfb5]">
+                          <p className="text-[11px] text-[#4A5A51] dark:text-[#9BAFA2]">
                             {language === 'de' ? srv?.nameDe : srv?.nameEn} · {pro?.name.split(' ')[0]}
                             {!hidePrice && ` · ${formatCurrency(apt.price - apt.discount, language)}`}
                           </p>
@@ -148,7 +148,7 @@ export const CalendarView: React.FC<Props> = ({
       {/* Week View */}
       {mode === 'week' && (
         <div className="glass-panel rounded-[18px] overflow-x-auto">
-          <div className="grid grid-cols-7 min-w-[780px] divide-x divide-[#786a5e]/12 dark:divide-white/8">
+          <div className="grid grid-cols-7 min-w-[780px] divide-x divide-[#294438]/12 dark:divide-white/8">
             {weekDays.map((iso) => {
               const isToday = iso === today;
               const isSelected = iso === date;
@@ -159,26 +159,26 @@ export const CalendarView: React.FC<Props> = ({
                 <div key={iso} className="flex flex-col min-h-[420px]">
                   <button
                     onClick={() => onSelectDate(iso)}
-                    className={`px-3 py-3 text-left border-b border-[#786a5e]/12 dark:border-white/8 transition-colors ${
+                    className={`px-3 py-3 text-left border-b border-[#294438]/12 dark:border-white/8 transition-colors ${
                       isSelected
-                        ? 'bg-[#efe8f4]/80 dark:bg-[#342a3d]/55'
+                        ? 'bg-[#FFF6E0]/85 dark:bg-[#FFB020]/16'
                         : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'
                     }`}
                   >
-                    <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                    <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                       {formatWeekdayShort(iso, language)}
                     </p>
                     <div className="flex items-center justify-between mt-0.5">
                       <span
                         className={`font-mono-num text-sm font-semibold ${
                           isToday
-                            ? 'text-[#6e5c7e] dark:text-[#d3b88f]'
-                            : 'text-[#231f1d] dark:text-[#f3eee8]'
+                            ? 'text-[#087D57] dark:text-[#FFB020]'
+                            : 'text-[#17251D] dark:text-[#F4F7F3]'
                         }`}
                       >
                         {Number(iso.split('-')[2])}
                       </span>
-                      <span className="font-mono-num text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                      <span className="font-mono-num text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                         {dayList.length}
                       </span>
                     </div>
@@ -197,13 +197,13 @@ export const CalendarView: React.FC<Props> = ({
                           }}
                           className={`w-full text-left p-2 rounded-xl border transition-shadow hover:shadow-sm ${st.surface}`}
                         >
-                          <p className="font-mono-num text-[10px] font-medium text-[#5c534c] dark:text-[#c9bfb5]">
+                          <p className="font-mono-num text-[10px] font-medium text-[#4A5A51] dark:text-[#9BAFA2]">
                             {apt.startTime} · {apt.durationMin}m
                           </p>
-                          <p className="text-xs font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate mt-0.5">
+                          <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate mt-0.5">
                             {cust?.name}
                           </p>
-                          <p className="text-[10px] text-[#786f67] dark:text-[#9b9187] truncate">
+                          <p className="text-[10px] text-[#718078] dark:text-[#9BAFA2] truncate">
                             {pro?.name.split(' ')[0]}
                           </p>
                         </button>
@@ -211,7 +211,7 @@ export const CalendarView: React.FC<Props> = ({
                     })}
                     <button
                       onClick={() => openNewBookingWithDefaults({ date: iso, startTime: '11:00' })}
-                      className="w-full py-1.5 rounded-lg text-[11px] text-[#786f67] dark:text-[#9b9187] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                      className="w-full py-1.5 rounded-lg text-[11px] text-[#718078] dark:text-[#9BAFA2] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                     >
                       +
                     </button>
@@ -226,17 +226,17 @@ export const CalendarView: React.FC<Props> = ({
       {/* Month View */}
       {mode === 'month' && (
         <div className="glass-panel rounded-[18px] overflow-hidden">
-          <div className="grid grid-cols-7 border-b border-[#786a5e]/12 dark:border-white/8 bg-[#f2ece2]/60 dark:bg-[#231f1d]/60">
+          <div className="grid grid-cols-7 border-b border-[#294438]/12 dark:border-white/8 bg-[#f2ece2]/60 dark:bg-[#17251D]/60">
             {weekdayHeaders.map((w) => (
               <div
                 key={w}
-                className="py-2.5 text-center text-xs font-medium text-[#786f67] dark:text-[#9b9187]"
+                className="py-2.5 text-center text-xs font-medium text-[#718078] dark:text-[#9BAFA2]"
               >
                 {w}
               </div>
             ))}
           </div>
-          <div className="grid grid-cols-7 divide-x divide-y divide-[#786a5e]/10 dark:divide-white/[0.06]">
+          <div className="grid grid-cols-7 divide-x divide-y divide-[#294438]/10 dark:divide-white/[0.06]">
             {monthCells.map((cell) => {
               const list = appointments.filter(
                 (a) => a.date === cell.iso && a.status !== 'cancelled'
@@ -252,20 +252,20 @@ export const CalendarView: React.FC<Props> = ({
                   }}
                   className={`min-h-[94px] p-2 text-left flex flex-col justify-between transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.03] ${
                     !cell.inMonth ? 'opacity-40' : ''
-                  } ${isSelected ? 'bg-[#efe8f4]/70 dark:bg-[#342a3d]/40' : ''}`}
+                  } ${isSelected ? 'bg-[#FFF6E0]/75 dark:bg-[#FFB020]/12 ring-1 ring-inset ring-[#D99A18]/40 dark:ring-[#FFB020]/45' : ''}`}
                 >
                   <div className="flex items-center justify-between w-full">
                     <span
                       className={`font-mono-num text-xs font-medium ${
                         isToday
-                          ? 'w-6 h-6 rounded-full bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1c1816] flex items-center justify-center'
-                          : 'text-[#231f1d] dark:text-[#f3eee8]'
+                          ? 'w-6 h-6 rounded-full bg-[#101B16] text-[#F4F7F3] dark:bg-[#FFB020] dark:text-[#0D1512] flex items-center justify-center'
+                          : 'text-[#17251D] dark:text-[#F4F7F3]'
                       }`}
                     >
                       {Number(cell.iso.split('-')[2])}
                     </span>
                     {list.length > 0 && (
-                      <span className="font-mono-num text-[10px] text-[#786f67] dark:text-[#9b9187]">
+                      <span className="font-mono-num text-[10px] text-[#718078] dark:text-[#9BAFA2]">
                         {list.length}
                       </span>
                     )}
@@ -276,14 +276,14 @@ export const CalendarView: React.FC<Props> = ({
                       return (
                         <div
                           key={a.id}
-                          className={`px-1.5 py-0.5 rounded text-[10px] truncate border ${st.surface} text-[#231f1d] dark:text-[#f3eee8]`}
+                          className={`px-1.5 py-0.5 rounded text-[10px] truncate border ${st.surface} text-[#17251D] dark:text-[#F4F7F3]`}
                         >
                           {a.startTime} {data.customers.find((c) => c.id === a.customerId)?.name.split(' ')[0]}
                         </div>
                       );
                     })}
                     {list.length > 2 && (
-                      <p className="text-[10px] text-[#786f67] dark:text-[#9b9187] pl-1">
+                      <p className="text-[10px] text-[#718078] dark:text-[#9BAFA2] pl-1">
                         +{list.length - 2}
                       </p>
                     )}

@@ -34,7 +34,7 @@ import {
   getProStatusColor,
 } from '../common/UI';
 
-const CHART_COLORS = ['#8a799a', '#b8986b', '#b8848c', '#6b8273', '#9a8a78', '#7d869b'];
+const CHART_COLORS = ['#20D995', '#FFB020', '#B7FF4A', '#4FD1C5', '#A78BFA', '#0F766E'];
 
 export const AdminDashboard: React.FC = () => {
   const {
@@ -218,14 +218,14 @@ export const AdminDashboard: React.FC = () => {
       ? t.dashboard.greetingAfternoon
       : t.dashboard.greetingEvening;
 
-  const axisColor = theme === 'dark' ? '#9b9187' : '#786f67';
-  const gridColor = theme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(120,106,94,0.12)';
+  const axisColor = theme === 'dark' ? '#9BAFA2' : '#718078';
+  const gridColor = theme === 'dark' ? 'rgba(41,68,56,0.45)' : 'rgba(23,37,29,0.09)';
   const tooltipStyle = {
-    backgroundColor: theme === 'dark' ? '#26211f' : '#fffcf8',
-    borderColor: theme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(120,106,94,0.2)',
+    backgroundColor: theme === 'dark' ? '#101B16' : '#FFFFFF',
+    borderColor: theme === 'dark' ? '#294438' : '#DFE8DF',
     borderRadius: '12px',
     fontSize: '12px',
-    color: theme === 'dark' ? '#f3eee8' : '#231f1d',
+    color: theme === 'dark' ? '#F4F7F3' : '#17251D',
   };
 
   const kpis = [
@@ -233,37 +233,37 @@ export const AdminDashboard: React.FC = () => {
       label: t.dashboard.todayRevenue,
       value: formatCurrency(metrics.todayRevenue, language),
       meta: `${metrics.growthPct >= 0 ? '+' : ''}${metrics.growthPct}% ${t.dashboard.vsPrevMonth}`,
-      accent: 'text-[#4e6d59] dark:text-[#98bda6]',
+      accent: 'text-[#4D7A22] dark:text-[#B7FF4A]',
     },
     {
       label: t.dashboard.todayAppointments,
       value: String(metrics.todayApts.length),
       meta: `${metrics.todayApts.filter((a) => a.status === 'completed').length} ${t.status.booking.completed}`,
-      accent: 'text-[#6e5c7e] dark:text-[#c7b6d6]',
+      accent: 'text-[#087D57] dark:text-[#20D995]',
     },
     {
       label: t.dashboard.upcomingBookings,
       value: String(metrics.upcomingCount),
       meta: formatDate(addDaysISO(today, 1), language, 'short') + ' – ' + formatDate(addDaysISO(today, 10), language, 'short'),
-      accent: 'text-[#786f67] dark:text-[#9b9187]',
+      accent: 'text-[#718078] dark:text-[#9BAFA2]',
     },
     {
       label: t.dashboard.availablePros,
       value: `${metrics.availablePros} / ${data.professionals.length}`,
       meta: t.status.pro.available,
-      accent: 'text-[#4e6d59] dark:text-[#98bda6]',
+      accent: 'text-[#4D7A22] dark:text-[#B7FF4A]',
     },
     {
       label: t.dashboard.totalCustomers,
       value: String(metrics.totalCustomers),
       meta: `${data.services.length} ${t.nav.services}`,
-      accent: 'text-[#786f67] dark:text-[#9b9187]',
+      accent: 'text-[#718078] dark:text-[#9BAFA2]',
     },
     {
       label: t.dashboard.pendingPayments,
       value: formatCurrency(metrics.pendingPayments, language),
       meta: t.status.payment.pending,
-      accent: 'text-[#8c6e42] dark:text-[#e0c496]',
+      accent: 'text-[#9A6B0A] dark:text-[#FFB020]',
     },
   ];
 
@@ -308,9 +308,9 @@ export const AdminDashboard: React.FC = () => {
                 <button
                   key={qa.label}
                   onClick={qa.onClick}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium glass-subtle text-[#231f1d] dark:text-[#f3eee8] hover:bg-white/90 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium glass-subtle text-[#17251D] dark:text-[#F4F7F3] hover:bg-white/90 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0"
                 >
-                  <Icon className="w-3.5 h-3.5 text-[#6e5c7e] dark:text-[#d3b88f]" />
+                  <Icon className="w-3.5 h-3.5 text-[#087D57] dark:text-[#FFB020]" />
                   {qa.label}
                 </button>
               );
@@ -323,8 +323,8 @@ export const AdminDashboard: React.FC = () => {
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
         {kpis.map((kpi) => (
           <GlassCard key={kpi.label} className="p-4 flex flex-col justify-between min-h-[108px]">
-            <p className="text-xs text-[#786f67] dark:text-[#9b9187] truncate">{kpi.label}</p>
-            <p className="font-mono-num text-[24px] font-medium tracking-tight text-[#231f1d] dark:text-[#f3eee8] mt-2 leading-none">
+            <p className="text-xs text-[#718078] dark:text-[#9BAFA2] truncate">{kpi.label}</p>
+            <p className="font-mono-num text-[24px] font-medium tracking-tight text-[#17251D] dark:text-[#F4F7F3] mt-2 leading-none">
               {kpi.value}
             </p>
             <p className={`text-[11px] mt-2 truncate ${kpi.accent}`}>{kpi.meta}</p>
@@ -338,11 +338,11 @@ export const AdminDashboard: React.FC = () => {
         <GlassCard className="xl:col-span-8 p-5 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
-              <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+              <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                 {t.dashboard.revenueChartTitle}
               </h2>
-              <div className="flex items-center gap-2 text-xs text-[#786f67] dark:text-[#9b9187] mt-0.5 tabular-nums">
-                <span className="inline-flex items-center gap-1 text-[#4e6d59] dark:text-[#98bda6] font-medium">
+              <div className="flex items-center gap-2 text-xs text-[#718078] dark:text-[#9BAFA2] mt-0.5 tabular-nums">
+                <span className="inline-flex items-center gap-1 text-[#4D7A22] dark:text-[#B7FF4A] font-medium">
                   <TrendingUp className="w-3.5 h-3.5" />
                   {metrics.growthPct >= 0 ? '+' : ''}
                   {metrics.growthPct}%
@@ -361,8 +361,8 @@ export const AdminDashboard: React.FC = () => {
                   onClick={() => setPeriod(p)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                     period === p
-                      ? 'bg-white dark:bg-[#3a3430] text-[#231f1d] dark:text-[#f3eee8] shadow-xs'
-                      : 'text-[#786f67] dark:text-[#9b9187]'
+                      ? 'bg-white dark:bg-[#17271F] text-[#17251D] dark:text-[#F4F7F3] shadow-xs'
+                      : 'text-[#718078] dark:text-[#9BAFA2]'
                   }`}
                 >
                   {t.dashboard[p]}
@@ -376,12 +376,12 @@ export const AdminDashboard: React.FC = () => {
               <AreaChart data={revenueSeries} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                 <defs>
                   <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#8a799a" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="#8a799a" stopOpacity={0.0} />
+                    <stop offset="0%" stopColor="#20D995" stopOpacity={0.35} />
+                    <stop offset="100%" stopColor="#20D995" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="prevGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#b8986b" stopOpacity={0.18} />
-                    <stop offset="100%" stopColor="#b8986b" stopOpacity={0.0} />
+                    <stop offset="0%" stopColor="#D99A18" stopOpacity={0.18} />
+                    <stop offset="100%" stopColor="#D99A18" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
@@ -407,7 +407,7 @@ export const AdminDashboard: React.FC = () => {
                 <Area
                   type="monotone"
                   dataKey="previous"
-                  stroke="#b8986b"
+                  stroke="#D99A18"
                   strokeWidth={1.5}
                   strokeDasharray="4 4"
                   fill="url(#prevGrad)"
@@ -415,7 +415,7 @@ export const AdminDashboard: React.FC = () => {
                 <Area
                   type="monotone"
                   dataKey="current"
-                  stroke="#6e5c7e"
+                  stroke="#087D57"
                   strokeWidth={2.2}
                   fill="url(#revGrad)"
                 />
@@ -426,7 +426,7 @@ export const AdminDashboard: React.FC = () => {
 
         {/* Service Distribution Donut */}
         <GlassCard className="xl:col-span-4 p-5 sm:p-6 flex flex-col">
-          <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8] mb-3">
+          <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3] mb-3">
             {t.dashboard.appointmentsByService}
           </h2>
           <div className="h-[180px] w-full">
@@ -457,9 +457,9 @@ export const AdminDashboard: React.FC = () => {
                     className="w-2.5 h-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: CHART_COLORS[idx % CHART_COLORS.length] }}
                   />
-                  <span className="text-[#5c534c] dark:text-[#c9bfb5] truncate">{item.name}</span>
+                  <span className="text-[#4A5A51] dark:text-[#9BAFA2] truncate">{item.name}</span>
                 </div>
-                <span className="font-mono-num text-[#231f1d] dark:text-[#f3eee8] font-medium">
+                <span className="font-mono-num text-[#17251D] dark:text-[#F4F7F3] font-medium">
                   {item.value}
                 </span>
               </div>
@@ -473,12 +473,12 @@ export const AdminDashboard: React.FC = () => {
         {/* Professional Performance */}
         <GlassCard className="xl:col-span-7 p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+            <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
               {t.dashboard.proPerformance}
             </h2>
             <button
               onClick={() => setActiveRoute('professionals')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#6e5c7e] dark:text-[#d3b88f] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#087D57] dark:text-[#FFB020] hover:underline"
             >
               {t.common.viewDetails}
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -511,7 +511,7 @@ export const AdminDashboard: React.FC = () => {
                   contentStyle={tooltipStyle}
                   formatter={(v: unknown) => [formatCurrency(Number(v), language), t.cashflow.totalRevenue]}
                 />
-                <Bar dataKey="revenue" fill="#b8986b" radius={[0, 8, 8, 0]} barSize={20} />
+                <Bar dataKey="revenue" fill="#D99A18" radius={[0, 8, 8, 0]} barSize={20} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -519,7 +519,7 @@ export const AdminDashboard: React.FC = () => {
 
         {/* Booking Status Breakdown */}
         <GlassCard className="xl:col-span-5 p-5 sm:p-6">
-          <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8] mb-4">
+          <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3] mb-4">
             {t.dashboard.bookingBreakdown}
           </h2>
           <div className="space-y-3.5 mt-2">
@@ -529,14 +529,14 @@ export const AdminDashboard: React.FC = () => {
               return (
                 <div key={item.status}>
                   <div className="flex items-center justify-between text-xs mb-1.5">
-                    <span className="font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                    <span className="font-medium text-[#17251D] dark:text-[#F4F7F3]">
                       {item.label}
                     </span>
-                    <span className="font-mono-num text-[#786f67] dark:text-[#9b9187]">
+                    <span className="font-mono-num text-[#718078] dark:text-[#9BAFA2]">
                       {item.value} ({pct}%)
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-[#e9e2d8] dark:bg-white/8 overflow-hidden">
+                  <div className="h-2 rounded-full bg-[#DFE8DF] dark:bg-white/8 overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{ width: `${Math.max(pct, 3)}%`, backgroundColor: item.color }}
@@ -553,18 +553,18 @@ export const AdminDashboard: React.FC = () => {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <GlassCard className="xl:col-span-7 p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+            <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
               {t.dashboard.todayActivity}
             </h2>
             <button
               onClick={() => setActiveRoute('calendar')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#6e5c7e] dark:text-[#d3b88f] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#087D57] dark:text-[#FFB020] hover:underline"
             >
               {t.nav.calendar}
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="divide-y divide-[#786a5e]/10 dark:divide-white/8">
+          <div className="divide-y divide-[#294438]/10 dark:divide-white/8">
             {metrics.todayApts.slice(0, 7).map((apt) => {
               const cust = data.customers.find((c) => c.id === apt.customerId);
               const pro = data.professionals.find((p) => p.id === apt.professionalId);
@@ -580,7 +580,7 @@ export const AdminDashboard: React.FC = () => {
                   className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.03] px-2 -mx-2 rounded-xl transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="font-mono-num text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] w-11 shrink-0">
+                    <span className="font-mono-num text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] w-11 shrink-0">
                       {apt.startTime}
                     </span>
                     <Avatar
@@ -589,10 +589,10 @@ export const AdminDashboard: React.FC = () => {
                       size="sm"
                     />
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#231f1d] dark:text-[#f3eee8] truncate">
+                      <p className="text-sm font-medium text-[#17251D] dark:text-[#F4F7F3] truncate">
                         {cust?.name}
                       </p>
-                      <p className="text-xs text-[#786f67] dark:text-[#9b9187] truncate">
+                      <p className="text-xs text-[#718078] dark:text-[#9BAFA2] truncate">
                         {language === 'de' ? srv?.nameDe : srv?.nameEn} · {pro?.name.split(' ')[0]}
                       </p>
                     </div>
@@ -601,7 +601,7 @@ export const AdminDashboard: React.FC = () => {
                     <p className={`text-xs font-medium ${st.text}`}>
                       {t.status.booking[apt.status]}
                     </p>
-                    <p className="font-mono-num text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                    <p className="font-mono-num text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                       {formatCurrency(Math.max(0, apt.price - apt.discount), language)}
                     </p>
                   </div>
@@ -613,12 +613,12 @@ export const AdminDashboard: React.FC = () => {
 
         <GlassCard className="xl:col-span-5 p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+            <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
               {t.dashboard.teamAvailability}
             </h2>
             <button
               onClick={() => setActiveRoute('professionals')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#6e5c7e] dark:text-[#d3b88f] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#087D57] dark:text-[#FFB020] hover:underline"
             >
               {t.nav.professionals}
               <ChevronRight className="w-3.5 h-3.5" />
@@ -632,7 +632,7 @@ export const AdminDashboard: React.FC = () => {
                 <div
                   key={pro.id}
                   onClick={() => setActiveRoute('professionals')}
-                  className="p-3 rounded-[14px] glass-subtle hover:border-[#b8986b]/40 transition-colors cursor-pointer flex items-center gap-3 min-w-0"
+                  className="p-3 rounded-[14px] glass-subtle hover:border-[#D99A18]/40 transition-colors cursor-pointer flex items-center gap-3 min-w-0"
                 >
                   <Avatar
                     name={pro.name}
@@ -641,13 +641,13 @@ export const AdminDashboard: React.FC = () => {
                     size="sm"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate">
+                    <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate">
                       {pro.name}
                     </p>
                     <p className={`text-[11px] font-medium truncate ${sc.text}`}>
                       {t.status.pro[pro.status]}
                     </p>
-                    <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] truncate">
+                    <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] truncate">
                       {seat ? localizeWorkstationName(seat.name, language) : ''}
                     </p>
                   </div>

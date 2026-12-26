@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
 import { Customer, Language } from '../../types';
-import { formatCurrency, formatDate, localizeCity } from '../../utils/format';
+import { formatCurrency, formatDate, localizeCity, localizeCustomerNotes } from '../../utils/format';
 import {
   Avatar,
   EmptyState,
@@ -179,8 +179,8 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
               onClick={() => setTab(tb)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
                 tab === tb
-                  ? 'bg-white dark:bg-[#3a3430] text-[#231f1d] dark:text-[#f3eee8] shadow-xs'
-                  : 'text-[#786f67] dark:text-[#9b9187]'
+                  ? 'bg-white dark:bg-[#17271F] text-[#17251D] dark:text-[#F4F7F3] shadow-xs'
+                  : 'text-[#718078] dark:text-[#9BAFA2]'
               }`}
             >
               {t.customers.tabs[tb]}
@@ -188,7 +188,7 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
           ))}
         </div>
         <div className="relative md:w-72">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#786f67]" />
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#718078] dark:text-[#9BAFA2]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -221,14 +221,14 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
                 <div className="flex items-start gap-3">
                   <Avatar name={c.name} color={c.avatarColor} size="md" />
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-sm font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate">
+                    <h3 className="text-sm font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate">
                       {c.name}
                     </h3>
-                    <p className="text-xs text-[#786f67] dark:text-[#9b9187] truncate">
+                    <p className="text-xs text-[#718078] dark:text-[#9BAFA2] truncate">
                       {c.phone}
                     </p>
                     {bDays <= 14 && (
-                      <p className="text-[11px] font-medium text-[#8d5a62] dark:text-[#dfb0b7] inline-flex items-center gap-1 mt-0.5">
+                      <p className="text-[11px] font-medium text-[#0F615B] dark:text-[#4FD1C5] inline-flex items-center gap-1 mt-0.5">
                         <Cake className="w-3 h-3" />
                         {t.customers.birthdaySoon} ({formatDate(c.birthday, language, 'short')})
                       </p>
@@ -236,30 +236,30 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#786a5e]/10 dark:border-white/8 text-xs">
+                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#294438]/10 dark:border-white/8 text-xs">
                   <div>
-                    <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                    <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                       {t.customers.visits}
                     </p>
-                    <p className="font-mono-num font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                    <p className="font-mono-num font-medium text-[#17251D] dark:text-[#F4F7F3]">
                       {st.visits}
                     </p>
                   </div>
                   {!restrictedProId ? (
                     <div className="text-right">
-                      <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                      <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                         {t.customers.totalSpending}
                       </p>
-                      <p className="font-mono-num font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                      <p className="font-mono-num font-medium text-[#17251D] dark:text-[#F4F7F3]">
                         {formatCurrency(st.spend, language)}
                       </p>
                     </div>
                   ) : (
                     <div className="text-right">
-                      <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                      <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                         {t.customers.lastVisit}
                       </p>
-                      <p className="font-mono-num text-[#231f1d] dark:text-[#f3eee8]">
+                      <p className="font-mono-num text-[#17251D] dark:text-[#F4F7F3]">
                         {st.lastDate ? formatDate(st.lastDate, language, 'short') : '—'}
                       </p>
                     </div>
@@ -314,21 +314,21 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
             <div className="space-y-6">
               <div className="flex items-center gap-4">
                 <Avatar name={liveSelected.name} color={liveSelected.avatarColor} size="xl" />
-                <div className="space-y-1 text-xs text-[#5c534c] dark:text-[#c9bfb5]">
+                <div className="space-y-1 text-xs text-[#4A5A51] dark:text-[#9BAFA2]">
                   <p className="flex items-center gap-1.5">
-                    <Phone className="w-3.5 h-3.5 text-[#786f67]" />
+                    <Phone className="w-3.5 h-3.5 text-[#718078] dark:text-[#9BAFA2]" />
                     {liveSelected.phone}
                   </p>
                   <p className="flex items-center gap-1.5">
-                    <Mail className="w-3.5 h-3.5 text-[#786f67]" />
+                    <Mail className="w-3.5 h-3.5 text-[#718078] dark:text-[#9BAFA2]" />
                     {liveSelected.email}
                   </p>
                   <p className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#786f67]" />
+                    <MapPin className="w-3.5 h-3.5 text-[#718078] dark:text-[#9BAFA2]" />
                     {localizeCity(liveSelected.address, language)}
                   </p>
                   <p className="flex items-center gap-1.5">
-                    <Cake className="w-3.5 h-3.5 text-[#786f67]" />
+                    <Cake className="w-3.5 h-3.5 text-[#718078] dark:text-[#9BAFA2]" />
                     {formatDate(liveSelected.birthday, language, 'medium')}
                   </p>
                 </div>
@@ -336,19 +336,19 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
 
               <div className="grid grid-cols-2 gap-3 p-4 rounded-[16px] glass-subtle">
                 <div>
-                  <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                  <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                     {t.customers.visits}
                   </p>
-                  <p className="font-mono-num text-xl font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                  <p className="font-mono-num text-xl font-medium text-[#17251D] dark:text-[#F4F7F3]">
                     {st.visits}
                   </p>
                 </div>
                 {!restrictedProId && (
                   <div>
-                    <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                    <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                       {t.customers.totalSpending}
                     </p>
-                    <p className="font-mono-num text-xl font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                    <p className="font-mono-num text-xl font-medium text-[#17251D] dark:text-[#F4F7F3]">
                       {formatCurrency(st.spend, language)}
                     </p>
                   </div>
@@ -357,10 +357,10 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
 
               {liveSelected.favoriteServiceIds.length > 0 && (
                 <div>
-                  <p className="text-xs font-medium text-[#786f67] dark:text-[#9b9187] mb-1.5">
+                  <p className="text-xs font-medium text-[#718078] dark:text-[#9BAFA2] mb-1.5">
                     {t.customers.favoriteServices}
                   </p>
-                  <p className="text-sm text-[#231f1d] dark:text-[#f3eee8]">
+                  <p className="text-sm text-[#17251D] dark:text-[#F4F7F3]">
                     {liveSelected.favoriteServiceIds
                       .map((id) => {
                         const s = data.services.find((x) => x.id === id);
@@ -373,21 +373,21 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
               )}
 
               <div>
-                <p className="text-xs font-medium text-[#786f67] dark:text-[#9b9187] mb-1.5">
+                <p className="text-xs font-medium text-[#718078] dark:text-[#9BAFA2] mb-1.5">
                   {t.customers.personalNotes}
                 </p>
-                <p className="text-sm text-[#5c534c] dark:text-[#c9bfb5] p-3.5 rounded-xl glass-subtle leading-relaxed">
-                  {liveSelected.notes || '—'}
+                <p className="text-sm text-[#4A5A51] dark:text-[#9BAFA2] p-3.5 rounded-xl glass-subtle leading-relaxed">
+                  {localizeCustomerNotes(liveSelected.notes, language) || '—'}
                 </p>
               </div>
 
               <div>
-                <p className="text-xs font-medium text-[#786f67] dark:text-[#9b9187] mb-2">
+                <p className="text-xs font-medium text-[#718078] dark:text-[#9BAFA2] mb-2">
                   {t.customers.appointmentHistory}
                 </p>
-                <div className="divide-y divide-[#786a5e]/10 dark:divide-white/8">
+                <div className="divide-y divide-[#294438]/10 dark:divide-white/8">
                   {history.length === 0 ? (
-                    <p className="text-xs text-[#786f67] py-3">{t.customers.noVisits}</p>
+                    <p className="text-xs text-[#718078] dark:text-[#9BAFA2] py-3">{t.customers.noVisits}</p>
                   ) : (
                     history.slice(0, 10).map((a) => {
                       const srv = data.services.find((s) => s.id === a.serviceIds[0]);
@@ -395,16 +395,16 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
                       return (
                         <div key={a.id} className="py-2.5 flex items-center justify-between text-xs">
                           <div>
-                            <p className="font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                            <p className="font-medium text-[#17251D] dark:text-[#F4F7F3]">
                               {language === 'de' ? srv?.nameDe : srv?.nameEn}
                             </p>
-                            <p className="text-[#786f67] dark:text-[#9b9187]">
+                            <p className="text-[#718078] dark:text-[#9BAFA2]">
                               {formatDate(a.date, language, 'medium')} · {a.startTime} ·{' '}
                               {pro?.name.split(' ')[0]}
                             </p>
                           </div>
                           {!restrictedProId && (
-                            <span className="font-mono-num text-[#231f1d] dark:text-[#f3eee8]">
+                            <span className="font-mono-num text-[#17251D] dark:text-[#F4F7F3]">
                               {formatCurrency(a.price - a.discount, language)}
                             </span>
                           )}
@@ -428,7 +428,7 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
       >
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.booking.customerName}
             </label>
             <input
@@ -439,7 +439,7 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.customers.phone}
               </label>
               <input
@@ -449,7 +449,7 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.customers.email}
               </label>
               <input
@@ -461,7 +461,7 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.customers.birthday}
               </label>
               <input
@@ -472,7 +472,7 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.customers.preferredLang}
               </label>
               <select
@@ -488,7 +488,7 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.customers.address}
             </label>
             <input
@@ -498,7 +498,7 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.customers.personalNotes}
             </label>
             <textarea
@@ -516,7 +516,7 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
                   setModalOpen(false);
                   setSelected(null);
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#a94d4d] dark:text-[#e59898] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B4434B] dark:text-[#E06C75] hover:underline"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {t.common.delete}

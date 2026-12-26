@@ -52,8 +52,10 @@ export type NavRoute =
   | 'professionals'
   | 'customers'
   | 'services'
+  | 'offers'
   | 'inventory'
   | 'cashflow'
+  | 'insights'
   | 'automations'
   | 'growth'
   | 'assistant'
@@ -157,10 +159,38 @@ export interface Appointment {
   durationMin: number;
   price: number;
   discount: number;
+  promoCode?: string;
   status: BookingStatus;
   paymentStatus: PaymentStatus;
   paymentMethod?: PaymentMethod;
   notes: string;
+  createdAt: string;
+}
+
+export type OfferType = 'percent' | 'fixed';
+export type OfferAudience = 'all' | 'new_clients' | 'returning' | 'vip';
+
+export interface OfferItem {
+  id: string;
+  code: string;
+  titleDe: string;
+  titleEn: string;
+  descriptionDe: string;
+  descriptionEn: string;
+  type: OfferType;
+  value: number;
+  minSpend: number;
+  maxDiscount?: number;
+  audience: OfferAudience;
+  serviceIds: string[];
+  startDate: string;
+  endDate: string;
+  usageLimit?: number;
+  usedCount: number;
+  revenueGenerated: number;
+  totalDiscountGiven: number;
+  active: boolean;
+  featuredOnWebsite: boolean;
   createdAt: string;
 }
 
@@ -335,6 +365,7 @@ export interface SalonDataState {
   blogPosts: BlogPost[];
   automations: AutomationRule[];
   aeoFaqs: AeoFaqItem[];
+  offers: OfferItem[];
   customDomain: string;
   googleCalendarConnected: boolean;
   googleLastSyncAt?: string;

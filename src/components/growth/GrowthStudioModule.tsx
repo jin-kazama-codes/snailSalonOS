@@ -164,19 +164,19 @@ export const GrowthStudioModule: React.FC = () => {
         <GlassCard className="p-6 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#f1ebf6] dark:bg-[#3a2f46] text-[#665378] dark:text-[#d8c8ea] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#E6F7F0] dark:bg-[#3a2f46] text-[#087D57] dark:text-[#d8c8ea] flex items-center justify-center shrink-0">
                 <Globe className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                   Growth & Professional
                 </p>
-                <h3 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+                <h3 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                   {isDe ? 'Eigene Domain & Website' : 'Custom Domain & Website'}
                 </h3>
               </div>
             </div>
-            <span className="text-xs font-medium text-[#4e6d59] dark:text-[#98bda6] inline-flex items-center gap-1">
+            <span className="text-xs font-medium text-[#4D7A22] dark:text-[#B7FF4A] inline-flex items-center gap-1">
               <Check className="w-3.5 h-3.5" />
               SSL
             </span>
@@ -187,7 +187,7 @@ export const GrowthStudioModule: React.FC = () => {
               value={domainInput}
               onChange={(e) => setDomainInput(e.target.value)}
               className={`${InputClass} font-mono-num`}
-              placeholder="ihr-salon.de"
+              placeholder={isDe ? 'ihr-salon.de' : 'your-salon.com'}
             />
             <SecondaryButton
               type="button"
@@ -198,7 +198,7 @@ export const GrowthStudioModule: React.FC = () => {
             </SecondaryButton>
           </div>
 
-          <ul className="grid grid-cols-2 gap-2 text-xs text-[#5c534c] dark:text-[#c9bfb5] pt-1">
+          <ul className="grid grid-cols-2 gap-2 text-xs text-[#4A5A51] dark:text-[#9BAFA2] pt-1">
             {[
               isDe ? 'Online-Buchung aktiv' : 'Online booking live',
               isDe ? 'Meta-Tags & SEO gepflegt' : 'SEO meta tags active',
@@ -206,7 +206,7 @@ export const GrowthStudioModule: React.FC = () => {
               isDe ? 'DSGVO-Hinweise bereit' : 'GDPR notices ready',
             ].map((item) => (
               <li key={item} className="inline-flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#6e5c7e] dark:text-[#d3b88f] shrink-0" />
+                <Check className="w-3.5 h-3.5 text-[#087D57] dark:text-[#FFB020] shrink-0" />
                 <span>{item}</span>
               </li>
             ))}
@@ -216,26 +216,26 @@ export const GrowthStudioModule: React.FC = () => {
         <GlassCard className="p-6 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#f2e7d7] dark:bg-[#3a3022] text-[#8c6b3d] dark:text-[#ebd2aa] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#FFF6E0] dark:bg-[#2A2310] text-[#9A6B0A] dark:text-[#ebd2aa] flex items-center justify-center shrink-0">
                 <MapPin className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                   Growth & Professional
                 </p>
-                <h3 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+                <h3 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                   Google Business & Maps
                 </h3>
               </div>
             </div>
-            <span className="font-mono-num text-sm font-semibold text-[#231f1d] dark:text-[#f3eee8] inline-flex items-center gap-1">
-              <Star className="w-4 h-4 fill-[#b8986b] text-[#b8986b]" />
+            <span className="font-mono-num text-sm font-semibold text-[#17251D] dark:text-[#F4F7F3] inline-flex items-center gap-1">
+              <Star className="w-4 h-4 fill-[#D99A18] text-[#D99A18] dark:text-[#FFB020]" />
               4.9
             </span>
           </div>
 
-          <div className="text-xs text-[#5c534c] dark:text-[#bfb5ab] space-y-1">
-            <p className="font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+          <div className="text-xs text-[#4A5A51] dark:text-[#9BAFA2] space-y-1">
+            <p className="font-semibold text-[#17251D] dark:text-[#F4F7F3]">
               {data.settings.salonName}
             </p>
             <p>
@@ -246,7 +246,7 @@ export const GrowthStudioModule: React.FC = () => {
             </p>
           </div>
 
-          <div className="pt-2 border-t border-[#786a5e]/12 dark:border-white/8 flex items-center justify-between text-xs text-[#786f67] dark:text-[#9b9187]">
+          <div className="pt-2 border-t border-[#294438]/12 dark:border-white/8 flex items-center justify-between text-xs text-[#718078] dark:text-[#9BAFA2]">
             <span>{isDe ? 'Profil vollständig optimiert' : 'Profile fully optimized'}</span>
             <span className="font-mono-num">419 {isDe ? 'Bewertungen' : 'reviews'}</span>
           </div>
@@ -264,10 +264,10 @@ export const GrowthStudioModule: React.FC = () => {
               className="w-12 h-12 rounded-2xl object-cover object-top shrink-0"
             />
             <div>
-              <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+              <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                 Elena · Professional · {isDe ? 'Synchronisiert mit Website-Journal' : 'Synced with website journal'}
               </p>
-              <h3 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+              <h3 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                 {isDe ? 'KI-Blog & Content-Kalender' : 'AI Blog & Content Calendar'}
               </h3>
             </div>
@@ -292,19 +292,19 @@ export const GrowthStudioModule: React.FC = () => {
               />
               <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                 <div>
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                     <span>{post.status === 'published' ? (isDe ? 'Veröffentlicht' : 'Published') : post.status === 'scheduled' ? (isDe ? 'Geplant' : 'Scheduled') : (isDe ? 'Entwurf' : 'Draft')}</span>
                     <span className="font-mono-num">{formatDate(post.publishDate, language, 'short')}</span>
                   </div>
-                  <h4 className="font-display text-lg font-semibold text-[#231f1d] dark:text-[#f3eee8] leading-snug mt-1">
+                  <h4 className="font-display text-lg font-semibold text-[#17251D] dark:text-[#F4F7F3] leading-snug mt-1">
                     {isDe ? post.titleDe : post.titleEn}
                   </h4>
-                  <p className="text-[11px] text-[#5c534c] dark:text-[#bfb5ab] mt-1 line-clamp-2">
+                  <p className="text-[11px] text-[#4A5A51] dark:text-[#9BAFA2] mt-1 line-clamp-2">
                     {isDe ? post.excerptDe : post.excerptEn}
                   </p>
                 </div>
 
-                <div className="pt-2.5 border-t border-[#786a5e]/10 dark:border-white/8 flex items-center justify-between gap-2">
+                <div className="pt-2.5 border-t border-[#294438]/10 dark:border-white/8 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() =>
@@ -312,7 +312,7 @@ export const GrowthStudioModule: React.FC = () => {
                         status: post.status === 'published' ? 'draft' : 'published',
                       })
                     }
-                    className="text-xs font-medium text-[#6e5c7e] dark:text-[#d3b88f] hover:underline cursor-pointer"
+                    className="text-xs font-medium text-[#087D57] dark:text-[#FFB020] hover:underline cursor-pointer"
                   >
                     {post.status === 'published'
                       ? isDe
@@ -325,8 +325,8 @@ export const GrowthStudioModule: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => deleteBlogPost(post.id)}
-                    aria-label="Delete"
-                    className="p-1.5 rounded-lg text-[#9e4747] dark:text-[#e59898] hover:bg-[#9e4747]/10 cursor-pointer"
+                    aria-label={isDe ? 'Löschen' : 'Delete'}
+                    className="p-1.5 rounded-lg text-[#B4434B] dark:text-[#E06C75] hover:bg-[#B4434B]/10 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -348,11 +348,11 @@ export const GrowthStudioModule: React.FC = () => {
               className="w-12 h-12 rounded-2xl object-cover object-top shrink-0"
             />
             <div>
-              <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+              <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                 Nora · Professional · {isDe ? 'Synchronisiert mit Website-FAQ' : 'Synced with website FAQ'}
               </p>
-              <h3 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8] inline-flex items-center gap-2">
-                <Search className="w-4 h-4 text-[#6e5c7e] dark:text-[#d3b88f]" />
+              <h3 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3] inline-flex items-center gap-2">
+                <Search className="w-4 h-4 text-[#087D57] dark:text-[#FFB020]" />
                 {isDe ? 'AEO-Antworten & KI-Suchsichtbarkeit' : 'AEO Answers & AI Search Visibility'}
               </h3>
             </div>
@@ -363,22 +363,22 @@ export const GrowthStudioModule: React.FC = () => {
           </SecondaryButton>
         </div>
 
-        <div className="divide-y divide-[#786a5e]/12 dark:divide-white/8">
+        <div className="divide-y divide-[#294438]/12 dark:divide-white/8">
           {data.aeoFaqs.map((faq) => (
             <div key={faq.id} className="py-3.5 flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+                <p className="text-sm font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                   {isDe ? faq.questionDe : faq.questionEn}
                 </p>
-                <p className="text-xs text-[#5c534c] dark:text-[#bfb5ab] mt-1 leading-relaxed">
+                <p className="text-xs text-[#4A5A51] dark:text-[#9BAFA2] mt-1 leading-relaxed">
                   {isDe ? faq.answerDe : faq.answerEn}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => deleteAeoFaq(faq.id)}
-                aria-label="Delete"
-                className="p-1.5 rounded-lg text-[#9e4747] dark:text-[#e59898] hover:bg-[#9e4747]/10 shrink-0 cursor-pointer"
+                aria-label={isDe ? 'Löschen' : 'Delete'}
+                className="p-1.5 rounded-lg text-[#B4434B] dark:text-[#E06C75] hover:bg-[#B4434B]/10 shrink-0 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -398,14 +398,14 @@ export const GrowthStudioModule: React.FC = () => {
           <button
             type="button"
             onClick={handleGenerateAiDraft}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#f1ebf6] dark:bg-[#3a2f46] text-[#4e3b61] dark:text-[#decff0] hover:opacity-90 cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#E6F7F0] dark:bg-[#3a2f46] text-[#4e3b61] dark:text-[#decff0] hover:opacity-90 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             {isDe ? 'SEO-Entwurf mit Elena (KI) generieren' : 'Generate SEO draft with Elena (AI)'}
           </button>
 
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
               {isDe ? 'Titel' : 'Headline'}
             </label>
             <input
@@ -416,7 +416,7 @@ export const GrowthStudioModule: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
               {isDe ? 'Kurzfassung' : 'Excerpt'}
             </label>
             <textarea
@@ -429,7 +429,7 @@ export const GrowthStudioModule: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                 {isDe ? 'SEO-Keyword' : 'SEO Keyword'}
               </label>
               <input
@@ -439,7 +439,7 @@ export const GrowthStudioModule: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                 Status
               </label>
               <select
@@ -476,7 +476,7 @@ export const GrowthStudioModule: React.FC = () => {
       >
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
               {isDe ? 'Frage' : 'Question'}
             </label>
             <input
@@ -486,7 +486,7 @@ export const GrowthStudioModule: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
               {isDe ? 'Prägnante Antwort' : 'Concise Answer'}
             </label>
             <textarea

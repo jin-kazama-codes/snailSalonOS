@@ -52,22 +52,22 @@ const KanbanCard: React.FC<{ apt: Appointment; hidePrice?: boolean }> = ({ apt, 
         }
       }}
       className={`p-3.5 rounded-[14px] glass-panel bg-white/85 dark:bg-[#2a2523]/90 cursor-grab active:cursor-grabbing select-none space-y-2.5 transition-shadow ${
-        isDragging ? 'shadow-xl ring-2 ring-[#6e5c7e]/45 opacity-95' : 'hover:shadow-md'
+        isDragging ? 'shadow-xl ring-2 ring-[#087D57]/45 opacity-95' : 'hover:shadow-md'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <Avatar name={cust?.name || ''} color={cust?.avatarColor} size="sm" />
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate">
+            <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate">
               {cust?.name}
             </p>
-            <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] truncate">
+            <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] truncate">
               {pro?.name.split(' ')[0]}
             </p>
           </div>
         </div>
-        <span className="font-mono-num text-[11px] font-medium text-[#5c534c] dark:text-[#c9bfb5] shrink-0">
+        <span className="font-mono-num text-[11px] font-medium text-[#4A5A51] dark:text-[#9BAFA2] shrink-0">
           {apt.startTime}
         </span>
       </div>
@@ -76,7 +76,7 @@ const KanbanCard: React.FC<{ apt: Appointment; hidePrice?: boolean }> = ({ apt, 
         {language === 'de' ? srv?.nameDe : srv?.nameEn}
       </p>
 
-      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#786a5e]/10 dark:border-white/8 text-[11px] text-[#786f67] dark:text-[#9b9187]">
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#294438]/10 dark:border-white/8 text-[11px] text-[#718078] dark:text-[#9BAFA2]">
         <div className="flex items-center gap-2 min-w-0">
           <span className="inline-flex items-center gap-1 tabular-nums shrink-0">
             <Clock className="w-3 h-3" />
@@ -90,7 +90,7 @@ const KanbanCard: React.FC<{ apt: Appointment; hidePrice?: boolean }> = ({ apt, 
           </span>
         </div>
         {!hidePrice && (
-          <span className="font-mono-num font-medium text-[#231f1d] dark:text-[#f3eee8] shrink-0">
+          <span className="font-mono-num font-medium text-[#17251D] dark:text-[#F4F7F3] shrink-0">
             {formatCurrency(Math.max(0, apt.price - apt.discount), language)}
           </span>
         )}
@@ -113,18 +113,18 @@ const KanbanColumn: React.FC<{
       ref={setNodeRef}
       className={`flex flex-col rounded-[18px] p-3 min-h-[420px] transition-colors border ${
         isOver
-          ? 'bg-[#efe8f4]/80 dark:bg-[#352c3e]/60 border-[#6e5c7e]/45'
-          : 'bg-[#f1ebe2]/65 dark:bg-[#201c1a]/65 border-[#786a5e]/12 dark:border-white/8'
+          ? 'bg-[#FFF6E0]/85 dark:bg-[#FFB020]/15 border-[#D99A18]/50 dark:border-[#FFB020]/50'
+          : 'bg-[#EAF0E6]/75 dark:bg-[#101B16]/72 border-[#294438]/12 dark:border-[#294438]/80'
       }`}
     >
-      <div className="flex items-center justify-between px-1.5 pb-3 mb-2 border-b border-[#786a5e]/12 dark:border-white/8">
+      <div className="flex items-center justify-between px-1.5 pb-3 mb-2 border-b border-[#294438]/12 dark:border-white/8">
         <div className="flex items-center gap-2 min-w-0">
           <span className={`w-2 h-2 rounded-full shrink-0 ${st.dot}`} />
-          <h3 className="text-xs font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate">
+          <h3 className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate">
             {t.status.booking[status]}
           </h3>
         </div>
-        <span className="font-mono-num text-[11px] font-medium text-[#786f67] dark:text-[#9b9187]">
+        <span className="font-mono-num text-[11px] font-medium text-[#718078] dark:text-[#9BAFA2]">
           {appointments.length}
         </span>
       </div>
@@ -160,7 +160,7 @@ export const KanbanBoard: React.FC<{
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-[#786f67] dark:text-[#9b9187]">{t.booking.dragHint}</p>
+      <p className="text-xs text-[#718078] dark:text-[#9BAFA2]">{t.booking.dragHint}</p>
       <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5 items-start">
           {KANBAN_COLUMNS.map((col) => (

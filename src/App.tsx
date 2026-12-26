@@ -25,8 +25,10 @@ import { BookingModal } from './components/booking/BookingModal';
 import { ProfessionalsModule } from './components/professionals/ProfessionalsModule';
 import { CustomersModule } from './components/customers/CustomersModule';
 import { ServicesModule } from './components/services/ServicesModule';
+import { OffersModule } from './components/offers/OffersModule';
 import { InventoryModule } from './components/inventory/InventoryModule';
 import { CashflowModule } from './components/cashflow/CashflowModule';
+import { InsightsModule } from './components/insights/InsightsModule';
 import { AutomationsModule } from './components/automations/AutomationsModule';
 import { GrowthStudioModule } from './components/growth/GrowthStudioModule';
 import { AIAssistantDrawer, AIAssistantPage } from './components/assistant/AIAssistant';
@@ -49,7 +51,7 @@ const SalonOSMarketingView: React.FC = () => {
   };
 
   return (
-    <div id="top" className="min-h-screen text-[#1f1b19] selection:bg-[#dfd5e8] selection:text-[#1f1b19]">
+    <div id="top" className="min-h-screen text-[#17251D] dark:text-[#F4F7F3] selection:bg-[#FFB020]/30 selection:text-[#17251D] dark:selection:text-[#F4F7F3]">
       <SalonOSNavbar
         locale={locale}
         onLocaleChange={(next) => setLanguage(next)}
@@ -113,12 +115,12 @@ const AppRouter: React.FC = () => {
         {toast && (
           <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] animate-fade-in">
             <div
-              className={`px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg border backdrop-blur-md ${
+              className={`px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl border backdrop-blur-xl ${
                 toast.tone === 'warning'
-                  ? 'bg-[#f6ede0]/95 text-[#7a5a2b] border-[#b8986b]/40 dark:bg-[#3a2f20]/95 dark:text-[#ecd1a7]'
+                  ? 'bg-[#FFF8E6]/95 text-[#8B620A] border-[#D99A18]/40 dark:bg-[#2B2412]/95 dark:text-[#FFB020] dark:border-[#FFB020]/40'
                   : toast.tone === 'error'
-                  ? 'bg-[#f7e8e8]/95 text-[#8c3d3d] border-[#b85c5c]/40 dark:bg-[#3a2222]/95 dark:text-[#eab0b0]'
-                  : 'bg-[#2d2622]/95 text-[#faf6f0] border-white/15 dark:bg-[#efe9df]/95 dark:text-[#1e1a18]'
+                  ? 'bg-[#FDF0F1]/95 text-[#B4434B] border-[#B4434B]/40 dark:bg-[#2B1719]/95 dark:text-[#E06C75] dark:border-[#E06C75]/40'
+                  : 'bg-[#101B16]/95 text-[#F4F7F3] border-[#294438] dark:bg-[#17271F]/95 dark:text-[#F4F7F3] dark:border-[#20D995]/35'
               }`}
             >
               {toast.message}
@@ -166,10 +168,14 @@ const AppRouter: React.FC = () => {
         return <CustomersModule />;
       case 'services':
         return <ServicesModule />;
+      case 'offers':
+        return <OffersModule />;
       case 'inventory':
         return <InventoryModule />;
       case 'cashflow':
         return <CashflowModule />;
+      case 'insights':
+        return <InsightsModule />;
       case 'automations':
         return <AutomationsModule />;
       case 'growth':

@@ -185,26 +185,26 @@ export const InventoryModule: React.FC = () => {
       {/* Summary KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <GlassCard className="p-4">
-          <p className="text-xs text-[#786f67] dark:text-[#9b9187]">{t.inventory.totalProducts}</p>
-          <p className="font-mono-num text-2xl font-medium text-[#231f1d] dark:text-[#f3eee8] mt-1.5">
+          <p className="text-xs text-[#718078] dark:text-[#9BAFA2]">{t.inventory.totalProducts}</p>
+          <p className="font-mono-num text-2xl font-medium text-[#17251D] dark:text-[#F4F7F3] mt-1.5">
             {summary.totalProducts}
           </p>
         </GlassCard>
         <GlassCard className="p-4">
-          <p className="text-xs text-[#786f67] dark:text-[#9b9187]">{t.inventory.inventoryValue}</p>
-          <p className="font-mono-num text-2xl font-medium text-[#231f1d] dark:text-[#f3eee8] mt-1.5">
+          <p className="text-xs text-[#718078] dark:text-[#9BAFA2]">{t.inventory.inventoryValue}</p>
+          <p className="font-mono-num text-2xl font-medium text-[#17251D] dark:text-[#F4F7F3] mt-1.5">
             {formatCurrency(Math.round(summary.totalValue), language)}
           </p>
         </GlassCard>
         <GlassCard className="p-4">
-          <p className="text-xs text-[#786f67] dark:text-[#9b9187]">{t.inventory.lowStock}</p>
-          <p className="font-mono-num text-2xl font-medium text-[#8c6e42] dark:text-[#e0c496] mt-1.5">
+          <p className="text-xs text-[#718078] dark:text-[#9BAFA2]">{t.inventory.lowStock}</p>
+          <p className="font-mono-num text-2xl font-medium text-[#9A6B0A] dark:text-[#FFB020] mt-1.5">
             {summary.lowStock}
           </p>
         </GlassCard>
         <GlassCard className="p-4">
-          <p className="text-xs text-[#786f67] dark:text-[#9b9187]">{t.inventory.outOfStock}</p>
-          <p className="font-mono-num text-2xl font-medium text-[#9e4747] dark:text-[#e59898] mt-1.5">
+          <p className="text-xs text-[#718078] dark:text-[#9BAFA2]">{t.inventory.outOfStock}</p>
+          <p className="font-mono-num text-2xl font-medium text-[#B4434B] dark:text-[#E06C75] mt-1.5">
             {summary.outOfStock}
           </p>
         </GlassCard>
@@ -217,8 +217,8 @@ export const InventoryModule: React.FC = () => {
             onClick={() => setCategory('all')}
             className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
               category === 'all'
-                ? 'bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1b1715]'
-                : 'glass-subtle text-[#5c534c] dark:text-[#c9bfb5]'
+                ? 'bg-[#101B16] text-[#F4F7F3] dark:bg-[#FFB020] dark:text-[#080D0B]'
+                : 'glass-subtle text-[#4A5A51] dark:text-[#9BAFA2]'
             }`}
           >
             {t.inventory.allCategories}
@@ -229,8 +229,8 @@ export const InventoryModule: React.FC = () => {
               onClick={() => setCategory(cat)}
               className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
                 category === cat
-                  ? 'bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1b1715]'
-                  : 'glass-subtle text-[#5c534c] dark:text-[#c9bfb5]'
+                  ? 'bg-[#101B16] text-[#F4F7F3] dark:bg-[#FFB020] dark:text-[#080D0B]'
+                  : 'glass-subtle text-[#4A5A51] dark:text-[#9BAFA2]'
               }`}
             >
               {t.status.inventoryCategory[cat]}
@@ -243,15 +243,15 @@ export const InventoryModule: React.FC = () => {
             onClick={() => setOnlyLow((v) => !v)}
             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap border transition-colors ${
               onlyLow
-                ? 'bg-[#f6ede0] text-[#87622f] border-[#b8986b]/45 dark:bg-[#3a2f20] dark:text-[#e6c89c]'
-                : 'glass-subtle text-[#5c534c] dark:text-[#c9bfb5] border-transparent'
+                ? 'bg-[#FFF6E0] text-[#87622f] border-[#D99A18]/45 dark:bg-[#2A2310] dark:text-[#e6c89c]'
+                : 'glass-subtle text-[#4A5A51] dark:text-[#9BAFA2] border-transparent'
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
             {t.inventory.stockOnlyLow}
           </button>
           <div className="relative flex-1 sm:w-60">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#786f67]" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#718078] dark:text-[#9BAFA2]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -282,10 +282,10 @@ export const InventoryModule: React.FC = () => {
           const isLow = p.stock > 0 && p.stock <= p.minStock;
           const pct = Math.min(100, Math.round((p.stock / Math.max(1, p.minStock * 2.5)) * 100));
           const barColor = isOut
-            ? 'bg-[#b85c5c]'
+            ? 'bg-[#B4434B]'
             : isLow
-            ? 'bg-[#b8986b]'
-            : 'bg-[#6b8273]';
+            ? 'bg-[#D99A18]'
+            : 'bg-[#6A9D35]';
           const displayName = language === 'de' ? p.nameDe : p.nameEn;
 
           return (
@@ -295,16 +295,16 @@ export const InventoryModule: React.FC = () => {
 
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                    <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                       {t.status.inventoryCategory[p.category]}
                     </p>
                     <span
                       className={`text-[11px] font-medium ${
                         isOut
-                          ? 'text-[#9e4747] dark:text-[#e59898]'
+                          ? 'text-[#B4434B] dark:text-[#E06C75]'
                           : isLow
-                          ? 'text-[#8c6e42] dark:text-[#e0c496]'
-                          : 'text-[#4e6d59] dark:text-[#98bda6]'
+                          ? 'text-[#9A6B0A] dark:text-[#FFB020]'
+                          : 'text-[#4D7A22] dark:text-[#B7FF4A]'
                       }`}
                     >
                       {isOut
@@ -314,20 +314,20 @@ export const InventoryModule: React.FC = () => {
                         : t.inventory.inStock}
                     </span>
                   </div>
-                  <h3 className="text-sm font-semibold text-[#231f1d] dark:text-[#f3eee8] mt-1 line-clamp-1">
+                  <h3 className="text-sm font-semibold text-[#17251D] dark:text-[#F4F7F3] mt-1 line-clamp-1">
                     {displayName}
                   </h3>
-                  <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] truncate mt-0.5">
+                  <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] truncate mt-0.5">
                     {p.supplier}
                   </p>
 
                   {/* Graphical Stock Level Bar */}
                   <div className="mt-3.5">
                     <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="font-mono-num font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+                      <span className="font-mono-num font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                         {p.stock} {localizeUnit(p.unit, language)}
                       </span>
-                      <span className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                      <span className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                         Min: {p.minStock}
                       </span>
                     </div>
@@ -341,14 +341,14 @@ export const InventoryModule: React.FC = () => {
 
                   <div className="grid grid-cols-2 gap-2 mt-3.5 text-xs">
                     <div>
-                      <p className="text-[10px] text-[#786f67] dark:text-[#9b9187]">{costLabel}</p>
-                      <p className="font-mono-num text-[#5c534c] dark:text-[#c9bfb5]">
+                      <p className="text-[10px] text-[#718078] dark:text-[#9BAFA2]">{costLabel}</p>
+                      <p className="font-mono-num text-[#4A5A51] dark:text-[#9BAFA2]">
                         {formatCurrency(p.purchasePrice, language)}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[10px] text-[#786f67] dark:text-[#9b9187]">{retailLabel}</p>
-                      <p className="font-mono-num text-[#231f1d] dark:text-[#f3eee8] font-medium">
+                      <p className="text-[10px] text-[#718078] dark:text-[#9BAFA2]">{retailLabel}</p>
+                      <p className="font-mono-num text-[#17251D] dark:text-[#F4F7F3] font-medium">
                         {p.sellingPrice > 0 ? formatCurrency(p.sellingPrice, language) : '—'}
                       </p>
                     </div>
@@ -356,7 +356,7 @@ export const InventoryModule: React.FC = () => {
                 </div>
               </div>
 
-              <div className="px-4 py-3 border-t border-[#786a5e]/10 dark:border-white/8 flex items-center justify-between gap-1.5">
+              <div className="px-4 py-3 border-t border-[#294438]/10 dark:border-white/8 flex items-center justify-between gap-1.5">
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
@@ -364,7 +364,7 @@ export const InventoryModule: React.FC = () => {
                       setStockModal({ product: p, type: 'in' });
                       setStockQty(5);
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium glass-subtle text-[#4e6d59] dark:text-[#98bda6] hover:bg-white/90 dark:hover:bg-white/10"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium glass-subtle text-[#4D7A22] dark:text-[#B7FF4A] hover:bg-white/90 dark:hover:bg-white/10"
                   >
                     <ArrowDownLeft className="w-3 h-3" />
                     {t.inventory.stockIn}
@@ -375,7 +375,7 @@ export const InventoryModule: React.FC = () => {
                       setStockModal({ product: p, type: 'out' });
                       setStockQty(1);
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium glass-subtle text-[#8c6e42] dark:text-[#e0c496] hover:bg-white/90 dark:hover:bg-white/10"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium glass-subtle text-[#9A6B0A] dark:text-[#FFB020] hover:bg-white/90 dark:hover:bg-white/10"
                   >
                     <ArrowUpRight className="w-3 h-3" />
                     {t.inventory.stockOut}
@@ -384,7 +384,7 @@ export const InventoryModule: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openProdModal(p)}
-                  className="text-[11px] font-medium text-[#5c534c] dark:text-[#c9bfb5] hover:underline"
+                  className="text-[11px] font-medium text-[#4A5A51] dark:text-[#9BAFA2] hover:underline"
                 >
                   {t.common.edit}
                 </button>
@@ -405,7 +405,7 @@ export const InventoryModule: React.FC = () => {
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                 {language === 'de' ? 'Name (Deutsch)' : 'Name (German)'}
               </label>
               <input
@@ -415,7 +415,7 @@ export const InventoryModule: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                 {language === 'de' ? 'Name (Englisch)' : 'Name (English)'}
               </label>
               <input
@@ -427,7 +427,7 @@ export const InventoryModule: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                 {t.inventory.sku}
               </label>
               <input
@@ -437,7 +437,7 @@ export const InventoryModule: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                 {t.services.category}
               </label>
               <select
@@ -457,7 +457,7 @@ export const InventoryModule: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                 {t.inventory.stock}
               </label>
               <input
@@ -471,7 +471,7 @@ export const InventoryModule: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                 {t.inventory.minStock}
               </label>
               <input
@@ -485,7 +485,7 @@ export const InventoryModule: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                 {costLabel} (€)
               </label>
               <input
@@ -503,7 +503,7 @@ export const InventoryModule: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                 {retailLabel} (€)
               </label>
               <input
@@ -523,7 +523,7 @@ export const InventoryModule: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                 {t.inventory.supplier}
               </label>
               <input
@@ -533,7 +533,7 @@ export const InventoryModule: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                 {t.inventory.unit}
               </label>
               <input
@@ -550,7 +550,7 @@ export const InventoryModule: React.FC = () => {
                   deleteInventoryProduct(editingProd.id);
                   setProdModalOpen(false);
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#a94d4d] dark:text-[#e59898] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B4434B] dark:text-[#E06C75] hover:underline"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {t.common.delete}
@@ -599,8 +599,8 @@ export const InventoryModule: React.FC = () => {
                   onClick={() => setStockModal({ ...stockModal, type: tp })}
                   className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                     stockModal.type === tp
-                      ? 'bg-white dark:bg-[#3a3430] text-[#231f1d] dark:text-[#f3eee8] shadow-xs'
-                      : 'text-[#786f67] dark:text-[#9b9187]'
+                      ? 'bg-white dark:bg-[#17271F] text-[#17251D] dark:text-[#F4F7F3] shadow-xs'
+                      : 'text-[#718078] dark:text-[#9BAFA2]'
                   }`}
                 >
                   {tp === 'in'
@@ -612,7 +612,7 @@ export const InventoryModule: React.FC = () => {
               ))}
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.inventory.quantity} ({localizeUnit(stockModal.product.unit, language)})
               </label>
               <input
@@ -624,7 +624,7 @@ export const InventoryModule: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.inventory.movementReason}
               </label>
               <input
@@ -655,27 +655,27 @@ export const InventoryModule: React.FC = () => {
         title={t.inventory.history}
         widthClass="max-w-md"
       >
-        <div className="divide-y divide-[#786a5e]/10 dark:divide-white/8">
+        <div className="divide-y divide-[#294438]/10 dark:divide-white/8">
           {data.inventoryMovements.map((m) => {
             const p = data.inventory.find((x) => x.id === m.productId);
             return (
               <div key={m.id} className="py-3 flex items-start justify-between gap-3 text-xs">
                 <div>
-                  <p className="font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+                  <p className="font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                     {p ? (language === 'de' ? p.nameDe : p.nameEn) : m.productId}
                   </p>
-                  <p className="text-[#5c534c] dark:text-[#c9bfb5] mt-0.5">
+                  <p className="text-[#4A5A51] dark:text-[#9BAFA2] mt-0.5">
                     {language === 'de' ? m.reasonDe : m.reasonEn}
                   </p>
-                  <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] mt-0.5">
+                  <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] mt-0.5">
                     {formatDate(m.date, language, 'medium')} · {m.actorName}
                   </p>
                 </div>
                 <span
                   className={`font-mono-num font-semibold shrink-0 ${
                     m.type === 'in'
-                      ? 'text-[#4e6d59] dark:text-[#98bda6]'
-                      : 'text-[#8c6e42] dark:text-[#e0c496]'
+                      ? 'text-[#4D7A22] dark:text-[#B7FF4A]'
+                      : 'text-[#9A6B0A] dark:text-[#FFB020]'
                   }`}
                 >
                   {m.type === 'in' ? `+${m.quantity}` : m.type === 'out' ? `-${m.quantity}` : `=${m.quantity}`}

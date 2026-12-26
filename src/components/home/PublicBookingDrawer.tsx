@@ -14,6 +14,7 @@ import {
   Star,
   ChevronLeft,
   ChevronRight,
+  X,
 } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
 import { PaymentMethod } from '../../types';
@@ -25,7 +26,6 @@ import {
   localizeWorkstationName,
 } from '../../utils/format';
 import { getExactServiceImage, isPortraitServiceImage } from '../../utils/serviceImages';
-import { Avatar, InputClass, PrimaryButton, SecondaryButton, SlideDrawer } from '../common/UI';
 
 const TIME_SLOTS: string[] = [];
 for (let m = 9 * 60 + 30; m <= 18 * 60 + 30; m += 30) {
@@ -60,6 +60,18 @@ export const PROMO_CODES: Record<
 
 type CheckoutMethod = 'card' | 'apple_pay' | 'sepa' | 'pay_at_salon';
 
+const editorialInputClass =
+  'w-full px-3.5 py-2.5 rounded-sm bg-[#FFFFFF] border border-[#EAE6DF] text-sm text-[#252522] placeholder:text-[#77746F]/65 focus:outline-none focus:border-[#A58A6A] transition-colors';
+
+function getInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('');
+}
+
 interface Props {
   open: boolean;
   onClose: () => void;
@@ -83,6 +95,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
     checkConflict,
     addCustomer,
     addAppointment,
+    validateOfferCode,
     showToast,
   } = useSalon();
 
@@ -135,12 +148,31 @@ export const PublicBookingDrawer: React.FC<Props> = ({
     setSelectedDate(addDaysISO(getTodayISO(), 1));
     setSelectedTime('');
     setPromoInput(initialPromoCode || '');
-    setAppliedPromo(initialPromoCode && PROMO_CODES[initialPromoCode] ? initialPromoCode : null);
+    setAppliedPromo(
+      initialPromoCode &&
+        data.offers.some((o) => o.code.toUpperCase() === initialPromoCode.toUpperCase() && o.active)
+        ? initialPromoCode.toUpperCase()
+        : null
+    );
     setPromoError('');
     setConfirmation(null);
     setStep(1);
     setProcessing(false);
-  }, [open, initialServiceIds, initialProId, initialPromoCode, data.services]);
+  }, [open, initialServiceIds, initialProId, initialPromoCode, data.services, data.offers]);
+
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, onClose]);
 
   const activeServices = useMemo(() => data.services.filter((s) => s.active), [data.services]);
 
@@ -170,13 +202,26 @@ export const PublicBookingDrawer: React.FC<Props> = ({
     }, 0);
   }, [selectedServices, data.services]);
 
-  const promoDiscount = useMemo(() => {
-    if (!appliedPromo || !PROMO_CODES[appliedPromo]) return 0;
-    const rule = PROMO_CODES[appliedPromo];
-    return rule.type === 'percent'
-      ? Math.round((subtotal * rule.value) / 100)
-      : Math.min(subtotal, rule.value);
-  }, [appliedPromo, subtotal]);
+  const appliedOfferResult = useMemo(() => {
+    if (!appliedPromo) return null;
+    const res = validateOfferCode(appliedPromo, subtotal, selectedServiceIds);
+    return res.valid ? res : null;
+  }, [appliedPromo, subtotal, selectedServiceIds, validateOfferCode]);
+
+  const promoDiscount = appliedOfferResult ? appliedOfferResult.discountAmount : 0;
+
+  const quickOffers = useMemo(() => {
+    const today = getTodayISO();
+    return data.offers
+      .filter(
+        (o) =>
+          o.active &&
+          (!o.startDate || today >= o.startDate) &&
+          (!o.endDate || today <= o.endDate) &&
+          (!o.usageLimit || o.usageLimit === 0 || o.usedCount < o.usageLimit)
+      )
+      .slice(0, 3);
+  }, [data.offers]);
 
   const totalDue = Math.max(0, subtotal - promoDiscount);
   const includedVat = totalDue - totalDue / (1 + data.settings.vatRate / 100);
@@ -220,29 +265,25 @@ export const PublicBookingDrawer: React.FC<Props> = ({
     );
   };
 
-  const handleApplyPromo = () => {
-    const code = promoInput.trim().toUpperCase();
+  const handleApplyPromo = (overrideCode?: string) => {
+    const code = (overrideCode ?? promoInput).trim().toUpperCase();
     if (!code) {
       setAppliedPromo(null);
       setPromoError('');
       return;
     }
-    if (PROMO_CODES[code]) {
+    const res = validateOfferCode(code, subtotal, selectedServiceIds);
+    if (res.valid) {
+      setPromoInput(code);
       setAppliedPromo(code);
       setPromoError('');
       showToast(
-        isDe
-          ? `Gutscheincode ${code} angewendet!`
-          : `Promo code ${code} applied!`,
+        isDe ? `Gutscheincode ${code} angewendet!` : `Promo code ${code} applied!`,
         'success'
       );
     } else {
       setAppliedPromo(null);
-      setPromoError(
-        isDe
-          ? 'Ungültiger Code. Versuchen Sie LUMIERE15, WELCOME10 oder GLOW20.'
-          : 'Invalid code. Try LUMIERE15, WELCOME10, or GLOW20.'
-      );
+      setPromoError(isDe ? res.reasonDe : res.reasonEn);
     }
   };
 
@@ -297,6 +338,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
         durationMin: totalDuration,
         price: subtotal,
         discount: promoDiscount,
+        promoCode: appliedOfferResult ? appliedOfferResult.offer.code : undefined,
         status: isPaidOnline ? 'confirmed' : 'new_request',
         paymentStatus: isPaidOnline ? 'paid' : 'pending',
         paymentMethod: isPaidOnline ? mappedMethod : undefined,
@@ -342,640 +384,743 @@ export const PublicBookingDrawer: React.FC<Props> = ({
     }, 650);
   };
 
-  const canProceedStep2 = Boolean(selectedTime && availableSlots.some((s) => s.time === selectedTime && s.available));
+  if (!open) return null;
+
+  const canProceedStep2 = Boolean(
+    selectedTime && availableSlots.some((s) => s.time === selectedTime && s.available)
+  );
   const canProceedStep3 = guestName.trim().length >= 2 && guestEmail.includes('@');
 
   const stepTitles = isDe
-    ? ['Leistungen wählen', 'Termin & Fachkraft', 'Daten & Rabattcode', 'Zahlung', 'Bestätigt']
-    : ['Choose Services', 'Date & Specialist', 'Details & Promo', 'Payment', 'Confirmed'];
+    ? ['Leistungen', 'Termin', 'Ihre Daten', 'Zahlung', 'Bestätigt']
+    : ['Services', 'Date & Time', 'Details', 'Payment', 'Confirmed'];
 
   return (
-    <SlideDrawer
-      open={open}
-      onClose={onClose}
-      title={step === 5 ? (isDe ? 'Buchung bestätigt' : 'Booking Confirmed') : isDe ? 'Online-Terminbuchung' : 'Book Appointment'}
-      subtitle={
-        step === 5
-          ? confirmation?.ref
-          : `${stepTitles[step - 1]} · ${totalDuration} ${isDe ? 'Min.' : 'min'} · ${formatCurrency(totalDue, language)}`
-      }
-      widthClass="max-w-xl"
-      footer={
-        step < 5 ? (
-          <div className="flex items-center justify-between gap-3">
-            {step > 1 ? (
-              <SecondaryButton type="button" onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3 | 4)}>
-                <ChevronLeft className="w-4 h-4" />
-                {isDe ? 'Zurück' : 'Back'}
-              </SecondaryButton>
-            ) : (
-              <div className="text-xs text-[#786f67] dark:text-[#9b9187]">
-                {selectedServices.length} {isDe ? 'gewählt' : 'selected'}
-                {promoDiscount > 0 && (
-                  <span className="text-[#4e6d59] dark:text-[#98bda6] font-medium">
-                    {' '}· −{formatCurrency(promoDiscount, language)}
-                  </span>
-                )}
-              </div>
-            )}
-
-            {step < 4 ? (
-              <PrimaryButton
-                type="button"
-                disabled={
-                  (step === 1 && selectedServiceIds.length === 0) ||
-                  (step === 2 && !canProceedStep2) ||
-                  (step === 3 && !canProceedStep3)
-                }
-                onClick={() => setStep((s) => (s + 1) as 2 | 3 | 4)}
-              >
-                <span>{isDe ? 'Weiter' : 'Continue'}</span>
-                <ChevronRight className="w-4 h-4" />
-              </PrimaryButton>
-            ) : (
-              <PrimaryButton
-                type="button"
-                disabled={processing}
-                onClick={handleCompleteBooking}
-                className="min-w-[190px]"
-              >
-                {processing ? (
-                  <span>{isDe ? 'Wird verarbeitet…' : 'Processing…'}</span>
-                ) : checkoutMethod === 'pay_at_salon' ? (
-                  <>
-                    <Check className="w-4 h-4" />
-                    <span>{isDe ? 'Verbindlich buchen' : 'Confirm Booking'}</span>
-                  </>
-                ) : (
-                  <>
-                    <ShieldCheck className="w-4 h-4" />
-                    <span>
-                      {isDe ? 'Jetzt zahlen' : 'Pay'} · {formatCurrency(totalDue, language)}
-                    </span>
-                  </>
-                )}
-              </PrimaryButton>
-            )}
-          </div>
-        ) : (
-          <div className="flex items-center justify-between gap-2.5">
-            {onEnterCrm ? (
-              <SecondaryButton
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onEnterCrm();
-                }}
-              >
-                {isDe ? 'Im Salon-CRM ansehen' : 'View in Salon CRM'}
-              </SecondaryButton>
-            ) : (
-              <div />
-            )}
-            <PrimaryButton type="button" onClick={onClose}>
-              {isDe ? 'Fertig' : 'Done'}
-            </PrimaryButton>
-          </div>
-        )
-      }
+    <div
+      className="salon-editorial-site fixed inset-0 z-50 flex justify-end"
+      role="dialog"
+      aria-modal="true"
+      aria-label={isDe ? 'Online-Terminbuchung' : 'Book Appointment'}
     >
-      {/* Clean Progress Indicator */}
-      {step < 5 && (
-        <div className="grid grid-cols-4 gap-1.5 mb-5">
-          {[1, 2, 3, 4].map((idx) => (
-            <div key={idx} className="space-y-1">
-              <div
-                className={`h-1 rounded-full transition-colors ${
-                  idx <= step ? 'bg-[#2d2622] dark:bg-[#d3b88f]' : 'bg-[#e4dbd0] dark:bg-white/10'
-                }`}
-              />
-              <p
-                className={`text-[10px] truncate ${
-                  idx === step
-                    ? 'font-semibold text-[#231f1d] dark:text-[#f3eee8]'
-                    : 'text-[#8c8279] dark:text-[#7f756c]'
-                }`}
-              >
-                {stepTitles[idx - 1]}
-              </p>
-            </div>
-          ))}
-        </div>
-      )}
+      {/* Warm translucent editorial backdrop */}
+      <button
+        type="button"
+        aria-label={isDe ? 'Schließen' : 'Close'}
+        onClick={onClose}
+        className="absolute inset-0 bg-[#252522]/45 backdrop-blur-[2px] cursor-pointer"
+      />
 
-      {/* Step 1: Select Services */}
-      {step === 1 && (
-        <div className="space-y-2.5">
-          {activeServices.map((srv) => {
-            const active = selectedServiceIds.includes(srv.id);
-            const img = getExactServiceImage(srv);
-            const originalBundleSum =
-              srv.isBundle && srv.bundleServiceIds
-                ? srv.bundleServiceIds.reduce(
-                    (sum, bid) => sum + (data.services.find((x) => x.id === bid)?.price || 0),
-                    0
-                  )
-                : 0;
-            const hasBundleDiscount = originalBundleSum > srv.price;
-
-            return (
-              <button
-                key={srv.id}
-                type="button"
-                onClick={() => toggleService(srv.id)}
-                className={`w-full flex items-center gap-3 p-2.5 rounded-2xl border text-left transition-all ${
-                  active
-                    ? 'bg-[#f4eee5] dark:bg-[#312b27] border-[#2d2622]/45 dark:border-[#d3b88f]/55'
-                    : 'border-[#786a5e]/15 dark:border-white/10 hover:bg-black/[0.02] dark:hover:bg-white/[0.04]'
-                }`}
-              >
-                <img
-                  src={img}
-                  alt={isDe ? srv.nameDe : srv.nameEn}
-                  referrerPolicy="no-referrer"
-                  className={`w-16 h-14 rounded-xl object-cover shrink-0 ${
-                    isPortraitServiceImage(img) ? 'object-top' : 'object-center'
-                  }`}
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <p className="text-xs font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate">
-                      {isDe ? srv.nameDe : srv.nameEn}
-                    </p>
-                    {hasBundleDiscount && (
-                      <span className="text-[10px] font-medium text-[#4e6d59] dark:text-[#98bda6] shrink-0">
-                        −{formatCurrency(originalBundleSum - srv.price, language)}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] truncate mt-0.5">
-                    <Clock className="w-3 h-3 inline mr-1 -mt-0.5" />
-                    {srv.durationMin} {isDe ? 'Min.' : 'min'}
-                  </p>
-                </div>
-                <div className="text-right shrink-0">
-                  {hasBundleDiscount && (
-                    <p className="font-mono-num text-[10px] text-[#8c8279] line-through">
-                      {formatCurrency(originalBundleSum, language)}
-                    </p>
-                  )}
-                  <p className="font-mono-num text-sm font-semibold text-[#231f1d] dark:text-[#f3eee8]">
-                    {formatCurrency(srv.price, language)}
-                  </p>
-                </div>
-                <div
-                  className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition-colors ${
-                    active
-                      ? 'bg-[#2d2622] border-[#2d2622] text-white dark:bg-[#d3b88f] dark:border-[#d3b88f] dark:text-[#1b1715]'
-                      : 'border-[#786a5e]/30 dark:border-white/20'
-                  }`}
-                >
-                  {active && <Check className="w-3 h-3" />}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Step 2: Specialist, Date & Live Conflict-Free Slot */}
-      {step === 2 && (
-        <div className="space-y-5">
-          <div>
-            <p className="text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-2">
-              {isDe ? 'Fachkraft wählen' : 'Select Specialist'}
+      {/* Drawer surface */}
+      <aside className="relative z-10 w-full max-w-xl h-full bg-[#FAF9F6] text-[#252522] border-l border-[#EAE6DF] shadow-[0_24px_80px_rgba(37,37,34,0.18)] flex flex-col">
+        {/* Header */}
+        <header className="px-6 sm:px-8 py-6 border-b border-[#EAE6DF] bg-[#FFFFFF] flex items-start justify-between gap-4 shrink-0">
+          <div className="min-w-0">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#A58A6A] font-medium mb-1">
+              {data.settings.salonName}
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setSelectedProId('any')}
-                className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition-colors ${
-                  selectedProId === 'any'
-                    ? 'bg-[#2d2622] text-[#faf6f0] border-[#2d2622] dark:bg-[#d3b88f] dark:text-[#1b1715] dark:border-[#d3b88f]'
-                    : 'border-[#786a5e]/15 dark:border-white/10 hover:bg-black/[0.02] dark:hover:bg-white/[0.04]'
-                }`}
-              >
-                <Sparkles className="w-4 h-4 shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold truncate">
-                    {isDe ? 'Erste freie Fachkraft' : 'Any Available'}
-                  </p>
-                  <p className="text-[10px] opacity-75 truncate">
-                    {isDe ? 'Schnellster Termin' : 'Fastest slot'}
-                  </p>
-                </div>
-              </button>
-              {compatiblePros.map((pro) => {
-                const active = selectedProId === pro.id;
-                return (
-                  <button
-                    key={pro.id}
-                    type="button"
-                    onClick={() => setSelectedProId(pro.id)}
-                    className={`p-2.5 rounded-xl border text-left flex items-center gap-2.5 transition-colors ${
-                      active
-                        ? 'bg-[#2d2622] text-[#faf6f0] border-[#2d2622] dark:bg-[#d3b88f] dark:text-[#1b1715] dark:border-[#d3b88f]'
-                        : 'border-[#786a5e]/15 dark:border-white/10 hover:bg-black/[0.02] dark:hover:bg-white/[0.04]'
+            <h2 className="font-editorial text-2xl sm:text-[26px] leading-tight text-[#252522] font-normal">
+              {step === 5
+                ? isDe
+                  ? 'Reservierung bestätigt'
+                  : 'Reservation Confirmed'
+                : isDe
+                ? 'Ihren Termin buchen'
+                : 'Book Your Appointment'}
+            </h2>
+            <p className="text-xs text-[#77746F] mt-1">
+              {step === 5
+                ? `${isDe ? 'Referenz' : 'Reference'} · ${confirmation?.ref || ''}`
+                : `${stepTitles[step - 1]} · ${totalDuration} ${isDe ? 'Min.' : 'min'} · ${formatCurrency(
+                    totalDue,
+                    language
+                  )}`}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={isDe ? 'Buchung schließen' : 'Close booking'}
+            className="w-9 h-9 rounded-full border border-[#EAE6DF] flex items-center justify-center text-[#77746F] hover:text-[#252522] hover:border-[#A58A6A] transition-colors shrink-0 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </header>
+
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-6">
+          {/* Progress Indicator */}
+          {step < 5 && (
+            <div className="grid grid-cols-4 gap-2 mb-7">
+              {[1, 2, 3, 4].map((idx) => (
+                <div key={idx} className="space-y-1.5">
+                  <div
+                    className={`h-[2px] w-full transition-colors ${
+                      idx <= step ? 'bg-[#A58A6A]' : 'bg-[#EAE6DF]'
+                    }`}
+                  />
+                  <p
+                    className={`text-[10px] uppercase tracking-[0.14em] truncate ${
+                      idx === step ? 'text-[#252522] font-medium' : 'text-[#77746F]'
                     }`}
                   >
-                    <Avatar name={pro.name} src={pro.avatar} color={pro.avatarColor} size="sm" />
+                    {stepTitles[idx - 1]}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Step 1: Select Services */}
+          {step === 1 && (
+            <div className="space-y-3">
+              {activeServices.map((srv) => {
+                const active = selectedServiceIds.includes(srv.id);
+                const img = getExactServiceImage(srv);
+                const originalBundleSum =
+                  srv.isBundle && srv.bundleServiceIds
+                    ? srv.bundleServiceIds.reduce(
+                        (sum, bid) => sum + (data.services.find((x) => x.id === bid)?.price || 0),
+                        0
+                      )
+                    : 0;
+                const hasBundleDiscount = originalBundleSum > srv.price;
+
+                return (
+                  <button
+                    key={srv.id}
+                    type="button"
+                    onClick={() => toggleService(srv.id)}
+                    className={`w-full flex items-center gap-4 p-3 rounded-sm border text-left transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[#FFFFFF] border-[#A58A6A] shadow-[0_8px_24px_rgba(37,37,34,0.05)]'
+                        : 'bg-[#FFFFFF]/70 border-[#EAE6DF] hover:border-[#D8C7B4] hover:bg-[#FFFFFF]'
+                    }`}
+                  >
+                    <img
+                      src={img}
+                      alt={isDe ? srv.nameDe : srv.nameEn}
+                      referrerPolicy="no-referrer"
+                      className={`w-20 h-16 rounded-sm object-cover shrink-0 ${
+                        isPortraitServiceImage(img) ? 'object-top' : 'object-center'
+                      }`}
+                    />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold truncate">{pro.name}</p>
-                      <p className="text-[10px] opacity-80 truncate flex items-center gap-1">
-                        <Star className="w-2.5 h-2.5 fill-current inline" />
-                        {pro.rating.toFixed(1)} · {isDe ? pro.jobTitleDe : pro.jobTitleEn}
+                      <div className="flex items-center gap-2">
+                        <p className="font-editorial text-[16px] text-[#252522] truncate">
+                          {isDe ? srv.nameDe : srv.nameEn}
+                        </p>
+                        {hasBundleDiscount && (
+                          <span className="text-[10px] font-medium text-[#A58A6A] shrink-0">
+                            −{formatCurrency(originalBundleSum - srv.price, language)}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#77746F] truncate mt-0.5 flex items-center gap-1">
+                        <Clock className="w-3 h-3 shrink-0" />
+                        {srv.durationMin} {isDe ? 'Min.' : 'min'}
                       </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      {hasBundleDiscount && (
+                        <p className="text-[11px] text-[#77746F] line-through tabular-nums">
+                          {formatCurrency(originalBundleSum, language)}
+                        </p>
+                      )}
+                      <p className="text-sm font-medium text-[#252522] tabular-nums">
+                        {formatCurrency(srv.price, language)}
+                      </p>
+                    </div>
+                    <div
+                      className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition-colors ${
+                        active
+                          ? 'bg-[#252522] border-[#252522] text-[#FAF9F6]'
+                          : 'border-[#D8C7B4] bg-transparent'
+                      }`}
+                    >
+                      {active && <Check className="w-3 h-3" />}
                     </div>
                   </button>
                 );
               })}
             </div>
-          </div>
+          )}
 
-          <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-2">
-              {isDe ? 'Datum' : 'Date'}
-            </label>
-            <input
-              type="date"
-              min={getTodayISO()}
-              value={selectedDate}
-              onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
-              className={InputClass}
-            />
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5]">
-                {isDe ? 'Freie Uhrzeiten' : 'Available Time Slots'}
-              </p>
-              <span className="text-[11px] text-[#786f67] dark:text-[#9b9187] font-mono-num">
-                {availableSlots.filter((s) => s.available).length} {isDe ? 'frei' : 'open'}
-              </span>
-            </div>
-            <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-              {availableSlots.map((slot) => {
-                const active = selectedTime === slot.time && slot.available;
-                return (
+          {/* Step 2: Specialist, Date & Live Conflict-Free Slot */}
+          {step === 2 && (
+            <div className="space-y-6">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.16em] text-[#77746F] font-medium mb-3">
+                  {isDe ? 'Spezialist:in wählen' : 'Select Specialist'}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button
-                    key={slot.time}
                     type="button"
-                    disabled={!slot.available}
-                    onClick={() => setSelectedTime(slot.time)}
-                    className={`py-2 rounded-xl text-xs font-mono-num font-medium border transition-colors ${
-                      !slot.available
-                        ? 'opacity-35 line-through cursor-not-allowed border-[#786a5e]/10 dark:border-white/5 text-[#8c8279]'
-                        : active
-                        ? 'bg-[#2d2622] text-[#faf6f0] border-[#2d2622] dark:bg-[#d3b88f] dark:text-[#1b1715] dark:border-[#d3b88f]'
-                        : 'border-[#786a5e]/18 dark:border-white/12 text-[#231f1d] dark:text-[#f3eee8] hover:bg-black/[0.03] dark:hover:bg-white/[0.06]'
+                    onClick={() => setSelectedProId('any')}
+                    className={`p-3.5 rounded-sm border text-left flex items-center gap-3 transition-colors cursor-pointer ${
+                      selectedProId === 'any'
+                        ? 'bg-[#252522] text-[#FAF9F6] border-[#252522]'
+                        : 'bg-[#FFFFFF] border-[#EAE6DF] text-[#252522] hover:border-[#A58A6A]'
                     }`}
                   >
-                    {slot.time}
+                    <Sparkles className="w-4 h-4 shrink-0 text-[#A58A6A]" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium truncate">
+                        {isDe ? 'Erste freie Fachkraft' : 'Any Available'}
+                      </p>
+                      <p
+                        className={`text-[11px] truncate ${
+                          selectedProId === 'any' ? 'text-[#D8C7B4]' : 'text-[#77746F]'
+                        }`}
+                      >
+                        {isDe ? 'Nächster freier Termin' : 'Earliest opening'}
+                      </p>
+                    </div>
                   </button>
-                );
-              })}
-            </div>
-            {availableSlots.every((s) => !s.available) && (
-              <p className="mt-2.5 text-xs text-[#9e4747] dark:text-[#e59898]">
-                {isDe
-                  ? 'An diesem Tag sind keine Termine frei. Bitte wählen Sie ein anderes Datum oder eine andere Fachkraft.'
-                  : 'No open slots on this date. Please choose another date or select any available specialist.'}
-              </p>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Step 3: Guest Details & Discount Code */}
-      {step === 3 && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
-                {isDe ? 'Vollständiger Name *' : 'Full Name *'}
-              </label>
-              <input
-                value={guestName}
-                onChange={(e) => setGuestName(e.target.value)}
-                placeholder={isDe ? 'z. B. Sophie Berg' : 'e.g. Sophie Berg'}
-                className={InputClass}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
-                {isDe ? 'E-Mail-Adresse *' : 'Email Address *'}
-              </label>
-              <input
-                type="email"
-                value={guestEmail}
-                onChange={(e) => setGuestEmail(e.target.value)}
-                placeholder="name@example.de"
-                className={InputClass}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
-                {isDe ? 'Telefonnummer' : 'Phone Number'}
-              </label>
-              <input
-                value={guestPhone}
-                onChange={(e) => setGuestPhone(e.target.value)}
-                placeholder="+49 170 1234567"
-                className={InputClass}
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
-              {isDe ? 'Wünsche / Hinweise (optional)' : 'Preferences / Notes (optional)'}
-            </label>
-            <textarea
-              rows={2}
-              value={guestNotes}
-              onChange={(e) => setGuestNotes(e.target.value)}
-              placeholder={
-                isDe
-                  ? 'Haarstruktur, Lieblingsgetränk, Allergien…'
-                  : 'Hair notes, drink preference, sensitivities…'
-              }
-              className={InputClass}
-            />
-          </div>
-
-          {/* Automated Reminder Preferences (Growth) */}
-          <div className="glass-subtle rounded-2xl p-3.5 space-y-2">
-            <p className="text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5]">
-              {isDe ? 'Automatische Terminerinnerung (48h vorher)' : 'Automated Appointment Reminders (48h prior)'}
-            </p>
-            <div className="flex flex-wrap gap-4 text-xs text-[#231f1d] dark:text-[#f3eee8]">
-              <label className="inline-flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={remindWhatsApp}
-                  onChange={(e) => setRemindWhatsApp(e.target.checked)}
-                  className="accent-[#6e5c7e]"
-                />
-                <span>WhatsApp</span>
-              </label>
-              <label className="inline-flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={remindEmail}
-                  onChange={(e) => setRemindEmail(e.target.checked)}
-                  className="accent-[#6e5c7e]"
-                />
-                <span>{isDe ? 'E-Mail' : 'Email'}</span>
-              </label>
-            </div>
-          </div>
-
-          {/* Promo Code */}
-          <div className="glass-subtle rounded-2xl p-4 space-y-2.5">
-            <label className="flex items-center gap-1.5 text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5]">
-              <Tag className="w-3.5 h-3.5 text-[#6e5c7e] dark:text-[#d3b88f]" />
-              {isDe ? 'Rabatt- oder Gutscheincode' : 'Promo or Discount Code'}
-            </label>
-            <div className="flex gap-2">
-              <input
-                value={promoInput}
-                onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleApplyPromo();
-                  }
-                }}
-                placeholder="LUMIERE15"
-                className={`${InputClass} font-mono-num uppercase`}
-              />
-              <SecondaryButton type="button" onClick={handleApplyPromo}>
-                {isDe ? 'Einlösen' : 'Apply'}
-              </SecondaryButton>
-            </div>
-            {promoError && <p className="text-[11px] text-[#a94d4d] dark:text-[#e59898]">{promoError}</p>}
-            {appliedPromo && PROMO_CODES[appliedPromo] && (
-              <p className="text-xs text-[#4e6d59] dark:text-[#98bda6] font-medium">
-                {appliedPromo} — {isDe ? PROMO_CODES[appliedPromo].labelDe : PROMO_CODES[appliedPromo].labelEn} (−
-                {formatCurrency(promoDiscount, language)})
-              </p>
-            )}
-            <p className="text-[11px] text-[#8c8279] dark:text-[#7f756c]">
-              {isDe
-                ? 'Tipp: LUMIERE15 (−15%), WELCOME10 (−€10), GLOW20 (−20%)'
-                : 'Try: LUMIERE15 (−15%), WELCOME10 (−€10), GLOW20 (−20%)'}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Step 4: Payment & Order Summary */}
-      {step === 4 && (
-        <div className="space-y-5">
-          {/* Price Breakdown */}
-          <div className="glass-subtle rounded-2xl p-4 space-y-2 text-xs">
-            {selectedServices.map((srv) => (
-              <div key={srv.id} className="flex items-center justify-between gap-2">
-                <span className="text-[#5c534c] dark:text-[#c9bfb5] truncate">
-                  {isDe ? srv.nameDe : srv.nameEn} · {srv.durationMin}m
-                </span>
-                <span className="font-mono-num text-[#231f1d] dark:text-[#f3eee8]">
-                  {formatCurrency(srv.price, language)}
-                </span>
+                  {compatiblePros.map((pro) => {
+                    const active = selectedProId === pro.id;
+                    return (
+                      <button
+                        key={pro.id}
+                        type="button"
+                        onClick={() => setSelectedProId(pro.id)}
+                        className={`p-3 rounded-sm border text-left flex items-center gap-3 transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#252522] text-[#FAF9F6] border-[#252522]'
+                            : 'bg-[#FFFFFF] border-[#EAE6DF] text-[#252522] hover:border-[#A58A6A]'
+                        }`}
+                      >
+                        {pro.avatar ? (
+                          <img
+                            src={pro.avatar}
+                            alt={pro.name}
+                            referrerPolicy="no-referrer"
+                            className="w-9 h-9 rounded-full object-cover object-top shrink-0 border border-[#D8C7B4]/60"
+                          />
+                        ) : (
+                          <div
+                            className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-medium shrink-0 ${
+                              active ? 'bg-[#A58A6A] text-[#FFFFFF]' : 'bg-[#F1EEE8] text-[#252522]'
+                            }`}
+                          >
+                            {getInitials(pro.name)}
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-medium truncate">{pro.name}</p>
+                          <p
+                            className={`text-[11px] truncate flex items-center gap-1 ${
+                              active ? 'text-[#D8C7B4]' : 'text-[#77746F]'
+                            }`}
+                          >
+                            <Star className="w-2.5 h-2.5 fill-current inline" />
+                            {pro.rating.toFixed(1)} · {isDe ? pro.jobTitleDe : pro.jobTitleEn}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            ))}
-            {bundleSavings > 0 && (
-              <div className="flex items-center justify-between text-[#4e6d59] dark:text-[#98bda6]">
-                <span>{isDe ? 'Paket-Ersparnis (inkl.)' : 'Bundle Savings (incl.)'}</span>
-                <span className="font-mono-num">−{formatCurrency(bundleSavings, language)}</span>
-              </div>
-            )}
-            {promoDiscount > 0 && (
-              <div className="flex items-center justify-between text-[#4e6d59] dark:text-[#98bda6] font-medium">
-                <span>
-                  {isDe ? 'Rabattcode' : 'Promo'} ({appliedPromo})
-                </span>
-                <span className="font-mono-num">−{formatCurrency(promoDiscount, language)}</span>
-              </div>
-            )}
-            <div className="pt-2.5 mt-1 border-t border-[#786a5e]/15 dark:border-white/10 flex items-baseline justify-between">
+
               <div>
-                <p className="font-semibold text-sm text-[#231f1d] dark:text-[#f3eee8]">
-                  {isDe ? 'Gesamtbetrag' : 'Total Due'}
-                </p>
-                <p className="text-[10px] text-[#786f67] dark:text-[#9b9187] font-mono-num">
-                  {isDe
-                    ? `inkl. ${data.settings.vatRate}% MwSt. (${formatCurrency(includedVat, language)})`
-                    : `incl. ${data.settings.vatRate}% VAT (${formatCurrency(includedVat, language)})`}
-                </p>
-              </div>
-              <p className="font-mono-num text-xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
-                {formatCurrency(totalDue, language)}
-              </p>
-            </div>
-          </div>
-
-          {/* Payment Methods */}
-          <div className="space-y-2.5">
-            <p className="text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5]">
-              {isDe ? 'Zahlungsmethode wählen' : 'Select Payment Method'}
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { id: 'card' as const, icon: CreditCard, label: isDe ? 'Kredit- / EC-Karte' : 'Credit / Debit Card' },
-                { id: 'apple_pay' as const, icon: Smartphone, label: 'Apple / Google Pay' },
-                { id: 'sepa' as const, icon: Landmark, label: isDe ? 'SEPA / Überweisung' : 'SEPA / Bank' },
-                { id: 'pay_at_salon' as const, icon: Store, label: isDe ? 'Im Salon zahlen' : 'Pay at Salon' },
-              ].map((m) => {
-                const Icon = m.icon;
-                const active = checkoutMethod === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setCheckoutMethod(m.id)}
-                    className={`p-3 rounded-xl border text-left flex items-center gap-2.5 text-xs font-medium transition-colors ${
-                      active
-                        ? 'bg-[#2d2622] text-[#faf6f0] border-[#2d2622] dark:bg-[#d3b88f] dark:text-[#1b1715] dark:border-[#d3b88f]'
-                        : 'border-[#786a5e]/15 dark:border-white/10 text-[#231f1d] dark:text-[#f3eee8] hover:bg-black/[0.02] dark:hover:bg-white/[0.04]'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{m.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {checkoutMethod === 'card' && (
-            <div className="glass-subtle rounded-2xl p-4 space-y-3">
-              <div>
-                <label className="block text-[11px] font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
-                  {isDe ? 'Kartennummer (Demo)' : 'Card Number (Demo)'}
+                <label className="block text-[11px] uppercase tracking-[0.16em] text-[#77746F] font-medium mb-2">
+                  {isDe ? 'Wunschdatum' : 'Preferred Date'}
                 </label>
                 <input
-                  value={cardNumber}
-                  onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
-                  className={`${InputClass} font-mono-num`}
+                  type="date"
+                  min={getTodayISO()}
+                  value={selectedDate}
+                  onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
+                  className={editorialInputClass}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
-                    {isDe ? 'Gültig bis' : 'Expiry'}
-                  </label>
-                  <input
-                    value={cardExpiry}
-                    onChange={(e) => setCardExpiry(e.target.value)}
-                    className={`${InputClass} font-mono-num`}
-                  />
+
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <p className="text-[11px] uppercase tracking-[0.16em] text-[#77746F] font-medium">
+                    {isDe ? 'Freie Uhrzeiten' : 'Available Times'}
+                  </p>
+                  <span className="text-xs text-[#77746F] tabular-nums">
+                    {availableSlots.filter((s) => s.available).length} {isDe ? 'frei' : 'available'}
+                  </span>
                 </div>
-                <div>
-                  <label className="block text-[11px] font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1">
-                    CVC
-                  </label>
-                  <input
-                    value={cardCvc}
-                    onChange={(e) => setCardCvc(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                    className={`${InputClass} font-mono-num`}
-                  />
+                <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
+                  {availableSlots.map((slot) => {
+                    const active = selectedTime === slot.time && slot.available;
+                    return (
+                      <button
+                        key={slot.time}
+                        type="button"
+                        disabled={!slot.available}
+                        onClick={() => setSelectedTime(slot.time)}
+                        className={`py-2.5 rounded-sm text-xs tabular-nums font-medium border transition-colors ${
+                          !slot.available
+                            ? 'opacity-35 line-through cursor-not-allowed bg-[#F1EEE8] border-[#EAE6DF] text-[#77746F]'
+                            : active
+                            ? 'bg-[#252522] text-[#FAF9F6] border-[#252522] cursor-pointer'
+                            : 'bg-[#FFFFFF] border-[#EAE6DF] text-[#252522] hover:border-[#A58A6A] cursor-pointer'
+                        }`}
+                      >
+                        {slot.time}
+                      </button>
+                    );
+                  })}
                 </div>
+                {availableSlots.every((s) => !s.available) && (
+                  <p className="mt-3 text-xs text-[#8C3B3B]">
+                    {isDe
+                      ? 'An diesem Tag sind keine Termine frei. Bitte wählen Sie ein anderes Datum oder eine andere Fachkraft.'
+                      : 'No open times on this date. Please choose another date or any available specialist.'}
+                  </p>
+                )}
               </div>
             </div>
           )}
 
-          {checkoutMethod === 'sepa' && (
-            <div className="glass-subtle rounded-2xl p-4 space-y-2">
-              <label className="block text-[11px] font-medium text-[#5c534c] dark:text-[#c9bfb5]">
-                IBAN (Demo)
-              </label>
-              <input
-                value={sepaIban}
-                onChange={(e) => setSepaIban(e.target.value)}
-                className={`${InputClass} font-mono-num`}
-              />
+          {/* Step 3: Guest Details & Discount Code */}
+          {step === 3 && (
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium mb-1.5">
+                    {isDe ? 'Vollständiger Name *' : 'Full Name *'}
+                  </label>
+                  <input
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                    placeholder={isDe ? 'z. B. Sophie Berg' : 'e.g. Sophie Berg'}
+                    className={editorialInputClass}
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium mb-1.5">
+                    {isDe ? 'E-Mail-Adresse *' : 'Email Address *'}
+                  </label>
+                  <input
+                    type="email"
+                    value={guestEmail}
+                    onChange={(e) => setGuestEmail(e.target.value)}
+                    placeholder={isDe ? 'name@beispiel.de' : 'name@example.com'}
+                    className={editorialInputClass}
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium mb-1.5">
+                    {isDe ? 'Telefonnummer' : 'Phone Number'}
+                  </label>
+                  <input
+                    value={guestPhone}
+                    onChange={(e) => setGuestPhone(e.target.value)}
+                    placeholder="+49 170 1234567"
+                    className={editorialInputClass}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium mb-1.5">
+                  {isDe ? 'Wünsche / Hinweise (optional)' : 'Preferences / Notes (optional)'}
+                </label>
+                <textarea
+                  rows={2}
+                  value={guestNotes}
+                  onChange={(e) => setGuestNotes(e.target.value)}
+                  placeholder={
+                    isDe
+                      ? 'Haarstruktur, Lieblingsgetränk, Allergien…'
+                      : 'Hair notes, drink preference, sensitivities…'
+                  }
+                  className={editorialInputClass}
+                />
+              </div>
+
+              {/* Automated Reminder Preferences */}
+              <div className="bg-[#F1EEE8] border border-[#EAE6DF] rounded-sm p-4 space-y-2.5">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium">
+                  {isDe
+                    ? 'Terminerinnerung (48 Stunden vorher)'
+                    : 'Appointment Reminder (48 hours prior)'}
+                </p>
+                <div className="flex flex-wrap gap-5 text-xs text-[#252522]">
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={remindWhatsApp}
+                      onChange={(e) => setRemindWhatsApp(e.target.checked)}
+                      className="accent-[#A58A6A]"
+                    />
+                    <span>WhatsApp</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={remindEmail}
+                      onChange={(e) => setRemindEmail(e.target.checked)}
+                      className="accent-[#A58A6A]"
+                    />
+                    <span>{isDe ? 'E-Mail' : 'Email'}</span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Promo Code */}
+              <div className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-sm p-4 space-y-3">
+                <label className="flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium">
+                  <Tag className="w-3.5 h-3.5 text-[#A58A6A]" />
+                  {isDe ? 'Gutschein- oder Rabattcode' : 'Promo or Gift Code'}
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleApplyPromo();
+                      }
+                    }}
+                    placeholder="LUMIERE15"
+                    className={`${editorialInputClass} uppercase tracking-wider`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleApplyPromo()}
+                    className="salon-btn-secondary px-4 py-2.5 text-xs whitespace-nowrap cursor-pointer"
+                  >
+                    {isDe ? 'Einlösen' : 'Apply'}
+                  </button>
+                </div>
+                {promoError && <p className="text-xs text-[#8C3B3B]">{promoError}</p>}
+                {appliedOfferResult && (
+                  <p className="text-xs text-[#5A6D43] font-medium">
+                    {appliedOfferResult.offer.code} —{' '}
+                    {isDe ? appliedOfferResult.offer.titleDe : appliedOfferResult.offer.titleEn} (−
+                    {formatCurrency(promoDiscount, language)})
+                  </p>
+                )}
+                {quickOffers.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-0.5">
+                    {quickOffers.map((o) => (
+                      <button
+                        key={o.id}
+                        type="button"
+                        onClick={() => handleApplyPromo(o.code)}
+                        className="px-2.5 py-1 rounded-sm bg-[#F1EEE8] text-[#252522] border border-[#D8C7B4] text-[11px] hover:border-[#A58A6A] transition-colors cursor-pointer"
+                      >
+                        {o.code} ({o.type === 'percent' ? `−${o.value}%` : `−€${o.value}`})
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
-          <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#4e6d59] dark:text-[#98bda6] shrink-0" />
-            {isDe
-              ? 'Demo-Checkout: Es erfolgt keine echte Belastung. Buchung & Zahlung erscheinen direkt im Salon-CRM.'
-              : 'Demo checkout: No real charge is made. Your booking and payment appear live inside the Salon CRM.'}
-          </p>
+          {/* Step 4: Payment & Order Summary */}
+          {step === 4 && (
+            <div className="space-y-6">
+              {/* Price Breakdown */}
+              <div className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-sm p-5 space-y-2.5 text-xs">
+                {selectedServices.map((srv) => (
+                  <div key={srv.id} className="flex items-center justify-between gap-2">
+                    <span className="text-[#77746F] truncate">
+                      {isDe ? srv.nameDe : srv.nameEn} · {srv.durationMin}m
+                    </span>
+                    <span className="tabular-nums text-[#252522]">
+                      {formatCurrency(srv.price, language)}
+                    </span>
+                  </div>
+                ))}
+                {bundleSavings > 0 && (
+                  <div className="flex items-center justify-between text-[#5A6D43]">
+                    <span>{isDe ? 'Paket-Vorteil (inkl.)' : 'Bundle Savings (incl.)'}</span>
+                    <span className="tabular-nums">−{formatCurrency(bundleSavings, language)}</span>
+                  </div>
+                )}
+                {promoDiscount > 0 && (
+                  <div className="flex items-center justify-between text-[#5A6D43] font-medium">
+                    <span>
+                      {isDe ? 'Rabattcode' : 'Promo'} ({appliedPromo})
+                    </span>
+                    <span className="tabular-nums">−{formatCurrency(promoDiscount, language)}</span>
+                  </div>
+                )}
+                <div className="pt-3.5 mt-2 border-t border-[#EAE6DF] flex items-baseline justify-between">
+                  <div>
+                    <p className="font-editorial text-lg text-[#252522]">
+                      {isDe ? 'Gesamtbetrag' : 'Total Due'}
+                    </p>
+                    <p className="text-[11px] text-[#77746F] tabular-nums">
+                      {isDe
+                        ? `inkl. ${data.settings.vatRate}% MwSt. (${formatCurrency(includedVat, language)})`
+                        : `incl. ${data.settings.vatRate}% VAT (${formatCurrency(includedVat, language)})`}
+                    </p>
+                  </div>
+                  <p className="font-editorial text-2xl text-[#252522] tabular-nums">
+                    {formatCurrency(totalDue, language)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Payment Methods */}
+              <div className="space-y-3">
+                <p className="text-[11px] uppercase tracking-[0.16em] text-[#77746F] font-medium">
+                  {isDe ? 'Zahlungsmethode' : 'Payment Method'}
+                </p>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {[
+                    {
+                      id: 'card' as const,
+                      icon: CreditCard,
+                      label: isDe ? 'Kredit- / EC-Karte' : 'Credit / Debit Card',
+                    },
+                    { id: 'apple_pay' as const, icon: Smartphone, label: 'Apple / Google Pay' },
+                    {
+                      id: 'sepa' as const,
+                      icon: Landmark,
+                      label: isDe ? 'SEPA / Überweisung' : 'SEPA / Bank',
+                    },
+                    {
+                      id: 'pay_at_salon' as const,
+                      icon: Store,
+                      label: isDe ? 'Im Salon zahlen' : 'Pay at Salon',
+                    },
+                  ].map((m) => {
+                    const Icon = m.icon;
+                    const active = checkoutMethod === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setCheckoutMethod(m.id)}
+                        className={`p-3.5 rounded-sm border text-left flex items-center gap-2.5 text-xs font-medium transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#252522] text-[#FAF9F6] border-[#252522]'
+                            : 'bg-[#FFFFFF] border-[#EAE6DF] text-[#252522] hover:border-[#A58A6A]'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span className="truncate">{m.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {checkoutMethod === 'card' && (
+                <div className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-sm p-4 space-y-3">
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium mb-1.5">
+                      {isDe ? 'Kartennummer (Demo)' : 'Card Number (Demo)'}
+                    </label>
+                    <input
+                      value={cardNumber}
+                      onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
+                      className={`${editorialInputClass} tabular-nums`}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium mb-1.5">
+                        {isDe ? 'Gültig bis' : 'Expiry'}
+                      </label>
+                      <input
+                        value={cardExpiry}
+                        onChange={(e) => setCardExpiry(e.target.value)}
+                        className={`${editorialInputClass} tabular-nums`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium mb-1.5">
+                        CVC
+                      </label>
+                      <input
+                        value={cardCvc}
+                        onChange={(e) => setCardCvc(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                        className={`${editorialInputClass} tabular-nums`}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {checkoutMethod === 'sepa' && (
+                <div className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-sm p-4 space-y-2">
+                  <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium">
+                    IBAN (Demo)
+                  </label>
+                  <input
+                    value={sepaIban}
+                    onChange={(e) => setSepaIban(e.target.value)}
+                    className={`${editorialInputClass} tabular-nums`}
+                  />
+                </div>
+              )}
+
+              <p className="text-[11px] text-[#77746F] flex items-center gap-2 leading-relaxed">
+                <ShieldCheck className="w-4 h-4 text-[#A58A6A] shrink-0" />
+                {isDe
+                  ? 'Demo-Checkout: Es erfolgt keine echte Belastung. Ihre Reservierung erscheint sofort im Salon-Kalender.'
+                  : 'Demo checkout: No real charge is made. Your reservation appears live inside the salon calendar.'}
+              </p>
+            </div>
+          )}
+
+          {/* Step 5: Confirmation Receipt */}
+          {step === 5 && confirmation && (
+            <div className="py-6 space-y-6 text-center">
+              <div className="w-14 h-14 rounded-full bg-[#F1EEE8] border border-[#D8C7B4] text-[#A58A6A] flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-7 h-7" />
+              </div>
+              <div>
+                <h3 className="font-editorial text-3xl text-[#252522] font-normal">
+                  {isDe ? 'Wir freuen uns auf Sie' : 'We look forward to welcoming you'}
+                </h3>
+                <p className="text-xs text-[#77746F] mt-2">
+                  {isDe
+                    ? `Eine Bestätigung wurde an ${guestEmail} gesendet.`
+                    : `A confirmation has been sent to ${guestEmail}.`}
+                </p>
+              </div>
+
+              <div className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-sm p-6 text-left space-y-3 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-[#77746F] uppercase tracking-[0.12em] text-[10px]">
+                    {isDe ? 'Buchungsnummer' : 'Reference'}
+                  </span>
+                  <span className="tabular-nums font-medium text-[#252522]">{confirmation.ref}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#77746F] uppercase tracking-[0.12em] text-[10px] inline-flex items-center gap-1">
+                    <Calendar className="w-3 h-3" />
+                    {isDe ? 'Termin' : 'Date & Time'}
+                  </span>
+                  <span className="tabular-nums text-[#252522]">
+                    {formatDate(confirmation.date, language, 'medium')} · {confirmation.time}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#77746F] uppercase tracking-[0.12em] text-[10px]">
+                    {isDe ? 'Spezialist:in' : 'Specialist'}
+                  </span>
+                  <span className="text-[#252522] font-medium">
+                    {confirmation.proName}
+                    {confirmation.seatName ? ` · ${confirmation.seatName}` : ''}
+                  </span>
+                </div>
+                <div className="flex justify-between pt-3 border-t border-[#EAE6DF]">
+                  <span className="text-[#77746F]">{confirmation.methodLabel}</span>
+                  <span
+                    className={`tabular-nums font-medium ${
+                      confirmation.paid ? 'text-[#5A6D43]' : 'text-[#A58A6A]'
+                    }`}
+                  >
+                    {formatCurrency(confirmation.total, language)} ·{' '}
+                    {confirmation.paid
+                      ? isDe
+                        ? 'Bezahlt'
+                        : 'Paid'
+                      : isDe
+                      ? 'Zahlung im Salon'
+                      : 'Due at Salon'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
-      )}
 
-      {/* Step 5: Confirmation Receipt */}
-      {step === 5 && confirmation && (
-        <div className="py-4 space-y-5 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-[#e6efe9] dark:bg-[#2a362e] text-[#4e6d59] dark:text-[#98bda6] flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-7 h-7" />
-          </div>
-          <div>
-            <h3 className="font-display text-3xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
-              {isDe ? 'Wir freuen uns auf Sie' : 'We look forward to welcoming you'}
-            </h3>
-            <p className="text-xs text-[#786f67] dark:text-[#9b9187] mt-1.5">
-              {isDe
-                ? `Bestätigung gesendet an ${guestEmail}`
-                : `Confirmation sent to ${guestEmail}`}
-            </p>
-          </div>
+        {/* Footer */}
+        <footer className="px-6 sm:px-8 py-4 border-t border-[#EAE6DF] bg-[#FFFFFF] shrink-0">
+          {step < 5 ? (
+            <div className="flex items-center justify-between gap-3">
+              {step > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3 | 4)}
+                  className="salon-btn-secondary px-4 py-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  {isDe ? 'Zurück' : 'Back'}
+                </button>
+              ) : (
+                <div className="text-xs text-[#77746F]">
+                  {selectedServices.length} {isDe ? 'gewählt' : 'selected'}
+                  {promoDiscount > 0 && (
+                    <span className="text-[#5A6D43] font-medium">
+                      {' '}
+                      · −{formatCurrency(promoDiscount, language)}
+                    </span>
+                  )}
+                </div>
+              )}
 
-          <div className="glass-subtle rounded-2xl p-5 text-left space-y-2.5 text-xs">
-            <div className="flex justify-between">
-              <span className="text-[#786f67] dark:text-[#9b9187]">
-                {isDe ? 'Buchungsnummer' : 'Reference'}
-              </span>
-              <span className="font-mono-num font-semibold text-[#231f1d] dark:text-[#f3eee8]">
-                {confirmation.ref}
-              </span>
+              {step < 4 ? (
+                <button
+                  type="button"
+                  disabled={
+                    (step === 1 && selectedServiceIds.length === 0) ||
+                    (step === 2 && !canProceedStep2) ||
+                    (step === 3 && !canProceedStep3)
+                  }
+                  onClick={() => setStep((s) => (s + 1) as 2 | 3 | 4)}
+                  className="salon-btn-primary px-6 py-2.5 text-xs inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <span>{isDe ? 'Weiter' : 'Continue'}</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={processing}
+                  onClick={handleCompleteBooking}
+                  className="salon-btn-primary px-6 py-2.5 text-xs inline-flex items-center gap-2 min-w-[190px] justify-center disabled:opacity-60 cursor-pointer"
+                >
+                  {processing ? (
+                    <span>{isDe ? 'Wird verarbeitet…' : 'Processing…'}</span>
+                  ) : checkoutMethod === 'pay_at_salon' ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{isDe ? 'Verbindlich buchen' : 'Confirm Booking'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <span>
+                        {isDe ? 'Jetzt zahlen' : 'Pay'} · {formatCurrency(totalDue, language)}
+                      </span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
-            <div className="flex justify-between">
-              <span className="text-[#786f67] dark:text-[#9b9187]">
-                <Calendar className="w-3 h-3 inline mr-1 -mt-0.5" />
-                {isDe ? 'Termin' : 'Date & Time'}
-              </span>
-              <span className="font-mono-num text-[#231f1d] dark:text-[#f3eee8]">
-                {formatDate(confirmation.date, language, 'medium')} · {confirmation.time}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[#786f67] dark:text-[#9b9187]">
-                {isDe ? 'Fachkraft' : 'Specialist'}
-              </span>
-              <span className="text-[#231f1d] dark:text-[#f3eee8] font-medium">
-                {confirmation.proName}
-                {confirmation.seatName ? ` · ${confirmation.seatName}` : ''}
-              </span>
-            </div>
-            <div className="flex justify-between pt-2.5 border-t border-[#786a5e]/15 dark:border-white/10">
-              <span className="text-[#786f67] dark:text-[#9b9187]">
-                {confirmation.methodLabel}
-              </span>
-              <span
-                className={`font-mono-num font-semibold ${
-                  confirmation.paid
-                    ? 'text-[#4e6d59] dark:text-[#98bda6]'
-                    : 'text-[#8c6e42] dark:text-[#e0c496]'
-                }`}
+          ) : (
+            <div className="flex items-center justify-between gap-3">
+              {onEnterCrm ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onEnterCrm();
+                  }}
+                  className="salon-btn-secondary px-4 py-2.5 text-xs cursor-pointer"
+                >
+                  {isDe ? 'Im Salon-CRM öffnen' : 'Open in Salon CRM'}
+                </button>
+              ) : (
+                <div />
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="salon-btn-primary px-6 py-2.5 text-xs cursor-pointer"
               >
-                {formatCurrency(confirmation.total, language)} ·{' '}
-                {confirmation.paid
-                  ? isDe
-                    ? 'Bezahlt'
-                    : 'Paid'
-                  : isDe
-                  ? 'Offen (im Salon)'
-                  : 'Due at Salon'}
-              </span>
+                {isDe ? 'Fertig' : 'Done'}
+              </button>
             </div>
-          </div>
-        </div>
-      )}
-    </SlideDrawer>
+          )}
+        </footer>
+      </aside>
+    </div>
   );
 };

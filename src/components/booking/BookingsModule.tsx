@@ -156,8 +156,8 @@ export const BookingsModule: React.FC<{
                   onClick={() => setTab(tb.id)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
                     tab === tb.id
-                      ? 'bg-white dark:bg-[#3a3430] text-[#231f1d] dark:text-[#f3eee8] shadow-xs'
-                      : 'text-[#786f67] dark:text-[#9b9187] hover:text-[#231f1d] dark:hover:text-[#f3eee8]'
+                      ? 'bg-white dark:bg-[#17271F] text-[#17251D] dark:text-[#F4F7F3] shadow-xs'
+                      : 'text-[#718078] dark:text-[#9BAFA2] hover:text-[#17251D] dark:hover:text-[#F4F7F3]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -172,7 +172,7 @@ export const BookingsModule: React.FC<{
             <button
               onClick={() => setSelectedDate(addDaysISO(selectedDate, -1))}
               className="p-2 rounded-xl glass-subtle hover:bg-white/90 dark:hover:bg-white/10 transition-colors"
-              aria-label="Previous day"
+              aria-label={language === 'de' ? 'Vorheriger Tag' : 'Previous day'}
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -180,12 +180,12 @@ export const BookingsModule: React.FC<{
               type="date"
               value={selectedDate}
               onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
-              className="px-3 py-1.5 rounded-xl text-xs font-mono-num glass-subtle bg-transparent text-[#231f1d] dark:text-[#f3eee8]"
+              className="px-3 py-1.5 rounded-xl text-xs font-mono-num glass-subtle bg-transparent text-[#17251D] dark:text-[#F4F7F3]"
             />
             <button
               onClick={() => setSelectedDate(addDaysISO(selectedDate, 1))}
               className="p-2 rounded-xl glass-subtle hover:bg-white/90 dark:hover:bg-white/10 transition-colors"
-              aria-label="Next day"
+              aria-label={language === 'de' ? 'Nächster Tag' : 'Next day'}
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -193,8 +193,8 @@ export const BookingsModule: React.FC<{
               onClick={() => setSelectedDate(today)}
               className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors whitespace-nowrap ${
                 selectedDate === today
-                  ? 'bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1b1715]'
-                  : 'glass-subtle text-[#231f1d] dark:text-[#f3eee8] hover:bg-white/90 dark:hover:bg-white/10'
+                  ? 'bg-[#101B16] text-[#F4F7F3] dark:bg-[#FFB020] dark:text-[#080D0B]'
+                  : 'glass-subtle text-[#17251D] dark:text-[#F4F7F3] hover:bg-white/90 dark:hover:bg-white/10'
               }`}
             >
               {t.common.today}
@@ -205,7 +205,7 @@ export const BookingsModule: React.FC<{
         {/* Filters */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#786f67]" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#718078] dark:text-[#9BAFA2]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -288,7 +288,7 @@ export const BookingsModule: React.FC<{
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#786a5e]/12 dark:border-white/8 text-[#786f67] dark:text-[#9b9187]">
+                  <tr className="border-b border-[#294438]/12 dark:border-white/8 text-[#718078] dark:text-[#9BAFA2]">
                     <th className="py-3 px-4 font-medium">{t.common.time}</th>
                     <th className="py-3 px-4 font-medium">{t.booking.selectCustomer}</th>
                     <th className="py-3 px-4 font-medium">{t.nav.services}</th>
@@ -300,7 +300,7 @@ export const BookingsModule: React.FC<{
                     )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#786a5e]/10 dark:divide-white/[0.06]">
+                <tbody className="divide-y divide-[#294438]/10 dark:divide-white/[0.06]">
                   {dayFiltered.map((apt) => {
                     const cust = data.customers.find((c) => c.id === apt.customerId);
                     const pro = data.professionals.find((p) => p.id === apt.professionalId);
@@ -317,28 +317,28 @@ export const BookingsModule: React.FC<{
                         className="hover:bg-black/[0.02] dark:hover:bg-white/[0.03] cursor-pointer transition-colors"
                       >
                         <td className="py-3 px-4 font-mono-num whitespace-nowrap">
-                          <span className="font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                          <span className="font-medium text-[#17251D] dark:text-[#F4F7F3]">
                             {apt.startTime}
                           </span>
-                          <span className="text-[#786f67] dark:text-[#9b9187]">
+                          <span className="text-[#718078] dark:text-[#9BAFA2]">
                             {' '}· {apt.durationMin}m
                           </span>
                         </td>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2">
                             <Avatar name={cust?.name || ''} color={cust?.avatarColor} size="xs" />
-                            <span className="font-medium text-[#231f1d] dark:text-[#f3eee8] whitespace-nowrap">
+                            <span className="font-medium text-[#17251D] dark:text-[#F4F7F3] whitespace-nowrap">
                               {cust?.name}
                             </span>
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-[#5c534c] dark:text-[#c9bfb5] whitespace-nowrap">
+                        <td className="py-3 px-4 text-[#4A5A51] dark:text-[#9BAFA2] whitespace-nowrap">
                           {language === 'de' ? srv?.nameDe : srv?.nameEn}
                         </td>
-                        <td className="py-3 px-4 text-[#5c534c] dark:text-[#c9bfb5] whitespace-nowrap">
+                        <td className="py-3 px-4 text-[#4A5A51] dark:text-[#9BAFA2] whitespace-nowrap">
                           {pro?.name}
                         </td>
-                        <td className="py-3 px-4 text-[#786f67] dark:text-[#9b9187] whitespace-nowrap">
+                        <td className="py-3 px-4 text-[#718078] dark:text-[#9BAFA2] whitespace-nowrap">
                           {seat ? localizeWorkstationName(seat.name, language) : ''}
                         </td>
                         <td className="py-3 px-4" onClick={(e) => e.stopPropagation()}>
@@ -347,13 +347,13 @@ export const BookingsModule: React.FC<{
                             onChange={(e) =>
                               updateAppointmentStatus(apt.id, e.target.value as BookingStatus)
                             }
-                            className={`rounded-lg px-2 py-1 text-[11px] font-medium bg-transparent border border-[#786a5e]/20 dark:border-white/15 ${st.text}`}
+                            className={`rounded-lg px-2 py-1 text-[11px] font-medium bg-transparent border border-[#294438]/20 dark:border-white/15 ${st.text}`}
                           >
                             {(Object.keys(t.status.booking) as BookingStatus[]).map((s) => (
                               <option
                                 key={s}
                                 value={s}
-                                className="bg-white text-[#231f1d] dark:bg-[#24201e] dark:text-[#f3eee8]"
+                                className="bg-white text-[#17251D] dark:bg-[#24201e] dark:text-[#F4F7F3]"
                               >
                                 {t.status.booking[s]}
                               </option>
@@ -361,7 +361,7 @@ export const BookingsModule: React.FC<{
                           </select>
                         </td>
                         {!restrictedProId && (
-                          <td className="py-3 px-4 text-right font-mono-num font-medium text-[#231f1d] dark:text-[#f3eee8] whitespace-nowrap">
+                          <td className="py-3 px-4 text-right font-mono-num font-medium text-[#17251D] dark:text-[#F4F7F3] whitespace-nowrap">
                             {formatCurrency(Math.max(0, apt.price - apt.discount), language)}
                           </td>
                         )}

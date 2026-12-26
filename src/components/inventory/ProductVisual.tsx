@@ -99,14 +99,14 @@ export const ProductVisual: React.FC<Props> = ({ product, alt }) => {
   const imageSrc = getProductImage(product);
 
   return (
-    <div className="relative aspect-[4/3] bg-[#ebe4da] dark:bg-[#231f1d] overflow-hidden">
+    <div className="relative aspect-[4/3] bg-[#ebe4da] dark:bg-[#17251D] overflow-hidden">
       <img
         src={imageSrc}
         alt={alt}
         referrerPolicy="no-referrer"
         className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
       />
-      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/85 dark:bg-[#1e1a18]/85 backdrop-blur-sm font-mono-num text-[10px] text-[#5c534c] dark:text-[#d9cfc5]">
+      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/85 dark:bg-[#101B16]/85 backdrop-blur-sm font-mono-num text-[10px] text-[#4A5A51] dark:text-[#d9cfc5]">
         {product.sku}
       </span>
     </div>

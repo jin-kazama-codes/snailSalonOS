@@ -86,26 +86,29 @@ export const DemoRequestModal: React.FC<DemoRequestModalProps> = ({
     setSubmittedAt(now);
   };
 
+  const fieldCls =
+    'w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#080D0B] border border-[#DFE8DF] dark:border-[#294438] text-sm text-[#17251D] dark:text-[#F4F7F3] placeholder:text-[#718078]/70 dark:placeholder:text-[#9BAFA2]/60 focus:outline-none focus:ring-2 focus:ring-[#D99A18]/40 dark:focus:ring-[#FFB020]/40';
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f1b19]/50 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#080D0B]/65 backdrop-blur-sm overflow-y-auto"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-xl my-auto rounded-[28px] bg-[#fcfaf7] border border-[#5e5146]/18 shadow-2xl p-6 sm:p-8 animate-fade-up max-h-[92vh] overflow-y-auto"
+        className="w-full max-w-xl my-auto rounded-[24px] glass-panel-strong p-6 sm:p-8 animate-fade-up max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h3 className="font-display text-3xl font-semibold text-[#1f1b19] leading-tight">
+            <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#17251D] dark:text-[#F4F7F3] leading-tight">
               {submittedAt
                 ? UI_COPY.demoModal.successTitle[locale]
                 : UI_COPY.demoModal.title[locale]}
             </h3>
             {!submittedAt && (
-              <p className="mt-1.5 text-xs sm:text-sm text-[#514842] leading-relaxed">
+              <p className="mt-1.5 text-xs sm:text-sm text-[#4A5A51] dark:text-[#9BAFA2] leading-relaxed">
                 {UI_COPY.demoModal.subtitle[locale]}
               </p>
             )}
@@ -113,8 +116,8 @@ export const DemoRequestModal: React.FC<DemoRequestModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
-            className="p-2 rounded-xl hover:bg-[#efe9e0] text-[#514842] cursor-pointer shrink-0"
+            aria-label={locale === 'de' ? 'Schließen' : 'Close'}
+            className="p-2 rounded-xl hover:bg-[#EAF0E6] dark:hover:bg-[#17271F] text-[#4A5A51] dark:text-[#9BAFA2] cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -122,41 +125,40 @@ export const DemoRequestModal: React.FC<DemoRequestModalProps> = ({
 
         {submittedAt ? (
           <div className="mt-6 space-y-5">
-            <div className="w-12 h-12 rounded-2xl bg-[#edf3ee] text-[#3a5243] flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-[#EFF7E6] dark:bg-[#B7FF4A]/15 text-[#4D7A22] dark:text-[#B7FF4A] flex items-center justify-center border border-[#6A9D35]/25 dark:border-[#B7FF4A]/30">
               <Check className="w-6 h-6" />
             </div>
-            <p className="text-sm text-[#514842] leading-relaxed">
+            <p className="text-sm text-[#4A5A51] dark:text-[#9BAFA2] leading-relaxed">
               {UI_COPY.demoModal.successBody[locale]}
             </p>
-            <div className="rounded-2xl bg-[#f5efe7] border border-[#5e5146]/12 p-4 space-y-1.5 text-xs text-[#3b342f]">
+            <div className="rounded-2xl bg-[#F4F7F1] dark:bg-[#080D0B] border border-[#DFE8DF] dark:border-[#294438] p-4 space-y-1.5 text-xs text-[#17251D] dark:text-[#F4F7F3]">
               <p>
-                <span className="text-[#70665e]">{UI_COPY.demoModal.packageLabel[locale]}: </span>
+                <span className="text-[#718078] dark:text-[#9BAFA2]">{UI_COPY.demoModal.packageLabel[locale]}: </span>
                 <strong className="font-semibold">
                   {pkg.name} ({formatEur(pkg.priceEur, locale)})
                 </strong>
               </p>
               <p>
-                <span className="text-[#70665e]">{UI_COPY.demoModal.salonLabel[locale]}: </span>
+                <span className="text-[#718078] dark:text-[#9BAFA2]">{UI_COPY.demoModal.salonLabel[locale]}: </span>
                 <span>{salonName}</span>
               </p>
               <p>
-                <span className="text-[#70665e]">{locale === 'de' ? 'Datum' : 'Date'}: </span>
+                <span className="text-[#718078] dark:text-[#9BAFA2]">{locale === 'de' ? 'Datum' : 'Date'}: </span>
                 <span>{formatDateLocalized(submittedAt, locale)}</span>
               </p>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="w-full py-3 rounded-2xl text-sm font-semibold bg-[#1f1b19] text-[#fcfaf7] hover:bg-[#352d29] transition-colors cursor-pointer"
+              className="w-full py-3 rounded-2xl text-sm font-semibold btn-amber-glow transition-all cursor-pointer"
             >
               {UI_COPY.demoModal.done[locale]}
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            {/* Package selector */}
             <div>
-              <label className="block text-xs font-semibold text-[#514842] mb-2">
+              <label className="block text-xs font-semibold text-[#4A5A51] dark:text-[#9BAFA2] mb-2">
                 {UI_COPY.demoModal.packageLabel[locale]}
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -169,14 +171,16 @@ export const DemoRequestModal: React.FC<DemoRequestModalProps> = ({
                       onClick={() => setSelectedPkg(item.id)}
                       className={`p-3 rounded-2xl text-left border transition-all cursor-pointer ${
                         active
-                          ? 'bg-[#1f1b19] text-[#fcfaf7] border-[#1f1b19]'
-                          : 'bg-[#f5efe7] text-[#1f1b19] border-[#5e5146]/12 hover:bg-[#ece4d8]'
+                          ? 'bg-[#087D57] text-white border-[#087D57] dark:bg-[#20D995]/20 dark:text-[#F4F7F3] dark:border-[#20D995]'
+                          : 'bg-[#F4F7F1] text-[#17251D] border-[#DFE8DF] hover:border-[#087D57]/40 dark:bg-[#080D0B] dark:text-[#F4F7F3] dark:border-[#294438] dark:hover:border-[#20D995]/40'
                       }`}
                     >
                       <p className="text-xs font-semibold leading-tight">{item.name}</p>
                       <p
-                        className={`font-mono-num text-[11px] mt-1 ${
-                          active ? 'text-[#e3d2b6]' : 'text-[#665378]'
+                        className={`font-mono-num text-[11px] mt-1 font-medium ${
+                          active
+                            ? 'text-[#FFE099] dark:text-[#FFB020]'
+                            : 'text-[#D99A18] dark:text-[#FFB020]'
                         }`}
                       >
                         {formatEur(item.priceEur, locale)}
@@ -189,56 +193,36 @@ export const DemoRequestModal: React.FC<DemoRequestModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-medium text-[#514842] mb-1">
+                <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                   {UI_COPY.demoModal.nameLabel[locale]} *
                 </label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#5e5146]/18 text-sm text-[#1f1b19] focus:outline-none focus:ring-2 focus:ring-[#665378]/40"
-                />
+                <input type="text" value={name} onChange={(e) => setName(e.target.value)} className={fieldCls} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#514842] mb-1">
+                <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                   {UI_COPY.demoModal.salonLabel[locale]} *
                 </label>
-                <input
-                  type="text"
-                  value={salonName}
-                  onChange={(e) => setSalonName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#5e5146]/18 text-sm text-[#1f1b19] focus:outline-none focus:ring-2 focus:ring-[#665378]/40"
-                />
+                <input type="text" value={salonName} onChange={(e) => setSalonName(e.target.value)} className={fieldCls} />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-medium text-[#514842] mb-1">
+                <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                   {UI_COPY.demoModal.emailLabel[locale]} *
                 </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#5e5146]/18 text-sm text-[#1f1b19] focus:outline-none focus:ring-2 focus:ring-[#665378]/40"
-                />
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={fieldCls} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#514842] mb-1">
+                <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                   {UI_COPY.demoModal.phoneLabel[locale]}
                 </label>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#5e5146]/18 text-sm text-[#1f1b19] focus:outline-none focus:ring-2 focus:ring-[#665378]/40"
-                />
+                <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={fieldCls} />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#514842] mb-1">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                 {UI_COPY.demoModal.teamSizeLabel[locale]}
               </label>
               <div className="flex flex-wrap gap-2">
@@ -249,8 +233,8 @@ export const DemoRequestModal: React.FC<DemoRequestModalProps> = ({
                     onClick={() => setTeamSize(size)}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-medium border cursor-pointer transition-colors ${
                       teamSize === size
-                        ? 'bg-[#665378] text-white border-[#665378]'
-                        : 'bg-white text-[#514842] border-[#5e5146]/16 hover:bg-[#f5efe7]'
+                        ? 'bg-[#087D57] text-white border-[#087D57] dark:bg-[#20D995] dark:text-[#080D0B] dark:border-[#20D995]'
+                        : 'bg-white dark:bg-[#080D0B] text-[#4A5A51] dark:text-[#9BAFA2] border-[#DFE8DF] dark:border-[#294438]'
                     }`}
                   >
                     {size} {locale === 'de' ? 'Personen' : 'staff'}
@@ -259,9 +243,8 @@ export const DemoRequestModal: React.FC<DemoRequestModalProps> = ({
               </div>
             </div>
 
-            {/* Optional monthly service topics (NOT added to price!) */}
             <div>
-              <label className="block text-xs font-medium text-[#514842] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {UI_COPY.demoModal.optionalAddonsLabel[locale]}
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -274,8 +257,8 @@ export const DemoRequestModal: React.FC<DemoRequestModalProps> = ({
                       onClick={() => toggleMonthly(svc.id)}
                       className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
                         checked
-                          ? 'bg-[#eee8f4] text-[#453554] border-[#665378]/35'
-                          : 'bg-white text-[#665d55] border-[#5e5146]/14 hover:bg-[#f5efe7]'
+                          ? 'bg-[#E6F7F0] text-[#087D57] border-[#087D57]/35 dark:bg-[#20D995]/16 dark:text-[#20D995] dark:border-[#20D995]/40'
+                          : 'bg-white dark:bg-[#080D0B] text-[#4A5A51] dark:text-[#9BAFA2] border-[#DFE8DF] dark:border-[#294438]'
                       }`}
                     >
                       {svc.title[locale]}
@@ -286,38 +269,39 @@ export const DemoRequestModal: React.FC<DemoRequestModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#514842] mb-1">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1">
                 {UI_COPY.demoModal.messageLabel[locale]}
               </label>
               <textarea
                 rows={2}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#5e5146]/18 text-sm text-[#1f1b19] focus:outline-none focus:ring-2 focus:ring-[#665378]/40 resize-none"
+                className={`${fieldCls} resize-none`}
               />
             </div>
 
             {error && (
-              <p className="text-xs font-medium text-[#8c3d3d] bg-[#f7e8e8] border border-[#b85c5c]/25 rounded-xl px-3.5 py-2.5">
+              <p className="text-xs font-medium text-[#B4434B] dark:text-[#F09299] bg-[#FCECEE] dark:bg-[#E06C75]/14 border border-[#B4434B]/25 dark:border-[#E06C75]/35 rounded-xl px-3.5 py-2.5">
                 {error}
               </p>
             )}
 
-            <div className="pt-2 border-t border-[#5e5146]/12">
+            <div className="pt-2 border-t border-[#DFE8DF] dark:border-[#294438]">
               <div className="flex items-center justify-between text-xs mb-3">
-                <span className="text-[#70665e]">
-                  {UI_COPY.demoModal.oneTimeSummary[locale]} <strong>{pkg.name}</strong>
+                <span className="text-[#718078] dark:text-[#9BAFA2]">
+                  {UI_COPY.demoModal.oneTimeSummary[locale]}{' '}
+                  <strong className="text-[#17251D] dark:text-[#F4F7F3]">{pkg.name}</strong>
                 </span>
-                <span className="font-mono-num text-sm font-semibold text-[#1f1b19]">
+                <span className="font-display text-base font-bold tabular-nums text-[#D99A18] dark:text-[#FFB020]">
                   {formatEur(pkg.priceEur, locale)}
                 </span>
               </div>
-              <p className="text-[11px] text-[#70665e] mb-3.5">
+              <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] mb-3.5">
                 {UI_COPY.demoModal.notAddedNote[locale]}
               </p>
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-2xl text-sm font-semibold bg-[#1f1b19] text-[#fcfaf7] hover:bg-[#352d29] transition-colors cursor-pointer"
+                className="w-full py-3.5 rounded-2xl text-sm font-semibold btn-amber-glow transition-all cursor-pointer"
               >
                 {UI_COPY.demoModal.submit[locale]}
               </button>

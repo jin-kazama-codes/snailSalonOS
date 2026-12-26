@@ -146,8 +146,8 @@ export const ProfessionalsModule: React.FC = () => {
                 onClick={() => setTab('team')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                   tab === 'team'
-                    ? 'bg-white dark:bg-[#3a3430] text-[#231f1d] dark:text-[#f3eee8] shadow-xs'
-                    : 'text-[#786f67] dark:text-[#9b9187]'
+                    ? 'bg-white dark:bg-[#17271F] text-[#17251D] dark:text-[#F4F7F3] shadow-xs'
+                    : 'text-[#718078] dark:text-[#9BAFA2]'
                 }`}
               >
                 {t.professionals.tabTeam}
@@ -156,8 +156,8 @@ export const ProfessionalsModule: React.FC = () => {
                 onClick={() => setTab('floor')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                   tab === 'floor'
-                    ? 'bg-white dark:bg-[#3a3430] text-[#231f1d] dark:text-[#f3eee8] shadow-xs'
-                    : 'text-[#786f67] dark:text-[#9b9187]'
+                    ? 'bg-white dark:bg-[#17271F] text-[#17251D] dark:text-[#F4F7F3] shadow-xs'
+                    : 'text-[#718078] dark:text-[#9BAFA2]'
                 }`}
               >
                 {t.professionals.tabFloor}
@@ -193,43 +193,43 @@ export const ProfessionalsModule: React.FC = () => {
                     size="lg"
                   />
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-base font-semibold text-[#231f1d] dark:text-[#f3eee8] truncate">
+                    <h3 className="text-base font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate">
                       {pro.name}
                     </h3>
-                    <p className="text-xs text-[#786f67] dark:text-[#9b9187] truncate">
+                    <p className="text-xs text-[#718078] dark:text-[#9BAFA2] truncate">
                       {language === 'de' ? pro.jobTitleDe : pro.jobTitleEn}
                     </p>
                     <div className="flex items-center gap-1.5 mt-1 text-xs">
                       <span className={`font-medium ${stColor.text}`}>
                         {t.status.pro[pro.status]}
                       </span>
-                      <span aria-hidden="true" className="text-[#9b9187]">·</span>
-                      <span className="inline-flex items-center gap-0.5 text-[#5c534c] dark:text-[#c9bfb5] tabular-nums">
-                        <Star className="w-3 h-3 fill-[#b8986b] text-[#b8986b]" />
+                      <span aria-hidden="true" className="text-[#9BAFA2]">·</span>
+                      <span className="inline-flex items-center gap-0.5 text-[#4A5A51] dark:text-[#9BAFA2] tabular-nums">
+                        <Star className="w-3 h-3 fill-[#D99A18] text-[#D99A18] dark:text-[#FFB020]" />
                         {pro.rating.toFixed(1)}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <p className="text-xs text-[#5c534c] dark:text-[#bfb5ab] line-clamp-2">
+                <p className="text-xs text-[#4A5A51] dark:text-[#9BAFA2] line-clamp-2">
                   {pro.specializations.map((sp) => t.status.serviceCategory[sp]).join(' · ')}
                 </p>
 
-                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#786a5e]/12 dark:border-white/8 text-xs">
+                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#294438]/12 dark:border-white/8 text-xs">
                   <div>
-                    <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                    <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                       {t.professionals.revenue30d}
                     </p>
-                    <p className="font-mono-num font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                    <p className="font-mono-num font-medium text-[#17251D] dark:text-[#F4F7F3]">
                       {formatCurrency(stats.rev, language)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                    <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                       {t.booking.selectWorkstation}
                     </p>
-                    <p className="font-medium text-[#231f1d] dark:text-[#f3eee8] truncate">
+                    <p className="font-medium text-[#17251D] dark:text-[#F4F7F3] truncate">
                       {ws ? localizeWorkstationName(ws.name, language) : '—'}
                     </p>
                   </div>
@@ -254,8 +254,8 @@ export const ProfessionalsModule: React.FC = () => {
               return (
                 <GlassCard key={status} className="p-4 flex items-center justify-between">
                   <div>
-                    <p className="text-xs text-[#786f67] dark:text-[#9b9187]">{label}</p>
-                    <p className="font-mono-num text-2xl font-medium text-[#231f1d] dark:text-[#f3eee8] mt-1">
+                    <p className="text-xs text-[#718078] dark:text-[#9BAFA2]">{label}</p>
+                    <p className="font-mono-num text-2xl font-medium text-[#17251D] dark:text-[#F4F7F3] mt-1">
                       {count}
                     </p>
                   </div>
@@ -271,7 +271,7 @@ export const ProfessionalsModule: React.FC = () => {
             if (items.length === 0) return null;
             return (
               <div key={zone} className="space-y-3">
-                <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+                <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                   {zoneLabel(zone)}
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -285,11 +285,11 @@ export const ProfessionalsModule: React.FC = () => {
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-9 h-9 rounded-xl bg-white/70 dark:bg-black/25 flex items-center justify-center text-[#231f1d] dark:text-[#f3eee8]">
+                            <div className="w-9 h-9 rounded-xl bg-white/70 dark:bg-black/25 flex items-center justify-center text-[#17251D] dark:text-[#F4F7F3]">
                               <Armchair className="w-4 h-4" />
                             </div>
                             <div>
-                              <h3 className="text-sm font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+                              <h3 className="text-sm font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                                 {localizeWorkstationName(ws.name, language)}
                               </h3>
                               <p className={`text-xs font-medium ${sc.text}`}>
@@ -299,7 +299,7 @@ export const ProfessionalsModule: React.FC = () => {
                           </div>
                           <button
                             onClick={() => openWsModal(ws)}
-                            className="text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] hover:underline"
+                            className="text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] hover:underline"
                           >
                             {t.common.edit}
                           </button>
@@ -314,10 +314,10 @@ export const ProfessionalsModule: React.FC = () => {
                               size="sm"
                             />
                             <div className="min-w-0">
-                              <p className="text-xs font-medium text-[#231f1d] dark:text-[#f3eee8] truncate">
+                              <p className="text-xs font-medium text-[#17251D] dark:text-[#F4F7F3] truncate">
                                 {pro.name}
                               </p>
-                              <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] truncate">
+                              <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] truncate">
                                 {ws.notes
                                   ? localizeWorkstationNotes(ws.notes, language)
                                   : zoneLabel(ws.zone)}
@@ -325,7 +325,7 @@ export const ProfessionalsModule: React.FC = () => {
                             </div>
                           </div>
                         ) : (
-                          <p className="text-xs text-[#786f67] dark:text-[#9b9187] pt-3 border-t border-black/8 dark:border-white/10">
+                          <p className="text-xs text-[#718078] dark:text-[#9BAFA2] pt-3 border-t border-black/8 dark:border-white/10">
                             {t.professionals.unassigned}
                           </p>
                         )}
@@ -337,13 +337,13 @@ export const ProfessionalsModule: React.FC = () => {
                               status: e.target.value as WorkstationStatus,
                             })
                           }
-                          className="w-full rounded-xl px-3 py-1.5 text-xs bg-white/75 dark:bg-black/30 border border-black/10 dark:border-white/12 text-[#231f1d] dark:text-[#f3eee8]"
+                          className="w-full rounded-xl px-3 py-1.5 text-xs bg-white/75 dark:bg-black/30 border border-black/10 dark:border-white/12 text-[#17251D] dark:text-[#F4F7F3]"
                         >
                           {(Object.keys(t.status.workstation) as WorkstationStatus[]).map((st) => (
                             <option
                               key={st}
                               value={st}
-                              className="bg-white text-[#231f1d] dark:bg-[#24201e] dark:text-[#f3eee8]"
+                              className="bg-white text-[#17251D] dark:bg-[#24201e] dark:text-[#F4F7F3]"
                             >
                               {t.status.workstation[st]}
                             </option>
@@ -386,28 +386,28 @@ export const ProfessionalsModule: React.FC = () => {
                   size="xl"
                 />
                 <div className="space-y-1 text-xs">
-                  <p className="inline-flex items-center gap-1.5 text-[#5c534c] dark:text-[#c9bfb5]">
+                  <p className="inline-flex items-center gap-1.5 text-[#4A5A51] dark:text-[#9BAFA2]">
                     <Phone className="w-3.5 h-3.5" />
                     {liveSelectedPro.phone}
                   </p>
-                  <p className="flex items-center gap-1.5 text-[#5c534c] dark:text-[#c9bfb5]">
+                  <p className="flex items-center gap-1.5 text-[#4A5A51] dark:text-[#9BAFA2]">
                     <Mail className="w-3.5 h-3.5" />
                     {liveSelectedPro.email}
                   </p>
-                  <p className="text-[#786f67] dark:text-[#9b9187]">
+                  <p className="text-[#718078] dark:text-[#9BAFA2]">
                     {liveSelectedPro.yearsExperience} {t.professionals.years} · ★{' '}
                     {liveSelectedPro.rating.toFixed(1)}
                   </p>
                 </div>
               </div>
 
-              <p className="text-sm text-[#5c534c] dark:text-[#c9bfb5] leading-relaxed">
+              <p className="text-sm text-[#4A5A51] dark:text-[#9BAFA2] leading-relaxed">
                 {language === 'de' ? liveSelectedPro.bioDe : liveSelectedPro.bioEn}
               </p>
 
               {/* Status Switcher */}
               <div>
-                <p className="text-xs font-medium text-[#786f67] dark:text-[#9b9187] mb-2">
+                <p className="text-xs font-medium text-[#718078] dark:text-[#9BAFA2] mb-2">
                   {t.common.status}
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -418,8 +418,8 @@ export const ProfessionalsModule: React.FC = () => {
                         onClick={() => setProfessionalStatus(liveSelectedPro.id, st)}
                         className={`px-2.5 py-2 rounded-xl text-xs font-medium transition-colors border ${
                           liveSelectedPro.status === st
-                            ? 'bg-[#2d2622] text-[#faf6f0] border-transparent dark:bg-[#d3b88f] dark:text-[#1b1715]'
-                            : 'glass-subtle text-[#231f1d] dark:text-[#f3eee8]'
+                            ? 'bg-[#101B16] text-[#F4F7F3] border-transparent dark:bg-[#FFB020] dark:text-[#080D0B]'
+                            : 'glass-subtle text-[#17251D] dark:text-[#F4F7F3]'
                         }`}
                       >
                         {t.status.pro[st]}
@@ -432,18 +432,18 @@ export const ProfessionalsModule: React.FC = () => {
               {/* Performance Metrics */}
               <div className="grid grid-cols-2 gap-3 p-4 rounded-[16px] glass-subtle">
                 <div>
-                  <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                  <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                     {t.professionals.revenue30d}
                   </p>
-                  <p className="font-mono-num text-xl font-medium text-[#231f1d] dark:text-[#f3eee8] mt-1">
+                  <p className="font-mono-num text-xl font-medium text-[#17251D] dark:text-[#F4F7F3] mt-1">
                     {formatCurrency(stats.rev, language)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                  <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                     {t.professionals.completedCount}
                   </p>
-                  <p className="font-mono-num text-xl font-medium text-[#231f1d] dark:text-[#f3eee8] mt-1">
+                  <p className="font-mono-num text-xl font-medium text-[#17251D] dark:text-[#F4F7F3] mt-1">
                     {stats.completed}
                   </p>
                 </div>
@@ -451,22 +451,22 @@ export const ProfessionalsModule: React.FC = () => {
 
               {/* Working Hours */}
               <div>
-                <p className="text-xs font-medium text-[#786f67] dark:text-[#9b9187] mb-2 inline-flex items-center gap-1.5">
+                <p className="text-xs font-medium text-[#718078] dark:text-[#9BAFA2] mb-2 inline-flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5" />
                   {t.professionals.workingHours} & {t.professionals.breaks}
                 </p>
-                <div className="divide-y divide-[#786a5e]/10 dark:divide-white/8 rounded-[14px] glass-subtle px-3">
+                <div className="divide-y divide-[#294438]/10 dark:divide-white/8 rounded-[14px] glass-subtle px-3">
                   {liveSelectedPro.workingHours.map((wh, i) => (
                     <div key={wh.day} className="py-2 flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#231f1d] dark:text-[#f3eee8] w-10">
+                      <span className="font-medium text-[#17251D] dark:text-[#F4F7F3] w-10">
                         {dayLabels[i]}
                       </span>
                       {wh.active ? (
-                        <span className="font-mono-num text-[#5c534c] dark:text-[#c9bfb5]">
+                        <span className="font-mono-num text-[#4A5A51] dark:text-[#9BAFA2]">
                           {wh.start}–{wh.end} ({t.professionals.breaks}: {wh.breakStart}–{wh.breakEnd})
                         </span>
                       ) : (
-                        <span className="text-[#968c83]">{t.status.pro.off_duty}</span>
+                        <span className="text-[#718078] dark:text-[#9BAFA2]">{t.status.pro.off_duty}</span>
                       )}
                     </div>
                   ))}
@@ -475,7 +475,7 @@ export const ProfessionalsModule: React.FC = () => {
 
               {/* Holidays */}
               <div>
-                <p className="text-xs font-medium text-[#786f67] dark:text-[#9b9187] mb-2 inline-flex items-center gap-1.5">
+                <p className="text-xs font-medium text-[#718078] dark:text-[#9BAFA2] mb-2 inline-flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5" />
                   {t.professionals.holidays}
                 </p>
@@ -502,7 +502,7 @@ export const ProfessionalsModule: React.FC = () => {
                   {liveSelectedPro.holidays.map((h) => (
                     <span
                       key={h}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg glass-subtle text-[#231f1d] dark:text-[#f3eee8]"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg glass-subtle text-[#17251D] dark:text-[#F4F7F3]"
                     >
                       {formatDate(h, language, 'medium')}
                       <button
@@ -511,7 +511,7 @@ export const ProfessionalsModule: React.FC = () => {
                             holidays: liveSelectedPro.holidays.filter((x) => x !== h),
                           })
                         }
-                        className="text-[#a94d4d] hover:underline"
+                        className="text-[#B4434B] dark:text-[#E06C75] hover:underline"
                       >
                         ×
                       </button>
@@ -522,25 +522,25 @@ export const ProfessionalsModule: React.FC = () => {
 
               {/* Recent Appointments */}
               <div>
-                <p className="text-xs font-medium text-[#786f67] dark:text-[#9b9187] mb-2">
+                <p className="text-xs font-medium text-[#718078] dark:text-[#9BAFA2] mb-2">
                   {t.professionals.recentAppointments}
                 </p>
-                <div className="divide-y divide-[#786a5e]/10 dark:divide-white/8">
+                <div className="divide-y divide-[#294438]/10 dark:divide-white/8">
                   {stats.recent.map((a) => {
                     const cust = data.customers.find((c) => c.id === a.customerId);
                     const srv = data.services.find((s) => s.id === a.serviceIds[0]);
                     return (
                       <div key={a.id} className="py-2.5 flex items-center justify-between text-xs">
                         <div>
-                          <p className="font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                          <p className="font-medium text-[#17251D] dark:text-[#F4F7F3]">
                             {cust?.name}
                           </p>
-                          <p className="text-[#786f67] dark:text-[#9b9187]">
+                          <p className="text-[#718078] dark:text-[#9BAFA2]">
                             {formatDate(a.date, language, 'short')} · {a.startTime} ·{' '}
                             {language === 'de' ? srv?.nameDe : srv?.nameEn}
                           </p>
                         </div>
-                        <span className="font-mono-num text-[#231f1d] dark:text-[#f3eee8]">
+                        <span className="font-mono-num text-[#17251D] dark:text-[#F4F7F3]">
                           {formatCurrency(a.price - a.discount, language)}
                         </span>
                       </div>
@@ -562,7 +562,7 @@ export const ProfessionalsModule: React.FC = () => {
       >
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.professionals.workstationName}
             </label>
             <input
@@ -574,7 +574,7 @@ export const ProfessionalsModule: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.professionals.zone}
               </label>
               <select
@@ -588,7 +588,7 @@ export const ProfessionalsModule: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.common.status}
               </label>
               <select
@@ -605,7 +605,7 @@ export const ProfessionalsModule: React.FC = () => {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.professionals.assignedPro}
             </label>
             <select
@@ -622,7 +622,7 @@ export const ProfessionalsModule: React.FC = () => {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.common.notes}
             </label>
             <input
@@ -638,7 +638,7 @@ export const ProfessionalsModule: React.FC = () => {
                   deleteWorkstation(editingWs.id);
                   setWsModalOpen(false);
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#a94d4d] dark:text-[#e59898] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B4434B] dark:text-[#E06C75] hover:underline"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {t.common.delete}

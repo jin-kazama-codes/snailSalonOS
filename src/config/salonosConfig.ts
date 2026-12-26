@@ -32,6 +32,12 @@ export interface AgentConfig {
   hubY: number;
 }
 
+export interface HighlightedFeature {
+  id: 'revenue-boosters' | 'team-scheduling' | 'mobile-app';
+  title: LocalizedText;
+  description: LocalizedText;
+}
+
 export interface PackageConfig {
   id: PackageId;
   name: string;
@@ -40,6 +46,7 @@ export interface PackageConfig {
   subtitle: LocalizedText;
   description: LocalizedText;
   includesPrefix?: LocalizedText;
+  highlightedFeatures?: HighlightedFeature[];
   features: {
     de: string[];
     en: string[];
@@ -238,8 +245,8 @@ export const AI_AGENTS: AgentConfig[] = [
     },
     packageTier: 'growth',
     portrait: SALONOS_ASSETS.agentReminder,
-    tintBg: 'bg-[#eee8f4]',
-    accentHex: '#665378',
+    tintBg: 'bg-[#20D995]/15 dark:bg-[#20D995]/15',
+    accentHex: '#20D995',
     workflow: {
       trigger: { de: '48 h vor dem Termin', en: '48 h before booking' },
       action: { de: 'Sendet freundliche Erinnerung', en: 'Sends tailored reminder' },
@@ -274,8 +281,8 @@ export const AI_AGENTS: AgentConfig[] = [
     },
     packageTier: 'growth',
     portrait: SALONOS_ASSETS.agentFollowup,
-    tintBg: 'bg-[#f4e8e9]',
-    accentHex: '#a56e79',
+    tintBg: 'bg-[#FFB020]/15 dark:bg-[#FFB020]/15',
+    accentHex: '#FFB020',
     workflow: {
       trigger: { de: 'Nach Abschluss des Besuchs', en: 'After visit completed' },
       action: { de: 'WhatsApp / E-Mail Nachfassung', en: 'WhatsApp / email follow-up' },
@@ -310,8 +317,8 @@ export const AI_AGENTS: AgentConfig[] = [
     },
     packageTier: 'professional',
     portrait: SALONOS_ASSETS.agentCalendar,
-    tintBg: 'bg-[#f2e9dc]',
-    accentHex: '#a98656',
+    tintBg: 'bg-[#6A9D35]/15 dark:bg-[#B7FF4A]/15',
+    accentHex: '#B7FF4A',
     workflow: {
       trigger: { de: 'Neuer oder geänderter Termin', en: 'New or updated booking' },
       action: { de: 'Echtzeit-Abgleich mit Google', en: 'Syncs with Google Calendar' },
@@ -346,8 +353,8 @@ export const AI_AGENTS: AgentConfig[] = [
     },
     packageTier: 'professional',
     portrait: SALONOS_ASSETS.agentPlanner,
-    tintBg: 'bg-[#eae6e1]',
-    accentHex: '#514842',
+    tintBg: 'bg-[#0F766E]/15 dark:bg-[#4FD1C5]/15',
+    accentHex: '#4FD1C5',
     workflow: {
       trigger: { de: 'Leistungs- & Schichtanfrage', en: 'Service & shift input' },
       action: { de: 'Prüft Dauer, Team & Stuhl', en: 'Matches duration, staff & seat' },
@@ -382,8 +389,8 @@ export const AI_AGENTS: AgentConfig[] = [
     },
     packageTier: 'professional',
     portrait: SALONOS_ASSETS.agentContent,
-    tintBg: 'bg-[#ece5f1]',
-    accentHex: '#6f5885',
+    tintBg: 'bg-[#6D28D9]/15 dark:bg-[#A78BFA]/15',
+    accentHex: '#A78BFA',
     workflow: {
       trigger: { de: 'Themenplan & Saison', en: 'Content calendar topic' },
       action: { de: 'Entwirft & strukturiert Artikel', en: 'Drafts & optimizes article' },
@@ -418,8 +425,8 @@ export const AI_AGENTS: AgentConfig[] = [
     },
     packageTier: 'starter',
     portrait: SALONOS_ASSETS.agentBusiness,
-    tintBg: 'bg-[#ebe6df]',
-    accentHex: '#7d684a',
+    tintBg: 'bg-[#D99A18]/15 dark:bg-[#FFB020]/15',
+    accentHex: '#FFB020',
     workflow: {
       trigger: { de: 'Frage in Klartext', en: 'Plain-language question' },
       action: { de: 'Analysiert Salondaten', en: 'Reviews salon records' },
@@ -454,8 +461,8 @@ export const AI_AGENTS: AgentConfig[] = [
     },
     packageTier: 'professional',
     portrait: SALONOS_ASSETS.agentSeo,
-    tintBg: 'bg-[#f1ede6]',
-    accentHex: '#8d7354',
+    tintBg: 'bg-[#087D57]/15 dark:bg-[#20D995]/15',
+    accentHex: '#20D995',
     workflow: {
       trigger: { de: 'Seiten- & Themenprüfung', en: 'Page & topic audit' },
       action: { de: 'Schärft Struktur & FAQs', en: 'Refines structure & FAQs' },
@@ -605,8 +612,46 @@ export const PACKAGES: PackageConfig[] = [
       de: 'Alles aus Growth, PLUS:',
       en: 'Everything in Growth, PLUS:',
     },
+    highlightedFeatures: [
+      {
+        id: 'revenue-boosters',
+        title: {
+          de: 'Umsatz-Booster Suite',
+          en: 'Revenue Boosters Suite',
+        },
+        description: {
+          de: 'Retail-POS-Kasse, Geschenkgutscheine, Mehrfach-Pakete, Mitgliedschaften & Warteliste.',
+          en: 'Retail POS checkout, gift cards, multi-session packages, memberships & waitlists.',
+        },
+      },
+      {
+        id: 'team-scheduling',
+        title: {
+          de: 'Erweiterte Team- & Schichtplanung',
+          en: 'Advanced Team Scheduling',
+        },
+        description: {
+          de: 'Schichtmuster, Pausenblöcke, Urlaub/Krankheit, Provisionen & Lohnexport.',
+          en: 'Recurring shifts, breaks, vacation/sick leave, commissions & payroll exports.',
+        },
+      },
+      {
+        id: 'mobile-app',
+        title: {
+          de: 'Eigene Mobile App (iOS & Android)',
+          en: 'Dedicated Mobile App (iOS & Android)',
+        },
+        description: {
+          de: 'Separate App-Erlebnisse für Kunden (Buchung & Treue) und Team (Kalender & Schichten).',
+          en: 'Branded companion apps for customers (booking & loyalty) and staff (schedules & shifts).',
+        },
+      },
+    ],
     features: {
       de: [
+        'Umsatz-Booster: Retail-POS, Gutscheine, Pakete, Mitgliedschaften & Warteliste',
+        'Tiefe Teamplanung: Schichtmuster, Pausen, Urlaub/Krankheit, Provisionen & Lohnexport',
+        'Dedizierte Mobile App für Kunden & Team (iOS & Android)',
         'Erweiterter KI-Admin-Assistent',
         'KI Google Calendar Agent',
         'KI-Service-Planer-Agent',
@@ -623,6 +668,9 @@ export const PACKAGES: PackageConfig[] = [
         'Erweiterte Automatisierungs-Workflows',
       ],
       en: [
+        'Revenue Boosters: Retail POS, Gift Cards, Packages, Memberships & Waitlists',
+        'Deep Team Scheduling: Shift Patterns, Breaks, Leave Tracking, Commissions & Payroll',
+        'Dedicated Mobile App for Customers & Staff (iOS & Android)',
         'Advanced AI Admin Assistant',
         'AI Google Calendar Agent',
         'AI Service Planner Agent',
@@ -864,6 +912,51 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
     starter: { de: 'Basis', en: 'Basic' },
     growth: { de: 'Basis', en: 'Basic' },
     professional: { de: 'Vollständig', en: 'Full Suite' },
+  },
+  {
+    id: 'revenue-boosters',
+    category: 'operations',
+    label: {
+      de: 'Umsatz-Booster Suite (POS, Gutscheine, Pakete & Warteliste)',
+      en: 'Revenue Boosters (POS, Gift Cards, Packages & Waitlists)',
+    },
+    detail: {
+      de: 'Integrierter Produktverkauf an der Kasse (Retail-POS), digitale Geschenkgutscheine, Mehrfach-Pakete, Mitgliedschaften und automatische Warteliste bei Ausfällen.',
+      en: 'Integrated retail product checkout (POS), digital gift cards, multi-session packages, recurring memberships, and automatic cancellation waitlists.',
+    },
+    starter: false,
+    growth: false,
+    professional: { de: 'Vollständig', en: 'Included' },
+  },
+  {
+    id: 'team-scheduling',
+    category: 'operations',
+    label: {
+      de: 'Erweiterte Team- & Schichtplanung',
+      en: 'Advanced Team Scheduling & Payroll',
+    },
+    detail: {
+      de: 'Wiederkehrende Schichtmuster, geplante Pausenblöcke, Urlaubs- und Krankheitsverwaltung, Provisionsmodelle sowie Lohnbuchhaltungs-Exporte.',
+      en: 'Recurring shift templates, scheduled break blocks, vacation and sick leave tracking, commission splits, and payroll-ready exports.',
+    },
+    starter: false,
+    growth: false,
+    professional: { de: 'Vollständig', en: 'Included' },
+  },
+  {
+    id: 'mobile-app',
+    category: 'digital',
+    label: {
+      de: 'Dedizierte Mobile App (Kunden & Team)',
+      en: 'Dedicated Mobile App (Customers & Staff)',
+    },
+    detail: {
+      de: 'Eigene iOS- & Android-App für Kundinnen und Kunden (Online-Buchung, Umbuchen, Treuepunkte, Push-Erinnerungen) sowie für Ihr Team (Kalender, Schichten, Kundennotizen & Check-in).',
+      en: 'Branded iOS & Android companion apps for customers (booking, self-rescheduling, loyalty, push alerts) and staff (daily schedule, shifts, notes & check-in).',
+    },
+    starter: false,
+    growth: false,
+    professional: { de: 'iOS & Android', en: 'iOS & Android' },
   },
 ];
 
@@ -1214,8 +1307,8 @@ export const UI_COPY = {
       en: 'Prices exclude applicable VAT. No mandatory subscription lock-in.',
     },
     compareLink: {
-      de: 'Alle 18 Funktionen vergleichen',
-      en: 'Compare all 18 features',
+      de: 'Alle 21 Funktionen vergleichen',
+      en: 'Compare all 21 features',
     },
   },
   comparison: {

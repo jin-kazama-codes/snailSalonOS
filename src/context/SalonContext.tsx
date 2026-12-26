@@ -12,6 +12,7 @@ import {
   Language,
   NavRoute,
   NotificationItem,
+  OfferItem,
   PaymentMethod,
   PaymentTransaction,
   ProAvailabilityStatus,
@@ -28,9 +29,18 @@ import {
   INITIAL_AUTOMATIONS,
   INITIAL_BLOG_POSTS,
   INITIAL_CUSTOM_DOMAIN,
+  createInitialOffers,
 } from '../data/growthSeed';
 import { getT, TranslationDict } from '../data/translations';
 import { getTodayISO, hasTimeOverlap } from '../utils/format';
+import {
+  buildCrmPath,
+  buildMarketingPath,
+  buildSalonPath,
+  parseAppPath,
+  pushAppUrl,
+  scrollToSectionId,
+} from '../utils/routing';
 import { AVATAR_PALETTES } from '../data/assets';
 
 const STORAGE_DATA_KEY = 'atelier_lumiere_data_v1';
@@ -122,6 +132,15 @@ interface SalonContextValue {
   syncGoogleCalendarNow: () => void;
   addAeoFaq: (faq: Omit<AeoFaqItem, 'id'>) => void;
   deleteAeoFaq: (id: string) => void;
+  addOffer: (offer: Omit<OfferItem, 'id' | 'usedCount' | 'revenueGenerated' | 'totalDiscountGiven' | 'createdAt'>) => OfferItem;
+  updateOffer: (id: string, updates: Partial<OfferItem>) => void;
+  deleteOffer: (id: string) => void;
+  toggleOfferActive: (id: string) => void;
+  validateOfferCode: (
+    rawCode: string,
+    subtotal: number,
+    serviceIds?: string[]
+  ) => { valid: true; offer: OfferItem; discountAmount: number } | { valid: false; reasonDe: string; reasonEn: string };
   updateCustomDomain: (domain: string) => void;
   resetDemoData: () => void;
 }
@@ -139,6 +158,7 @@ function loadStoredData(): SalonDataState {
           blogPosts: Array.isArray(parsed.blogPosts) ? parsed.blogPosts : INITIAL_BLOG_POSTS,
           automations: Array.isArray(parsed.automations) ? parsed.automations : INITIAL_AUTOMATIONS,
           aeoFaqs: Array.isArray(parsed.aeoFaqs) ? parsed.aeoFaqs : INITIAL_AEO_FAQS,
+          offers: Array.isArray(parsed.offers) ? parsed.offers : createInitialOffers(),
           customDomain: parsed.customDomain || INITIAL_CUSTOM_DOMAIN,
           googleCalendarConnected:
             typeof parsed.googleCalendarConnected === 'boolean'
@@ -162,7 +182,7 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   });
   const [theme, setTheme] = useState<ThemeMode>(() => {
     const saved = localStorage.getItem(STORAGE_THEME_KEY);
-    return saved === 'dark' || saved === 'light' ? saved : 'light';
+    return saved === 'dark' || saved === 'light' ? saved : 'dark';
   });
   const [user, setUser] = useState<AuthUser | null>(() => {
     try {
@@ -173,12 +193,24 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     return null;
   });
-  const [activeRoute, setActiveRoute] = useState<NavRoute>(() =>
-    user?.role === 'professional' ? 'my_dashboard' : 'dashboard'
+  const initialParsed = useMemo(
+    () => (typeof window !== 'undefined' ? parseAppPath(window.location.pathname) : { kind: 'salonos' as const }),
+    []
   );
-  const [appSurface, setAppSurface] = useState<'salonos' | 'crm'>('salonos');
-  const [publicScreen, setPublicScreen] = useState<'home' | 'login'>('home');
-  const [previewHome, setPreviewHome] = useState(false);
+
+  const [activeRoute, setActiveRouteState] = useState<NavRoute>(() => {
+    if (initialParsed.kind === 'crm') return initialParsed.route;
+    return user?.role === 'professional' ? 'my_dashboard' : 'dashboard';
+  });
+  const [appSurface, setAppSurfaceState] = useState<'salonos' | 'crm'>(() =>
+    initialParsed.kind === 'salonos' ? 'salonos' : 'crm'
+  );
+  const [publicScreen, setPublicScreenState] = useState<'home' | 'login'>(() =>
+    initialParsed.kind === 'login' ? 'login' : 'home'
+  );
+  const [previewHome, setPreviewHomeState] = useState<boolean>(
+    () => initialParsed.kind === 'salon'
+  );
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [quickBookingOpen, setQuickBookingOpen] = useState(false);
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
@@ -198,16 +230,121 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     localStorage.setItem(STORAGE_LANG_KEY, language);
     document.documentElement.lang = language;
-  }, [language]);
+    const isDe = language === 'de';
+    document.title =
+      appSurface === 'salonos'
+        ? isDe
+          ? 'SalonOS — Das KI-Betriebssystem für moderne Salons'
+          : 'SalonOS — The AI Operating System for Modern Salons'
+        : previewHome || (!user && publicScreen === 'home')
+          ? `${data.settings.salonName} — ${isDe ? data.settings.taglineDe : data.settings.taglineEn}`
+          : `${data.settings.salonName} · SalonOS CRM`;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute(
+        'content',
+        isDe
+          ? 'SalonOS vereint Salon-Management, Kundenverwaltung, professionelle Website, SEO/AEO und intelligente KI-Agenten in einem integrierten Ökosystem für Salons in Deutschland und Europa.'
+          : 'SalonOS combines salon management, client CRM, bespoke website, SEO/AEO, and intelligent AI agents into one ecosystem for salons across Germany and Europe.'
+      );
+    }
+  }, [language, appSurface, previewHome, user, publicScreen, data.settings.salonName, data.settings.taglineDe, data.settings.taglineEn]);
+
+  // Scroll to deep-linked section on initial load
+  useEffect(() => {
+    if (initialParsed.kind === 'salonos' && initialParsed.section && initialParsed.section !== 'top') {
+      window.setTimeout(() => scrollToSectionId(initialParsed.section!, 'auto'), 80);
+    } else if (initialParsed.kind === 'salon' && initialParsed.section) {
+      window.setTimeout(() => scrollToSectionId(initialParsed.section!, 'auto'), 80);
+    }
+  }, [initialParsed]);
+
+  // Keep React state in sync with browser Back / Forward navigation
+  useEffect(() => {
+    const onPopState = () => {
+      const parsed = parseAppPath(window.location.pathname);
+      if (parsed.kind === 'salonos') {
+        setAppSurfaceState('salonos');
+        setPreviewHomeState(false);
+        setAssistantOpen(false);
+        if (parsed.section) {
+          window.setTimeout(() => scrollToSectionId(parsed.section!, 'smooth'), 60);
+        }
+      } else if (parsed.kind === 'salon') {
+        setAppSurfaceState('crm');
+        setPublicScreenState('home');
+        setPreviewHomeState(true);
+        setAssistantOpen(false);
+        if (parsed.section) {
+          window.setTimeout(() => scrollToSectionId(parsed.section!, 'smooth'), 60);
+        }
+      } else if (parsed.kind === 'login') {
+        setAppSurfaceState('crm');
+        setPreviewHomeState(false);
+        setPublicScreenState('login');
+        setAssistantOpen(false);
+      } else {
+        setAppSurfaceState('crm');
+        setPreviewHomeState(false);
+        setActiveRouteState(parsed.route);
+        setAssistantOpen(false);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_THEME_KEY, theme);
-    if (theme === 'dark' && appSurface !== 'salonos') {
+    if (theme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
-  }, [theme, appSurface]);
+  }, [theme]);
+
+  const setActiveRoute = (route: NavRoute) => {
+    setActiveRouteState(route);
+    setAppSurfaceState('crm');
+    setPreviewHomeState(false);
+    pushAppUrl(buildCrmPath(route));
+  };
+
+  const setAppSurface = (surface: 'salonos' | 'crm') => {
+    setAppSurfaceState(surface);
+    if (surface === 'salonos') {
+      setPreviewHomeState(false);
+      setAssistantOpen(false);
+      pushAppUrl(buildMarketingPath('top'));
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    } else if (previewHome || (!user && publicScreen === 'home')) {
+      pushAppUrl(buildSalonPath());
+    } else if (!user) {
+      pushAppUrl('/login');
+    } else {
+      pushAppUrl(buildCrmPath(activeRoute));
+    }
+  };
+
+  const setPublicScreen = (screen: 'home' | 'login') => {
+    setPublicScreenState(screen);
+    setAppSurfaceState('crm');
+    setPreviewHomeState(false);
+    pushAppUrl(screen === 'login' ? '/login' : buildSalonPath());
+  };
+
+  const setPreviewHome = (open: boolean) => {
+    setPreviewHomeState(open);
+    if (open) {
+      setAppSurfaceState('crm');
+      pushAppUrl(buildSalonPath());
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    } else if (user) {
+      pushAppUrl(buildCrmPath(activeRoute));
+    } else {
+      pushAppUrl(publicScreen === 'login' ? '/login' : buildSalonPath());
+    }
+  };
 
   const showToast = (message: string, tone: ToastMessage['tone'] = 'success') => {
     const id = `toast-${Date.now()}`;
@@ -226,11 +363,13 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const login = (authUser: AuthUser, remember = true) => {
+    const targetRoute: NavRoute = authUser.role === 'professional' ? 'my_dashboard' : 'dashboard';
     setUser(authUser);
-    setActiveRoute(authUser.role === 'professional' ? 'my_dashboard' : 'dashboard');
-    setAppSurface('crm');
-    setPreviewHome(false);
+    setActiveRouteState(targetRoute);
+    setAppSurfaceState('crm');
+    setPreviewHomeState(false);
     setAssistantOpen(false);
+    pushAppUrl(buildCrmPath(targetRoute));
     if (remember) {
       localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(authUser));
     } else {
@@ -244,18 +383,22 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setUser(targetUser);
       localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(targetUser));
     }
-    setActiveRoute(route || (targetUser.role === 'professional' ? 'my_dashboard' : 'dashboard'));
-    setPreviewHome(false);
-    setAppSurface('crm');
+    const targetRoute: NavRoute =
+      route || (targetUser.role === 'professional' ? 'my_dashboard' : 'dashboard');
+    setActiveRouteState(targetRoute);
+    setPreviewHomeState(false);
+    setAppSurfaceState('crm');
     setAssistantOpen(false);
+    pushAppUrl(buildCrmPath(targetRoute));
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const logout = () => {
     setUser(null);
-    setPreviewHome(false);
-    setPublicScreen('login');
+    setPreviewHomeState(false);
+    setPublicScreenState('login');
     setAssistantOpen(false);
+    pushAppUrl('/login');
     localStorage.removeItem(STORAGE_USER_KEY);
   };
 
@@ -339,10 +482,24 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           professionalId: created.professionalId,
         });
       }
+      const appliedCode = created.promoCode?.trim().toUpperCase();
+      const nextOffers = appliedCode
+        ? prev.offers.map((o) =>
+            o.code.toUpperCase() === appliedCode
+              ? {
+                  ...o,
+                  usedCount: o.usedCount + 1,
+                  revenueGenerated: o.revenueGenerated + Math.max(0, created.price - created.discount),
+                  totalDiscountGiven: o.totalDiscountGiven + created.discount,
+                }
+              : o
+          )
+        : prev.offers;
       return {
         ...prev,
         appointments: [created, ...prev.appointments],
         payments: nextPayments,
+        offers: nextOffers,
         notifications: [
           {
             id: `notif-${Date.now()}`,
@@ -776,6 +933,121 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showToast(t.common.deletedSuccess, 'info');
   };
 
+  const addOffer = (
+    offer: Omit<OfferItem, 'id' | 'usedCount' | 'revenueGenerated' | 'totalDiscountGiven' | 'createdAt'>
+  ): OfferItem => {
+    const created: OfferItem = {
+      ...offer,
+      id: `offer-${Date.now()}`,
+      code: offer.code.trim().toUpperCase(),
+      usedCount: 0,
+      revenueGenerated: 0,
+      totalDiscountGiven: 0,
+      createdAt: getTodayISO(),
+    };
+    setData((prev) => ({
+      ...prev,
+      offers: [created, ...prev.offers],
+    }));
+    showToast(t.common.createdSuccess, 'success');
+    return created;
+  };
+
+  const updateOffer = (id: string, updates: Partial<OfferItem>) => {
+    setData((prev) => ({
+      ...prev,
+      offers: prev.offers.map((o) =>
+        o.id === id
+          ? { ...o, ...updates, code: updates.code ? updates.code.trim().toUpperCase() : o.code }
+          : o
+      ),
+    }));
+    showToast(t.common.updatedSuccess, 'success');
+  };
+
+  const deleteOffer = (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      offers: prev.offers.filter((o) => o.id !== id),
+    }));
+    showToast(t.common.deletedSuccess, 'info');
+  };
+
+  const toggleOfferActive = (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      offers: prev.offers.map((o) => (o.id === id ? { ...o, active: !o.active } : o)),
+    }));
+    showToast(t.common.updatedSuccess, 'success');
+  };
+
+  const validateOfferCode = (rawCode: string, subtotal: number, serviceIds?: string[]) => {
+    const code = rawCode.trim().toUpperCase();
+    const offer = data.offers.find((o) => o.code.toUpperCase() === code);
+    if (!offer) {
+      return {
+        valid: false as const,
+        reasonDe: 'Rabattcode nicht gefunden.',
+        reasonEn: 'Promo code not found.',
+      };
+    }
+    if (!offer.active) {
+      return {
+        valid: false as const,
+        reasonDe: 'Dieser Rabattcode ist derzeit pausiert.',
+        reasonEn: 'This promo code is currently paused.',
+      };
+    }
+    const today = getTodayISO();
+    if (offer.startDate && today < offer.startDate) {
+      return {
+        valid: false as const,
+        reasonDe: `Gültig erst ab ${offer.startDate}.`,
+        reasonEn: `Not active until ${offer.startDate}.`,
+      };
+    }
+    if (offer.endDate && today > offer.endDate) {
+      return {
+        valid: false as const,
+        reasonDe: 'Dieser Rabattcode ist abgelaufen.',
+        reasonEn: 'This promo code has expired.',
+      };
+    }
+    if (offer.usageLimit && offer.usageLimit > 0 && offer.usedCount >= offer.usageLimit) {
+      return {
+        valid: false as const,
+        reasonDe: 'Einlöselimit wurde erreicht.',
+        reasonEn: 'Usage limit has been reached.',
+      };
+    }
+    if (offer.minSpend > 0 && subtotal < offer.minSpend) {
+      return {
+        valid: false as const,
+        reasonDe: `Mindestbestellwert: €${offer.minSpend}.`,
+        reasonEn: `Minimum spend required: €${offer.minSpend}.`,
+      };
+    }
+    if (
+      offer.serviceIds.length > 0 &&
+      serviceIds &&
+      serviceIds.length > 0 &&
+      !serviceIds.some((sid) => offer.serviceIds.includes(sid))
+    ) {
+      return {
+        valid: false as const,
+        reasonDe: 'Gilt nur für ausgewählte Behandlungen.',
+        reasonEn: 'Only valid for selected treatments.',
+      };
+    }
+    let discountAmount =
+      offer.type === 'percent' ? Math.round((subtotal * offer.value) / 100) : offer.value;
+    if (offer.maxDiscount && offer.maxDiscount > 0) {
+      discountAmount = Math.min(discountAmount, offer.maxDiscount);
+    }
+    discountAmount = Math.min(subtotal, Math.max(0, discountAmount));
+    return { valid: true as const, offer, discountAmount };
+  };
+
   const updateCustomDomain = (domain: string) => {
     setData((prev) => ({
       ...prev,
@@ -857,6 +1129,11 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         syncGoogleCalendarNow,
         addAeoFaq,
         deleteAeoFaq,
+        addOffer,
+        updateOffer,
+        deleteOffer,
+        toggleOfferActive,
+        validateOfferCode,
         updateCustomDomain,
         resetDemoData,
       }}

@@ -40,6 +40,17 @@ interface AmbientAudioEngine {
   oscillators: OscillatorNode[];
 }
 
+interface PromoAudioManifestEntry {
+  file: string;
+  digest?: string;
+  mimeType?: string;
+  voice?: string;
+  text?: string;
+  updatedAt?: string;
+}
+
+type PromoAudioManifest = Record<string, PromoAudioManifestEntry>;
+
 export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
   locale,
   onExploreDemo,
@@ -65,6 +76,8 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
   const playerFrameRef = useRef<HTMLDivElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const exportAbortRef = useRef<AbortController | null>(null);
+  const manifestRef = useRef<PromoAudioManifest | null>(null);
+  const manifestPromiseRef = useRef<Promise<PromoAudioManifest> | null>(null);
   const audioCacheRef = useRef<Map<string, { url: string; bytes: Uint8Array }>>(new Map());
   const inFlightRef = useRef<Map<string, Promise<{ url: string; bytes: Uint8Array }>>>(
     new Map()
@@ -79,12 +92,28 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
 
   const activeScene = PROMO_SCENES[sceneIndex];
 
-  // Keep player voiceover locale in sync when page locale changes while idle
+  // Keep player voiceover locale in sync whenever the page language changes
   useEffect(() => {
-    if (status === 'idle') {
-      setVoiceLocale(locale);
-    }
-  }, [locale, status]);
+    setVoiceLocale((prev) => {
+      if (prev === locale) return prev;
+      playTokenRef.current += 1;
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      if (advanceTimerRef.current) {
+        window.clearTimeout(advanceTimerRef.current);
+        advanceTimerRef.current = null;
+      }
+      if (silentRafRef.current) {
+        window.cancelAnimationFrame(silentRafRef.current);
+        silentRafRef.current = null;
+      }
+      setStatus((curr) => (curr === 'playing' ? 'paused' : curr));
+      setProgress(0);
+      setAudioError(null);
+      return locale;
+    });
+  }, [locale]);
 
   // Clean up object URLs, timers, and Web Audio on unmount
   useEffect(() => {
@@ -198,6 +227,33 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
     }
   }, [status, isMuted, silentMode, setAmbientLevel]);
 
+  const loadManifest = useCallback(async (): Promise<PromoAudioManifest> => {
+    if (manifestRef.current) return manifestRef.current;
+    if (manifestPromiseRef.current) return manifestPromiseRef.current;
+
+    const promise = (async () => {
+      try {
+        const res = await fetch('/audio/promo/manifest.json', { cache: 'no-cache' });
+        if (!res.ok) return {};
+        const parsed = await res.json();
+        if (parsed && typeof parsed === 'object') {
+          manifestRef.current = parsed as PromoAudioManifest;
+          return manifestRef.current;
+        }
+      } catch {
+        // Fall back to server API if manifest is missing
+      }
+      return {};
+    })();
+
+    manifestPromiseRef.current = promise;
+    try {
+      return await promise;
+    } finally {
+      manifestPromiseRef.current = null;
+    }
+  }, []);
+
   const fetchSceneAudio = useCallback(
     async (scene: PromoScene, targetLocale: Locale) => {
       const cacheKey = `${targetLocale}:${scene.id}`;
@@ -208,12 +264,39 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
       if (inflight) return inflight;
 
       const promise = (async () => {
+        const narrationText = scene.narration[targetLocale].trim();
+
+        // 1. Prefer permanently saved static audio file (zero API calls)
+        const manifest = await loadManifest();
+        const saved = manifest[cacheKey];
+        if (saved?.file && saved.text?.trim() === narrationText) {
+          try {
+            const staticRes = await fetch(`/audio/promo/${saved.file}`);
+            if (staticRes.ok) {
+              const buffer = await staticRes.arrayBuffer();
+              if (buffer.byteLength > 0) {
+                const bytes = new Uint8Array(buffer);
+                const blob = new Blob([bytes as BlobPart], {
+                  type: saved.mimeType || 'audio/wav',
+                });
+                const url = URL.createObjectURL(blob);
+                const entry = { url, bytes };
+                audioCacheRef.current.set(cacheKey, entry);
+                return entry;
+              }
+            }
+          } catch {
+            // Fall through to server generation endpoint
+          }
+        }
+
+        // 2. Fall back to server endpoint (generates once and saves permanently to disk)
         const response = await fetch('/api/promo/voiceover', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             sceneId: scene.id,
-            text: scene.narration[targetLocale],
+            text: narrationText,
             locale: targetLocale,
           }),
         });
@@ -245,7 +328,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
         inFlightRef.current.delete(cacheKey);
       }
     },
-    []
+    [loadManifest]
   );
 
   // Prefetch next 2 scenes quietly for gapless playback
@@ -624,18 +707,18 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
       <div className="mx-auto max-w-[1140px]">
         {/* Section Heading */}
         <div className="max-w-2xl mx-auto text-center mb-8 sm:mb-11">
-          <p className="text-xs sm:text-sm font-medium tracking-wide text-[#665378] mb-2.5">
+          <p className="text-xs sm:text-sm font-semibold tracking-[0.14em] uppercase text-[#087D57] dark:text-[#20D995] mb-2.5">
             {locale === 'de' ? 'Kurzfilm · Deutsch & Englisch' : 'Product Film · English & German'}
           </p>
           <h2
-            className="font-display font-semibold text-[#1f1b19] tracking-[-0.02em] leading-[1.06]"
+            className="font-display font-bold text-[#17251D] dark:text-[#F4F7F3] tracking-[-0.025em] leading-[1.06]"
             style={{ fontSize: 'clamp(2rem, 4.1vw, 3.35rem)' }}
           >
             {locale === 'de'
               ? 'SalonOS in 60 Sekunden erleben.'
               : 'See SalonOS in 60 Seconds.'}
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-[#514842] leading-relaxed">
+          <p className="mt-3 text-sm sm:text-base text-[#4A5A51] dark:text-[#9BAFA2] leading-relaxed">
             {locale === 'de'
               ? 'Mit flüssigen Kamerafahrten, sanften Übergängen und KI-Voiceover auf Deutsch und Englisch.'
               : 'Cinematic motion tour with smooth zoom transitions and AI voiceover in both English and German.'}
@@ -645,12 +728,12 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
         {/* Cinema Frame */}
         <div
           ref={playerFrameRef}
-          className={`relative rounded-[26px] sm:rounded-[30px] overflow-hidden bg-[#181412] border border-[#5e5146]/25 shadow-[0_32px_80px_-24px_rgba(32,22,18,0.42)] ${
+          className={`relative rounded-[24px] sm:rounded-[28px] overflow-hidden bg-[#080D0B] border border-[#DFE8DF] dark:border-[#294438] shadow-[0_32px_80px_-24px_rgba(8,13,11,0.65)] ${
             isFullscreen ? 'flex flex-col justify-center rounded-none' : ''
           }`}
         >
           {/* 16:9 Stage */}
-          <div className="relative w-full aspect-[16/9] min-h-[300px] sm:min-h-[420px] bg-[#181412] overflow-hidden">
+          <div className="relative w-full aspect-[16/9] min-h-[300px] sm:min-h-[420px] bg-[#080D0B] overflow-hidden">
             {/* Previous exiting scene for seamless cross-dissolve */}
             {prevScene && (
               <PromoVideoStage
@@ -675,7 +758,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
             {/* Top subtle film chrome */}
             <div className="pointer-events-none absolute top-0 inset-x-0 z-20 flex items-center justify-between px-4 sm:px-6 py-3.5 bg-gradient-to-b from-black/45 to-transparent">
               <div className="inline-flex items-center gap-2 text-[11px] font-medium text-white/90">
-                <span className="w-2 h-2 rounded-full bg-[#d9bc8c]" />
+                <span className="w-2 h-2 rounded-full bg-[#20D995] shadow-[0_0_8px_#20D995]" />
                 <span>
                   SalonOS · {String(sceneIndex + 1).padStart(2, '0')} / {String(PROMO_SCENES.length).padStart(2, '0')}
                 </span>
@@ -692,11 +775,17 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                     onClick={() => handleVoiceLocaleChange(code)}
                     className={`px-2.5 py-1 rounded-[9px] text-[11px] font-semibold transition-colors cursor-pointer ${
                       voiceLocale === code
-                        ? 'bg-white text-[#1f1b19]'
+                        ? 'bg-[#FFB020] text-[#080D0B]'
                         : 'text-white/75 hover:text-white'
                     }`}
                   >
-                    {code === 'de' ? 'DE Voice' : 'EN Voice'}
+                    {code === 'de'
+                      ? voiceLocale === 'de'
+                        ? 'DE Stimme'
+                        : 'DE Voice'
+                      : voiceLocale === 'de'
+                      ? 'EN Stimme'
+                      : 'EN Voice'}
                   </button>
                 ))}
               </div>
@@ -705,26 +794,26 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
             {/* Full Video Export Progress Overlay */}
             {isExportingVideo && exportProgress && (
               <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/68 backdrop-blur-md px-6">
-                <div className="w-full max-w-md rounded-2xl bg-[#1f1a18]/95 border border-white/15 p-6 text-center text-[#fcfaf7] shadow-2xl">
-                  <div className="mx-auto w-11 h-11 rounded-full bg-white/10 flex items-center justify-center mb-3.5">
-                    <Film className="w-5 h-5 text-[#dfbd86]" />
+                <div className="w-full max-w-md rounded-2xl bg-[#101B16]/95 border border-[#294438] p-6 text-center text-[#F4F7F3] shadow-2xl">
+                  <div className="mx-auto w-11 h-11 rounded-full bg-[#FFB020]/15 border border-[#FFB020]/30 flex items-center justify-center mb-3.5">
+                    <Film className="w-5 h-5 text-[#FFB020]" />
                   </div>
                   <p className="text-sm font-semibold">
                     {voiceLocale === 'de'
                       ? `Promo-Video wird erstellt (${voiceLocale.toUpperCase()})`
                       : `Rendering Promo Video (${voiceLocale.toUpperCase()})`}
                   </p>
-                  <p className="mt-1 text-xs text-[#c9bfb5] truncate">
+                  <p className="mt-1 text-xs text-[#9BAFA2] truncate">
                     {exportProgress.sceneLabel}
                   </p>
 
                   <div className="mt-4 h-2 w-full rounded-full bg-white/15 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#b89dc9] to-[#dfbd86] transition-[width] duration-200"
+                      className="h-full rounded-full bg-gradient-to-r from-[#20D995] via-[#B7FF4A] to-[#FFB020] transition-[width] duration-200"
                       style={{ width: `${exportProgress.percent}%` }}
                     />
                   </div>
-                  <div className="mt-2 flex items-center justify-between text-[11px] font-mono-num text-[#c9bfb5]">
+                  <div className="mt-2 flex items-center justify-between text-[11px] font-mono-num text-[#9BAFA2]">
                     <span>
                       {voiceLocale === 'de'
                         ? '720p HD · Bild + Voiceover'
@@ -752,9 +841,9 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   type="button"
                   onClick={handlePlayToggle}
                   aria-label={voiceLocale === 'de' ? 'Promo-Video abspielen' : 'Play promo video'}
-                  className="group inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#fcfaf7]/92 text-[#1f1b19] shadow-[0_20px_50px_rgba(0,0,0,0.45)] border border-white/70 transition-transform duration-300 hover:scale-105 cursor-pointer"
+                  className="group inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-full btn-amber-glow border border-[#FFE099]/60 transition-transform duration-300 hover:scale-105 cursor-pointer"
                 >
-                  <Play className="w-8 h-8 sm:w-9 sm:h-9 ml-1 fill-[#1f1b19] transition-transform duration-300 group-hover:scale-110" />
+                  <Play className="w-8 h-8 sm:w-9 sm:h-9 ml-1 fill-[#080D0B] text-[#080D0B] transition-transform duration-300 group-hover:scale-110" />
                 </button>
                 <span className="mt-4 px-4 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-xs font-medium text-white">
                   {voiceLocale === 'de'
@@ -767,7 +856,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
             {/* Audio loading indicator */}
             {isLoadingAudio && status === 'playing' && (
               <div className="absolute top-14 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-xs text-white">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#d9bc8c]" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FFB020]" />
                 <span>
                   {voiceLocale === 'de'
                     ? 'KI-Stimme wird vorbereitet …'
@@ -778,16 +867,16 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
 
             {/* Error Notice */}
             {audioError && (
-              <div className="absolute inset-x-4 sm:inset-x-12 bottom-16 z-30 rounded-2xl bg-[#241c1a]/95 border border-[#d9bc8c]/35 backdrop-blur-xl px-4 py-3 text-white shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="absolute inset-x-4 sm:inset-x-12 bottom-16 z-30 rounded-2xl bg-[#101B16]/95 border border-[#FFB020]/35 backdrop-blur-xl px-4 py-3 text-[#F4F7F3] shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-2.5 text-xs leading-relaxed">
-                  <AlertCircle className="w-4 h-4 text-[#e2b97a] shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-[#FFB020] shrink-0 mt-0.5" />
                   <span>{audioError}</span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={handleRetryAudio}
-                    className="px-3 py-1.5 rounded-lg bg-white text-[#1f1b19] text-xs font-semibold hover:bg-[#f2ece4] cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg btn-amber-glow text-xs font-semibold cursor-pointer"
                   >
                     {voiceLocale === 'de' ? 'Erneut' : 'Retry'}
                   </button>
@@ -805,7 +894,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
             {/* Cinema Subtitle / Caption Overlay */}
             {showCaptions && status !== 'idle' && !audioError && (
               <div className="pointer-events-none absolute inset-x-4 sm:inset-x-10 bottom-4 sm:bottom-5 z-20 flex justify-center">
-                <p className="max-w-3xl text-center px-4 py-2 rounded-xl bg-black/58 backdrop-blur-md text-[12px] sm:text-sm text-[#fcfaf7] leading-snug border border-white/10 shadow-lg">
+                <p className="max-w-3xl text-center px-4 py-2 rounded-xl bg-[#080D0B]/75 backdrop-blur-md text-[12px] sm:text-sm text-[#F4F7F3] leading-snug border border-[#294438] shadow-lg">
                   {activeScene.narration[voiceLocale]}
                 </p>
               </div>
@@ -813,7 +902,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
           </div>
 
           {/* Player Control Bar */}
-          <div className="bg-[#1b1715] border-t border-white/10 px-4 sm:px-6 pt-3 pb-4 text-[#f5efe8]">
+          <div className="bg-[#101B16] border-t border-[#294438] px-4 sm:px-6 pt-3 pb-4 text-[#F4F7F3]">
             {/* Segmented Chapter Progress Bar */}
             <div className="flex items-center gap-1.5 mb-3">
               {PROMO_SCENES.map((scene, idx) => {
@@ -828,9 +917,9 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                     aria-label={`${idx + 1}. ${scene.chapter[voiceLocale]}`}
                     className="group relative flex-1 h-2 flex items-center cursor-pointer"
                   >
-                    <span className="w-full h-1 group-hover:h-1.5 transition-all rounded-full bg-white/18 overflow-hidden block">
+                    <span className="w-full h-1 group-hover:h-1.5 transition-all rounded-full bg-[#294438] overflow-hidden block">
                       <span
-                        className="h-full block rounded-full bg-gradient-to-r from-[#b89dc9] to-[#dfbd86] transition-[width] duration-150"
+                        className="h-full block rounded-full bg-gradient-to-r from-[#20D995] via-[#B7FF4A] to-[#FFB020] transition-[width] duration-150"
                         style={{ width: `${widthPct}%` }}
                       />
                     </span>
@@ -862,14 +951,14 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                         ? 'Abspielen'
                         : 'Play'
                   }
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#fcfaf7] text-[#1f1b19] hover:bg-white transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#FFB020] text-[#080D0B] hover:bg-[#FFC14D] transition-colors cursor-pointer"
                 >
                   {status === 'playing' ? (
-                    <Pause className="w-4 h-4 fill-[#1f1b19]" />
+                    <Pause className="w-4 h-4 fill-[#080D0B]" />
                   ) : status === 'ended' ? (
                     <RotateCcw className="w-4 h-4" />
                   ) : (
-                    <Play className="w-4 h-4 ml-0.5 fill-[#1f1b19]" />
+                    <Play className="w-4 h-4 ml-0.5 fill-[#080D0B]" />
                   )}
                 </button>
 
@@ -883,18 +972,18 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   <SkipForward className="w-4 h-4" />
                 </button>
 
-                <span className="ml-1.5 text-[11px] font-mono-num text-[#c9bfb5] whitespace-nowrap">
+                <span className="ml-1.5 text-[11px] font-mono-num text-[#9BAFA2] whitespace-nowrap">
                   {formatSeconds(progress * sceneDurationSec)} / {formatSeconds(sceneDurationSec)}
                 </span>
               </div>
 
               {/* Center chapter hint on desktop */}
-              <div className="hidden md:flex items-center gap-2 text-xs text-[#c9bfb5]">
-                <span className="font-medium text-white">
+              <div className="hidden md:flex items-center gap-2 text-xs text-[#9BAFA2]">
+                <span className="font-medium text-[#F4F7F3]">
                   {activeScene.chapter[voiceLocale]}
                 </span>
                 <span className="text-white/30">·</span>
-                <span className="text-[11px] text-[#a89d92]">
+                <span className="text-[11px] text-[#9BAFA2]/80">
                   {silentMode
                     ? voiceLocale === 'de'
                       ? 'Stumm-Modus'
@@ -909,7 +998,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   <button
                     type="button"
                     onClick={handleRetryAudio}
-                    className="px-2.5 py-1 rounded-lg bg-[#665378]/50 hover:bg-[#665378]/70 text-[11px] font-medium text-white cursor-pointer mr-1"
+                    className="px-2.5 py-1 rounded-lg bg-[#087D57]/75 hover:bg-[#20D995]/85 text-[11px] font-medium text-white cursor-pointer mr-1"
                   >
                     {voiceLocale === 'de' ? 'Voiceover an' : 'Enable voice'}
                   </button>
@@ -920,7 +1009,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   onClick={handleReplay}
                   title={voiceLocale === 'de' ? 'Von vorn' : 'Replay'}
                   aria-label={voiceLocale === 'de' ? 'Von vorn' : 'Replay'}
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-white/10 text-[#d8cfc5] cursor-pointer"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-white/10 text-[#9BAFA2] hover:text-[#F4F7F3] cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
@@ -931,7 +1020,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                   title={voiceLocale === 'de' ? 'Untertitel' : 'Subtitles'}
                   aria-label={voiceLocale === 'de' ? 'Untertitel' : 'Subtitles'}
                   className={`inline-flex items-center justify-center w-8 h-8 rounded-lg transition-colors cursor-pointer ${
-                    showCaptions ? 'bg-white/18 text-white' : 'text-[#a89d92] hover:bg-white/10'
+                    showCaptions ? 'bg-[#20D995]/20 text-[#20D995]' : 'text-[#9BAFA2] hover:bg-white/10'
                   }`}
                 >
                   <Subtitles className="w-4 h-4" />
@@ -940,9 +1029,25 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                 <button
                   type="button"
                   onClick={handleToggleMute}
-                  title={isMuted ? 'Unmute' : 'Mute'}
-                  aria-label={isMuted ? 'Unmute' : 'Mute'}
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-white/10 text-[#d8cfc5] cursor-pointer"
+                  title={
+                    isMuted
+                      ? voiceLocale === 'de'
+                        ? 'Ton einschalten'
+                        : 'Unmute'
+                      : voiceLocale === 'de'
+                      ? 'Stummschalten'
+                      : 'Mute'
+                  }
+                  aria-label={
+                    isMuted
+                      ? voiceLocale === 'de'
+                        ? 'Ton einschalten'
+                        : 'Unmute'
+                      : voiceLocale === 'de'
+                      ? 'Stummschalten'
+                      : 'Mute'
+                  }
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-white/10 text-[#9BAFA2] hover:text-[#F4F7F3] cursor-pointer"
                 >
                   {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                 </button>
@@ -956,7 +1061,7 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                       ? 'Komplettes Promo-Video mit KI-Voiceover herunterladen'
                       : 'Download complete promo video with AI voiceover'
                   }
-                  className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-[#fcfaf7] hover:bg-white text-[11px] font-semibold text-[#1f1b19] transition-colors disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-[#FFB020] hover:bg-[#FFC14D] text-[11px] font-semibold text-[#080D0B] transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   {isExportingVideo ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -999,9 +1104,25 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
                 <button
                   type="button"
                   onClick={handleToggleFullscreen}
-                  title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-                  aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-white/10 text-[#d8cfc5] cursor-pointer"
+                  title={
+                    isFullscreen
+                      ? voiceLocale === 'de'
+                        ? 'Vollbild beenden'
+                        : 'Exit fullscreen'
+                      : voiceLocale === 'de'
+                      ? 'Vollbild'
+                      : 'Fullscreen'
+                  }
+                  aria-label={
+                    isFullscreen
+                      ? voiceLocale === 'de'
+                        ? 'Vollbild beenden'
+                        : 'Exit fullscreen'
+                      : voiceLocale === 'de'
+                      ? 'Vollbild'
+                      : 'Fullscreen'
+                  }
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-white/10 text-[#9BAFA2] hover:text-[#F4F7F3] cursor-pointer"
                 >
                   {isFullscreen ? (
                     <Minimize2 className="w-4 h-4" />
@@ -1021,13 +1142,13 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
               key={scene.id}
               type="button"
               onClick={() => handleJumpScene(idx)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                 idx === sceneIndex
-                  ? 'bg-[#1f1b19] text-[#fcfaf7]'
-                  : 'salon-glass-subtle text-[#514842] hover:bg-white/90 hover:text-[#1f1b19]'
+                  ? 'btn-amber-glow font-semibold'
+                  : 'salon-glass-subtle text-[#4A5A51] dark:text-[#9BAFA2] hover:border-[#20D995]/40 hover:text-[#17251D] dark:hover:text-[#F4F7F3]'
               }`}
             >
-              <span className="font-mono-num opacity-65 mr-1.5">
+              <span className="font-mono-num opacity-75 mr-1.5">
                 {String(idx + 1).padStart(2, '0')}
               </span>
               {scene.chapter[voiceLocale]}

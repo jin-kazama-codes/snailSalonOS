@@ -67,28 +67,28 @@ export const AutomationsModule: React.FC = () => {
         label: isDe ? 'VIP & Top-Gäste' : 'VIP & High-Value',
         desc: isDe ? '≥ 4 Besuche oder ≥ 350 € Umsatz' : '≥ 4 visits or ≥ €350 spend',
         count: vip,
-        tone: 'bg-[#eee8f4] dark:bg-[#3a2f46] text-[#4c3c5d] dark:text-[#d8c8ea]',
+        tone: 'bg-[#E6F7F0] dark:bg-[#3a2f46] text-[#4c3c5d] dark:text-[#d8c8ea]',
       },
       {
         id: 'regular',
         label: isDe ? 'Stammkundschaft' : 'Regular Guests',
         desc: isDe ? 'Wiederkehrende Termine (2–3)' : 'Repeat bookings (2–3 visits)',
         count: regulars,
-        tone: 'bg-[#f2e7d7] dark:bg-[#3a3022] text-[#6a5230] dark:text-[#ebd2aa]',
+        tone: 'bg-[#FFF6E0] dark:bg-[#2A2310] text-[#6a5230] dark:text-[#ebd2aa]',
       },
       {
         id: 'inactive',
         label: isDe ? 'Reaktivierung (60+ Tage)' : 'At-Risk (60+ days)',
         desc: isDe ? 'Seit über 60 Tagen ohne Besuch' : 'No visit in over 60 days',
         count: inactive,
-        tone: 'bg-[#f4e8e9] dark:bg-[#3a2428] text-[#78434c] dark:text-[#eab7c0]',
+        tone: 'bg-[#E6F6F5] dark:bg-[#3a2428] text-[#78434c] dark:text-[#eab7c0]',
       },
       {
         id: 'new',
         label: isDe ? 'Neukunden (30 Tage)' : 'New Guests (30 days)',
         desc: isDe ? 'Kürzlich angelegt oder gebucht' : 'Added within last 30 days',
         count: newGuests,
-        tone: 'bg-[#e8efe9] dark:bg-[#233228] text-[#3a5243] dark:text-[#a8cbb4]',
+        tone: 'bg-[#EFF7E6] dark:bg-[#233228] text-[#066345] dark:text-[#a8cbb4]',
       },
     ];
   }, [data.customers, data.appointments, data.payments, today, isDe]);
@@ -156,22 +156,22 @@ export const AutomationsModule: React.FC = () => {
                   className="w-12 h-12 rounded-2xl object-cover object-top shrink-0"
                 />
                 <div className="min-w-0">
-                  <p className="text-[11px] text-[#786f67] dark:text-[#9b9187] flex items-center gap-1.5">
+                  <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] flex items-center gap-1.5">
                     {rule.channel === 'whatsapp' ? (
-                      <MessageCircle className="w-3 h-3 text-[#55705f]" />
+                      <MessageCircle className="w-3 h-3 text-[#087D57] dark:text-[#20D995]" />
                     ) : rule.channel === 'review' ? (
-                      <Star className="w-3 h-3 text-[#b8986b]" />
+                      <Star className="w-3 h-3 text-[#D99A18] dark:text-[#FFB020]" />
                     ) : (
-                      <Mail className="w-3 h-3 text-[#6e5c7e]" />
+                      <Mail className="w-3 h-3 text-[#087D57] dark:text-[#20D995]" />
                     )}
                     <span>
                       {rule.agentFirstName} · {isDe ? rule.triggerLabelDe : rule.triggerLabelEn}
                     </span>
                   </p>
-                  <h3 className="text-sm font-semibold text-[#231f1d] dark:text-[#f3eee8] mt-0.5">
+                  <h3 className="text-sm font-semibold text-[#17251D] dark:text-[#F4F7F3] mt-0.5">
                     {isDe ? rule.titleDe : rule.titleEn}
                   </h3>
-                  <p className="text-xs text-[#5c534c] dark:text-[#bfb5ab] mt-1 leading-relaxed">
+                  <p className="text-xs text-[#4A5A51] dark:text-[#9BAFA2] mt-1 leading-relaxed">
                     {isDe ? rule.descriptionDe : rule.descriptionEn}
                   </p>
                 </div>
@@ -184,20 +184,20 @@ export const AutomationsModule: React.FC = () => {
                 onClick={() => toggleAutomationRule(rule.id)}
                 className={`relative w-11 h-6 rounded-full transition-colors shrink-0 cursor-pointer ${
                   rule.enabled
-                    ? 'bg-[#2d2622] dark:bg-[#d3b88f]'
+                    ? 'bg-[#101B16] dark:bg-[#FFB020]'
                     : 'bg-[#d8d0c6] dark:bg-white/15'
                 }`}
               >
                 <span
-                  className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white dark:bg-[#1b1715] shadow-sm transition-transform ${
+                  className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white dark:bg-[#080D0B] shadow-sm transition-transform ${
                     rule.enabled ? 'translate-x-5' : ''
                   }`}
                 />
               </button>
             </div>
 
-            <div className="pt-3 border-t border-[#786a5e]/12 dark:border-white/8 flex items-center justify-between gap-3 text-xs">
-              <span className="text-[#786f67] dark:text-[#9b9187] font-mono-num">
+            <div className="pt-3 border-t border-[#294438]/12 dark:border-white/8 flex items-center justify-between gap-3 text-xs">
+              <span className="text-[#718078] dark:text-[#9BAFA2] font-mono-num">
                 {rule.sentCount} {isDe ? 'gesendet' : 'sent'}
                 {rule.lastRunAt
                   ? ` · ${formatDate(rule.lastRunAt.slice(0, 10), language, 'short')}`
@@ -229,10 +229,10 @@ export const AutomationsModule: React.FC = () => {
                 className="w-12 h-12 rounded-2xl object-cover object-top shrink-0"
               />
               <div>
-                <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+                <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                   Jonas · Professional
                 </p>
-                <h3 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+                <h3 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                   Google Calendar Agent
                 </h3>
               </div>
@@ -240,8 +240,8 @@ export const AutomationsModule: React.FC = () => {
             <span
               className={`text-xs font-medium inline-flex items-center gap-1 ${
                 data.googleCalendarConnected
-                  ? 'text-[#4e6d59] dark:text-[#98bda6]'
-                  : 'text-[#8c6e42] dark:text-[#e0c496]'
+                  ? 'text-[#4D7A22] dark:text-[#B7FF4A]'
+                  : 'text-[#9A6B0A] dark:text-[#FFB020]'
               }`}
             >
               <Check className="w-3.5 h-3.5" />
@@ -255,14 +255,14 @@ export const AutomationsModule: React.FC = () => {
             </span>
           </div>
 
-          <p className="text-xs text-[#5c534c] dark:text-[#bfb5ab] leading-relaxed">
+          <p className="text-xs text-[#4A5A51] dark:text-[#9BAFA2] leading-relaxed">
             {isDe
               ? `Synchronisiert ${upcomingCount} anstehende Termine zwischen SalonOS und den Google-Kalendern Ihres Teams (Demo-Simulation).`
               : `Syncs ${upcomingCount} upcoming appointments between SalonOS and your team’s Google Calendars (demo simulation).`}
           </p>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#786a5e]/12 dark:border-white/10">
-            <span className="text-[11px] text-[#786f67] dark:text-[#9b9187] font-mono-num">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#294438]/12 dark:border-white/10">
+            <span className="text-[11px] text-[#718078] dark:text-[#9BAFA2] font-mono-num">
               <CalendarCheck className="w-3.5 h-3.5 inline mr-1" />
               {data.googleLastSyncAt
                 ? `${isDe ? 'Letzter Sync' : 'Last sync'}: ${new Date(
@@ -309,23 +309,23 @@ export const AutomationsModule: React.FC = () => {
               className="w-12 h-12 rounded-2xl object-cover object-top shrink-0"
             />
             <div>
-              <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+              <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
                 Lukas · Professional
               </p>
-              <h3 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8]">
+              <h3 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                 {isDe ? 'KI-Service-Planer-Agent' : 'AI Service Planner Agent'}
               </h3>
             </div>
           </div>
 
           <div className="space-y-2">
-            <p className="text-[11px] font-medium text-[#786f67] dark:text-[#9b9187]">
+            <p className="text-[11px] font-medium text-[#718078] dark:text-[#9BAFA2]">
               {isDe
                 ? `Empfohlene freie Zeitfenster für morgen (${formatDate(tomorrow, 'de', 'short')})`
                 : `Suggested open 60-min slots for tomorrow (${formatDate(tomorrow, 'en', 'short')})`}
             </p>
             {suggestedSlots.length === 0 ? (
-              <p className="text-xs text-[#786f67] dark:text-[#9b9187] p-3 rounded-xl glass-subtle">
+              <p className="text-xs text-[#718078] dark:text-[#9BAFA2] p-3 rounded-xl glass-subtle">
                 {isDe
                   ? 'Für morgen sind aktuell alle 60-Minuten-Fenster belegt.'
                   : 'All 60-minute windows for tomorrow are currently booked.'}
@@ -346,11 +346,11 @@ export const AutomationsModule: React.FC = () => {
                     }
                     className="p-2.5 rounded-xl glass-subtle text-left hover:bg-white/90 dark:hover:bg-white/10 transition-colors cursor-pointer"
                   >
-                    <p className="text-xs font-mono-num font-semibold text-[#231f1d] dark:text-[#f3eee8] inline-flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-[#6e5c7e] dark:text-[#d3b88f]" />
+                    <p className="text-xs font-mono-num font-semibold text-[#17251D] dark:text-[#F4F7F3] inline-flex items-center gap-1">
+                      <Clock className="w-3 h-3 text-[#087D57] dark:text-[#FFB020]" />
                       {slot.time}
                     </p>
-                    <p className="text-[11px] text-[#5c534c] dark:text-[#bfb5ab] truncate mt-0.5">
+                    <p className="text-[11px] text-[#4A5A51] dark:text-[#9BAFA2] truncate mt-0.5">
                       {slot.proName}
                     </p>
                   </button>
@@ -365,15 +365,15 @@ export const AutomationsModule: React.FC = () => {
       <GlassCard className="p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <div>
-            <p className="text-[11px] text-[#786f67] dark:text-[#9b9187]">
+            <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
               Professional · {isDe ? 'Live-Segmentierung' : 'Live Segmentation'}
             </p>
-            <h3 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8] flex items-center gap-2">
-              <Users className="w-5 h-5 text-[#6e5c7e] dark:text-[#d3b88f]" />
+            <h3 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3] flex items-center gap-2">
+              <Users className="w-5 h-5 text-[#087D57] dark:text-[#FFB020]" />
               {isDe ? 'Erweiterte Kundensegmente' : 'Advanced Customer Segments'}
             </h3>
           </div>
-          <span className="text-xs text-[#786f67] dark:text-[#9b9187] font-mono-num">
+          <span className="text-xs text-[#718078] dark:text-[#9BAFA2] font-mono-num">
             {data.customers.length} {isDe ? 'Profile gesamt' : 'total profiles'}
           </span>
         </div>

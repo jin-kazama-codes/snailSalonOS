@@ -234,13 +234,13 @@ function drawSceneOnCanvas(
   ctx.save();
   applyCameraTransform(ctx, scene.cameraMotion, progress);
   if (scene.id === 'intro' || scene.id === 'outro') {
-    ctx.fillStyle = '#181412';
+    ctx.fillStyle = '#080D0B';
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
     drawCoverImage(ctx, images[SALONOS_ASSETS.ctaSanctuary], 0, 0, CANVAS_W, CANVAS_H, 0.5);
   } else if (scene.id === 'operations') {
     drawGradientRect(ctx, 0, 0, CANVAS_W, CANVAS_H, [
       [0, '#231d24'],
-      [0.5, '#1c1816'],
+      [0.5, '#0D1512'],
       [1, '#2a231c'],
     ]);
     ctx.save();
@@ -361,16 +361,16 @@ function drawSceneOnCanvas(
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.font = '600 13px "IBM Plex Mono", monospace';
-    ctx.fillStyle = '#d9bc8c';
+    ctx.fillStyle = '#FFB020';
     ctx.fillText(scene.kicker[locale].toUpperCase(), 88, 212);
 
     ctx.font = '600 54px "Cormorant Garamond", Georgia, serif';
-    ctx.fillStyle = '#fcfaf7';
+    ctx.fillStyle = '#FFFFFF';
     const hLines = wrapLines(ctx, scene.headline[locale], 420);
     hLines.forEach((l, i) => ctx.fillText(l, 88, 246 + i * 58));
 
-    ctx.font = '400 18px "DM Sans", sans-serif';
-    ctx.fillStyle = '#ddd3c7';
+    ctx.font = '400 18px "Inter", sans-serif';
+    ctx.fillStyle = '#9BAFA2';
     const sLines = wrapLines(ctx, scene.subline[locale], 410);
     sLines.forEach((l, i) => ctx.fillText(l, 88, 256 + hLines.length * 58 + i * 26));
 
@@ -394,7 +394,7 @@ function drawSceneOnCanvas(
 
     // Header bar
     ctx.font = '600 15px "DM Sans", sans-serif';
-    ctx.fillStyle = '#1f1b19';
+    ctx.fillStyle = '#17251D';
     ctx.fillText(
       locale === 'de' ? 'Tagesplan · Live' : 'Daily Floor · Live',
       cx + 28,
@@ -402,7 +402,7 @@ function drawSceneOnCanvas(
     );
     ctx.textAlign = 'right';
     ctx.font = '500 13px "IBM Plex Mono", monospace';
-    ctx.fillStyle = '#70665e';
+    ctx.fillStyle = '#718078';
     ctx.fillText(
       locale === 'de' ? '86% Auslastung' : '86% Occupancy',
       cx + cw - 28,
@@ -414,21 +414,21 @@ function drawSceneOnCanvas(
     // 3 KPI tiles
     const kpis = [
       {
-        bg: '#f7f2eb',
+        bg: '#F1F6EE',
         label: locale === 'de' ? 'Umsatz heute' : 'Today',
         val: formatEur(2480, locale),
         sub: '+19%',
-        subColor: '#4c6f59',
+        subColor: '#087D57',
       },
       {
-        bg: '#f3eef8',
+        bg: '#E6F7F0',
         label: locale === 'de' ? 'Termine' : 'Bookings',
         val: '14',
         sub: locale === 'de' ? 'Bestätigt' : 'Confirmed',
-        subColor: '#665378',
+        subColor: '#087D57',
       },
       {
-        bg: '#f6eee2',
+        bg: '#FFF6E0',
         label: locale === 'de' ? 'Stühle aktiv' : 'Active seats',
         val: '5 / 6',
         sub: locale === 'de' ? '1 frei' : '1 open',
@@ -443,10 +443,10 @@ function drawSceneOnCanvas(
       ctx.fill();
       ctx.textAlign = 'left';
       ctx.font = '500 12px "DM Sans", sans-serif';
-      ctx.fillStyle = '#70665e';
+      ctx.fillStyle = '#718078';
       ctx.fillText(k.label, kx + 16, ky + 16);
       ctx.font = '600 28px "IBM Plex Mono", monospace';
-      ctx.fillStyle = '#1f1b19';
+      ctx.fillStyle = '#17251D';
       ctx.fillText(k.val, kx + 16, ky + 38);
       ctx.font = '500 12px "DM Sans", sans-serif';
       ctx.fillStyle = k.subColor;
@@ -459,21 +459,21 @@ function drawSceneOnCanvas(
         name: 'Marie K.',
         slot: 'Balayage · 10:00',
         target: 0.72,
-        bg: '#ebe4f1',
+        bg: '#E6F7F0',
         fg: '#433353',
       },
       {
         name: 'Jonas W.',
         slot: locale === 'de' ? 'Schnitt & Styling · 12:30' : 'Cut & Style · 12:30',
         target: 0.58,
-        bg: '#f4e8e9',
+        bg: '#E6F6F5',
         fg: '#6a3a44',
       },
       {
         name: 'Sofie L.',
         slot: 'Facial Spa · 15:00',
         target: 0.78,
-        bg: '#e7efe9',
+        bg: '#E6F7F0',
         fg: '#334d3e',
       },
     ];
@@ -483,13 +483,13 @@ function drawSceneOnCanvas(
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.font = '600 13px "DM Sans", sans-serif';
-      ctx.fillStyle = '#514842';
+      ctx.fillStyle = '#4A5A51';
       ctx.fillText(lane.name, cx + 28, ly + 17);
 
       const trackX = cx + 118;
       const trackW = cw - 146;
       roundRectPath(ctx, trackX, ly, trackW, 34, 10);
-      ctx.fillStyle = '#f1ebe2';
+      ctx.fillStyle = '#EAF0E6';
       ctx.fill();
 
       const fillW = Math.max(90, trackW * lane.target * barEase);
@@ -507,7 +507,7 @@ function drawSceneOnCanvas(
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.font = '600 13px "IBM Plex Mono", monospace';
-    ctx.fillStyle = '#ecd1a7';
+    ctx.fillStyle = '#FFB020';
     ctx.fillText(scene.kicker[locale].toUpperCase(), 88, 214);
 
     ctx.font = '600 58px "Cormorant Garamond", Georgia, serif';
@@ -546,22 +546,22 @@ function drawSceneOnCanvas(
     );
 
     ctx.font = '600 11px "DM Sans", sans-serif';
-    ctx.fillStyle = '#665378';
+    ctx.fillStyle = '#087D57';
     ctx.fillText(
       locale === 'de' ? 'ONLINE-BUCHUNG' : 'ONLINE BOOKING',
       cx + 114,
       cy + 34
     );
     ctx.font = '600 20px "DM Sans", sans-serif';
-    ctx.fillStyle = '#1f1b19';
+    ctx.fillStyle = '#17251D';
     ctx.fillText('Balayage & Gloss', cx + 114, cy + 54);
     ctx.font = '500 14px "DM Sans", sans-serif';
-    ctx.fillStyle = '#70665e';
+    ctx.fillStyle = '#718078';
     ctx.fillText(`150 min · ${formatEur(185, locale)}`, cx + 114, cy + 80);
 
     // Promo row
     roundRectPath(ctx, cx + 26, cy + 124, cw - 52, 48, 14);
-    ctx.fillStyle = '#f3eef8';
+    ctx.fillStyle = '#E6F7F0';
     ctx.fill();
     ctx.strokeStyle = 'rgba(102,83,120,0.22)';
     ctx.stroke();
@@ -571,13 +571,13 @@ function drawSceneOnCanvas(
     ctx.fillText('LUMIERE15', cx + 44, cy + 148);
     ctx.textAlign = 'right';
     ctx.font = '600 14px "DM Sans", sans-serif';
-    ctx.fillStyle = '#4c6f59';
+    ctx.fillStyle = '#087D57';
     ctx.fillText('−15%', cx + cw - 44, cy + 148);
 
     // Reminder + Total
     ctx.textAlign = 'left';
     ctx.font = '500 14px "DM Sans", sans-serif';
-    ctx.fillStyle = '#514842';
+    ctx.fillStyle = '#4A5A51';
     ctx.fillText(
       locale === 'de' ? '✓  WhatsApp-Erinnerung' : '✓  WhatsApp reminder',
       cx + 28,
@@ -585,16 +585,16 @@ function drawSceneOnCanvas(
     );
     ctx.textAlign = 'right';
     ctx.font = '600 18px "IBM Plex Mono", monospace';
-    ctx.fillStyle = '#1f1b19';
+    ctx.fillStyle = '#17251D';
     ctx.fillText(formatEur(157, locale), cx + cw - 28, cy + 202);
 
     // CTA button
     roundRectPath(ctx, cx + 26, cy + 234, cw - 52, 50, 14);
-    ctx.fillStyle = '#1f1b19';
+    ctx.fillStyle = '#17251D';
     ctx.fill();
     ctx.textAlign = 'center';
     ctx.font = '600 14px "DM Sans", sans-serif';
-    ctx.fillStyle = '#fcfaf7';
+    ctx.fillStyle = '#FFFFFF';
     ctx.fillText(
       locale === 'de' ? 'Termin & Zahlung bestätigt' : 'Booking & Payment Confirmed',
       cx + cw / 2,
@@ -606,11 +606,11 @@ function drawSceneOnCanvas(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.font = '600 13px "IBM Plex Mono", monospace';
-    ctx.fillStyle = '#d9bc8c';
+    ctx.fillStyle = '#FFB020';
     ctx.fillText(scene.kicker[locale].toUpperCase(), CANVAS_W / 2, 168);
 
     ctx.font = '600 56px "Cormorant Garamond", Georgia, serif';
-    ctx.fillStyle = '#fcfaf7';
+    ctx.fillStyle = '#FFFFFF';
     ctx.fillText(scene.headline[locale], CANVAS_W / 2, 202);
 
     const cardSize = 114;
@@ -670,11 +670,11 @@ function drawSceneOnCanvas(
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.font = '600 13px "IBM Plex Mono", monospace';
-    ctx.fillStyle = '#ecd1a7';
+    ctx.fillStyle = '#FFB020';
     ctx.fillText(scene.kicker[locale].toUpperCase(), 88, 212);
 
     ctx.font = '600 54px "Cormorant Garamond", Georgia, serif';
-    ctx.fillStyle = '#fcfaf7';
+    ctx.fillStyle = '#FFFFFF';
     const hLines = wrapLines(ctx, scene.headline[locale], 430);
     hLines.forEach((l, i) => ctx.fillText(l, 88, 246 + i * 58));
 
@@ -698,14 +698,14 @@ function drawSceneOnCanvas(
     ctx.restore();
 
     ctx.font = '600 12px "DM Sans", sans-serif';
-    ctx.fillStyle = '#665378';
+    ctx.fillStyle = '#087D57';
     ctx.fillText(
       locale === 'de' ? 'KI-Blog · Veröffentlicht' : 'AI Blog · Published',
       c1x + 24,
       c1y + 26
     );
     ctx.font = '600 28px "Cormorant Garamond", Georgia, serif';
-    ctx.fillStyle = '#1f1b19';
+    ctx.fillStyle = '#17251D';
     const blogLines = wrapLines(
       ctx,
       locale === 'de'
@@ -715,7 +715,7 @@ function drawSceneOnCanvas(
     );
     blogLines.forEach((bl, i) => ctx.fillText(bl, c1x + 24, c1y + 62 + i * 33));
     ctx.font = '500 13px "DM Sans", sans-serif';
-    ctx.fillStyle = '#4c6f59';
+    ctx.fillStyle = '#087D57';
     ctx.fillText(
       locale === 'de' ? 'SEO & AEO optimiert' : 'SEO & AEO ready',
       c1x + 24,
@@ -734,7 +734,7 @@ function drawSceneOnCanvas(
     ctx.restore();
 
     ctx.font = '600 13px "DM Sans", sans-serif';
-    ctx.fillStyle = '#514842';
+    ctx.fillStyle = '#4A5A51';
     ctx.fillText('Google Maps', c2x + 24, c2y + 26);
     ctx.textAlign = 'right';
     ctx.font = '600 18px "IBM Plex Mono", monospace';
@@ -743,7 +743,7 @@ function drawSceneOnCanvas(
 
     ctx.textAlign = 'left';
     ctx.font = '400 16px "DM Sans", sans-serif';
-    ctx.fillStyle = '#514842';
+    ctx.fillStyle = '#4A5A51';
     const gLines = wrapLines(
       ctx,
       locale === 'de'
@@ -756,7 +756,7 @@ function drawSceneOnCanvas(
     ctx.fillStyle = 'rgba(94,81,70,0.14)';
     ctx.fillRect(c2x + 24, c2y + ch - 62, cw - 48, 1);
     ctx.font = '500 13px "DM Sans", sans-serif';
-    ctx.fillStyle = '#70665e';
+    ctx.fillStyle = '#718078';
     ctx.fillText(
       locale === 'de' ? 'KI-Suche (AEO)' : 'AI Answers (AEO)',
       c2x + 24,
@@ -764,7 +764,7 @@ function drawSceneOnCanvas(
     );
     ctx.textAlign = 'right';
     ctx.font = '600 13px "DM Sans", sans-serif';
-    ctx.fillStyle = '#4c6f59';
+    ctx.fillStyle = '#087D57';
     ctx.fillText(locale === 'de' ? 'Aktiv' : 'Active', c2x + cw - 24, c2y + ch - 44);
   }
 
@@ -772,11 +772,11 @@ function drawSceneOnCanvas(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.font = '600 13px "IBM Plex Mono", monospace';
-    ctx.fillStyle = '#665378';
+    ctx.fillStyle = '#087D57';
     ctx.fillText(scene.kicker[locale].toUpperCase(), CANVAS_W / 2, 134);
 
     ctx.font = '600 54px "Cormorant Garamond", Georgia, serif';
-    ctx.fillStyle = '#1f1b19';
+    ctx.fillStyle = '#17251D';
     ctx.fillText(scene.headline[locale], CANVAS_W / 2, 168);
 
     const cardW = 326;
@@ -797,7 +797,7 @@ function drawSceneOnCanvas(
       ctx.shadowColor = isPro ? 'rgba(31,27,25,0.32)' : 'rgba(94,81,70,0.14)';
       ctx.shadowBlur = isPro ? 42 : 24;
       roundRectPath(ctx, x, y, cardW, h, 26);
-      ctx.fillStyle = isPro ? '#1f1b19' : 'rgba(255,255,255,0.92)';
+      ctx.fillStyle = isPro ? '#17251D' : 'rgba(255,255,255,0.92)';
       ctx.fill();
       ctx.restore();
 
@@ -809,22 +809,22 @@ function drawSceneOnCanvas(
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.font = '600 13px "DM Sans", sans-serif';
-      ctx.fillStyle = isPro ? '#d9bc8c' : '#665378';
+      ctx.fillStyle = isPro ? '#FFB020' : '#087D57';
       ctx.fillText(pkg.name.toUpperCase(), x + 28, y + 32);
 
       ctx.font = '600 44px "IBM Plex Mono", monospace';
-      ctx.fillStyle = isPro ? '#fcfaf7' : '#1f1b19';
+      ctx.fillStyle = isPro ? '#FFFFFF' : '#17251D';
       ctx.fillText(formatEur(pkg.priceEur, locale), x + 28, y + 66);
 
-      ctx.font = '400 16px "DM Sans", sans-serif';
-      ctx.fillStyle = isPro ? '#ddd3c7' : '#635952';
+      ctx.font = '400 16px "Inter", sans-serif';
+      ctx.fillStyle = isPro ? '#9BAFA2' : '#4A5A51';
       const subLines = wrapLines(ctx, pkg.subtitle[locale], cardW - 56);
       subLines.slice(0, 3).forEach((sl, si) => {
         ctx.fillText(sl, x + 28, y + 132 + si * 24);
       });
 
-      ctx.font = '600 13px "DM Sans", sans-serif';
-      ctx.fillStyle = isPro ? '#f0dfc2' : '#70665e';
+      ctx.font = '600 13px "Inter", sans-serif';
+      ctx.fillStyle = isPro ? '#B7FF4A' : '#718078';
       ctx.fillText(
         locale === 'de' ? 'Einmalige Implementierung' : 'One-time implementation',
         x + 28,
@@ -837,7 +837,7 @@ function drawSceneOnCanvas(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '600 13px "IBM Plex Mono", monospace';
-    ctx.fillStyle = '#ecd1a7';
+    ctx.fillStyle = '#FFB020';
     ctx.fillText(scene.kicker[locale].toUpperCase(), CANVAS_W / 2, 232);
 
     ctx.font = '600 84px "Cormorant Garamond", Georgia, serif';
@@ -853,10 +853,10 @@ function drawSceneOnCanvas(
 
     // White pill CTA visual
     roundRectPath(ctx, CANVAS_W / 2 - 116, 444, 232, 54, 18);
-    ctx.fillStyle = '#fcfaf7';
+    ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.font = '600 16px "DM Sans", sans-serif';
-    ctx.fillStyle = '#1f1b19';
+    ctx.fillStyle = '#17251D';
     ctx.fillText(locale === 'de' ? 'Demo ansehen  →' : 'View Demo  →', CANVAS_W / 2, 471);
   }
 
@@ -865,7 +865,7 @@ function drawSceneOnCanvas(
   // 4. Subtle top label
   ctx.save();
   ctx.globalAlpha = alpha * 0.9;
-  ctx.fillStyle = scene.id === 'packages' ? '#514842' : 'rgba(255,255,255,0.88)';
+  ctx.fillStyle = scene.id === 'packages' ? '#4A5A51' : 'rgba(255,255,255,0.88)';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.font = '500 13px "DM Sans", sans-serif';
@@ -896,7 +896,7 @@ function drawSceneOnCanvas(
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    ctx.fillStyle = '#fcfaf7';
+    ctx.fillStyle = '#FFFFFF';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     subLines.forEach((line, i) => {
@@ -1085,7 +1085,7 @@ export async function exportPromoVideo(params: {
     const current = timeline[activeIdx];
     const localTime = Math.max(0, elapsedSec - current.startSec);
 
-    ctx.fillStyle = '#181412';
+    ctx.fillStyle = '#080D0B';
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
     // If within transition window, draw previous scene fading out underneath
@@ -1136,8 +1136,8 @@ export async function exportPromoVideo(params: {
     ctx.fillStyle = 'rgba(255,255,255,0.2)';
     ctx.fillRect(0, CANVAS_H - 5, CANVAS_W, 5);
     const barGrad = ctx.createLinearGradient(0, 0, CANVAS_W, 0);
-    barGrad.addColorStop(0, '#b89dc9');
-    barGrad.addColorStop(1, '#dfbd86');
+    barGrad.addColorStop(0, '#20D995');
+    barGrad.addColorStop(1, '#FFB020');
     ctx.fillStyle = barGrad;
     ctx.fillRect(0, CANVAS_H - 5, CANVAS_W * overall, 5);
 

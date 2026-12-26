@@ -31,7 +31,7 @@ import {
   SectionHeader,
 } from '../common/UI';
 
-const COLORS = ['#8a799a', '#b8986b', '#b8848c', '#6b8273', '#9a8a78', '#7d869b', '#a88a80'];
+const COLORS = ['#20D995', '#FFB020', '#B7FF4A', '#4FD1C5', '#A78BFA', '#0F766E', '#D99A18'];
 
 export const CashflowModule: React.FC = () => {
   const { data, language, t, theme, addPayment, addExpense, deleteExpense } = useSalon();
@@ -177,14 +177,14 @@ export const CashflowModule: React.FC = () => {
     setEntryForm({ title: '', amount: 0, category: 'supplies', method: 'card', vendor: '', date: today });
   };
 
-  const axisColor = theme === 'dark' ? '#9b9187' : '#786f67';
-  const gridColor = theme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(120,106,94,0.12)';
+  const axisColor = theme === 'dark' ? '#9BAFA2' : '#718078';
+  const gridColor = theme === 'dark' ? 'rgba(41,68,56,0.45)' : 'rgba(23,37,29,0.09)';
   const tooltipStyle = {
-    backgroundColor: theme === 'dark' ? '#26211f' : '#fffcf8',
-    borderColor: theme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(120,106,94,0.2)',
+    backgroundColor: theme === 'dark' ? '#101B16' : '#FFFFFF',
+    borderColor: theme === 'dark' ? '#294438' : '#DFE8DF',
     borderRadius: '12px',
     fontSize: '12px',
-    color: theme === 'dark' ? '#f3eee8' : '#231f1d',
+    color: theme === 'dark' ? '#F4F7F3' : '#17251D',
   };
 
   const filteredPayments = useMemo(
@@ -238,26 +238,26 @@ export const CashflowModule: React.FC = () => {
       {/* Financial Summary KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <GlassCard className="p-5">
-          <p className="text-xs text-[#786f67] dark:text-[#9b9187]">{t.cashflow.totalRevenue}</p>
-          <p className="font-mono-num text-2xl sm:text-[26px] font-medium text-[#231f1d] dark:text-[#f3eee8] mt-1.5">
+          <p className="text-xs text-[#718078] dark:text-[#9BAFA2]">{t.cashflow.totalRevenue}</p>
+          <p className="font-mono-num text-2xl sm:text-[26px] font-medium text-[#17251D] dark:text-[#F4F7F3] mt-1.5">
             {formatCurrency(totals.revenue, language)}
           </p>
         </GlassCard>
         <GlassCard className="p-5">
-          <p className="text-xs text-[#786f67] dark:text-[#9b9187]">{t.cashflow.totalExpenses}</p>
-          <p className="font-mono-num text-2xl sm:text-[26px] font-medium text-[#8d5a62] dark:text-[#dfb0b7] mt-1.5">
+          <p className="text-xs text-[#718078] dark:text-[#9BAFA2]">{t.cashflow.totalExpenses}</p>
+          <p className="font-mono-num text-2xl sm:text-[26px] font-medium text-[#0F615B] dark:text-[#4FD1C5] mt-1.5">
             {formatCurrency(totals.expenses, language)}
           </p>
         </GlassCard>
         <GlassCard className="p-5">
-          <p className="text-xs text-[#786f67] dark:text-[#9b9187]">{t.cashflow.netCashflow}</p>
-          <p className="font-mono-num text-2xl sm:text-[26px] font-medium text-[#4e6d59] dark:text-[#98bda6] mt-1.5">
+          <p className="text-xs text-[#718078] dark:text-[#9BAFA2]">{t.cashflow.netCashflow}</p>
+          <p className="font-mono-num text-2xl sm:text-[26px] font-medium text-[#4D7A22] dark:text-[#B7FF4A] mt-1.5">
             {formatCurrency(totals.net, language)}
           </p>
         </GlassCard>
         <GlassCard className="p-5">
-          <p className="text-xs text-[#786f67] dark:text-[#9b9187]">{t.cashflow.pendingPayments}</p>
-          <p className="font-mono-num text-2xl sm:text-[26px] font-medium text-[#8c6e42] dark:text-[#e0c496] mt-1.5">
+          <p className="text-xs text-[#718078] dark:text-[#9BAFA2]">{t.cashflow.pendingPayments}</p>
+          <p className="font-mono-num text-2xl sm:text-[26px] font-medium text-[#9A6B0A] dark:text-[#FFB020] mt-1.5">
             {formatCurrency(totals.pending, language)}
           </p>
         </GlassCard>
@@ -272,8 +272,8 @@ export const CashflowModule: React.FC = () => {
               onClick={() => setTab(tb)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
                 tab === tb
-                  ? 'bg-white dark:bg-[#3a3430] text-[#231f1d] dark:text-[#f3eee8] shadow-xs'
-                  : 'text-[#786f67] dark:text-[#9b9187]'
+                  ? 'bg-white dark:bg-[#17271F] text-[#17251D] dark:text-[#F4F7F3] shadow-xs'
+                  : 'text-[#718078] dark:text-[#9BAFA2]'
               }`}
             >
               {t.cashflow.tabs[tb]}
@@ -292,7 +292,7 @@ export const CashflowModule: React.FC = () => {
       {tab === 'overview' && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
           <GlassCard className="xl:col-span-8 p-6">
-            <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8] mb-4">
+            <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3] mb-4">
               {t.cashflow.profitOverview}
             </h2>
             <div className="h-[250px] w-full">
@@ -302,15 +302,15 @@ export const CashflowModule: React.FC = () => {
                   <XAxis dataKey="label" tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => `€${v}`} />
                   <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => formatCurrency(Number(v), language)} />
-                  <Bar dataKey="revenue" name={t.cashflow.totalRevenue} fill="#6b8273" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="expenses" name={t.cashflow.totalExpenses} fill="#b8848c" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="revenue" name={t.cashflow.totalRevenue} fill="#6A9D35" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="expenses" name={t.cashflow.totalExpenses} fill="#0F766E" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </GlassCard>
 
           <GlassCard className="xl:col-span-4 p-6">
-            <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8] mb-3">
+            <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3] mb-3">
               {t.cashflow.expenseBreakdown}
             </h2>
             <div className="h-[170px] w-full">
@@ -328,11 +328,11 @@ export const CashflowModule: React.FC = () => {
             <div className="space-y-1.5 mt-2">
               {expenseBreakdown.slice(0, 5).map((item, idx) => (
                 <div key={item.name} className="flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-2 text-[#5c534c] dark:text-[#c9bfb5] truncate">
+                  <span className="flex items-center gap-2 text-[#4A5A51] dark:text-[#9BAFA2] truncate">
                     <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: COLORS[idx % COLORS.length] }} />
                     {item.name}
                   </span>
-                  <span className="font-mono-num text-[#231f1d] dark:text-[#f3eee8]">
+                  <span className="font-mono-num text-[#17251D] dark:text-[#F4F7F3]">
                     {formatCurrency(item.value, language)}
                   </span>
                 </div>
@@ -341,7 +341,7 @@ export const CashflowModule: React.FC = () => {
           </GlassCard>
 
           <GlassCard className="xl:col-span-6 p-6">
-            <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8] mb-4">
+            <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3] mb-4">
               {t.cashflow.revenueByPro}
             </h2>
             <div className="h-[220px] w-full">
@@ -351,14 +351,14 @@ export const CashflowModule: React.FC = () => {
                   <XAxis type="number" tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => `€${v}`} />
                   <YAxis dataKey="name" type="category" width={72} tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => formatCurrency(Number(v), language)} />
-                  <Bar dataKey="value" fill="#8a799a" radius={[0, 8, 8, 0]} barSize={18} />
+                  <Bar dataKey="value" fill="#20D995" radius={[0, 8, 8, 0]} barSize={18} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </GlassCard>
 
           <GlassCard className="xl:col-span-6 p-6">
-            <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8] mb-4">
+            <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3] mb-4">
               {t.cashflow.revenueByService}
             </h2>
             <div className="h-[220px] w-full">
@@ -368,7 +368,7 @@ export const CashflowModule: React.FC = () => {
                   <XAxis dataKey="name" tick={{ fill: axisColor, fontSize: 10 }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => `€${v}`} />
                   <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => formatCurrency(Number(v), language)} />
-                  <Bar dataKey="value" fill="#b8986b" radius={[8, 8, 0, 0]} barSize={28} />
+                  <Bar dataKey="value" fill="#D99A18" radius={[8, 8, 0, 0]} barSize={28} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -379,14 +379,14 @@ export const CashflowModule: React.FC = () => {
       {/* Daily Cash Register */}
       {tab === 'register' && (
         <GlassCard className="p-6 max-w-2xl">
-          <h2 className="font-display text-2xl font-semibold text-[#231f1d] dark:text-[#f3eee8] mb-1">
+          <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3] mb-1">
             {t.cashflow.dailyRegisterTitle}
           </h2>
-          <p className="text-xs text-[#786f67] dark:text-[#9b9187] mb-6">
+          <p className="text-xs text-[#718078] dark:text-[#9BAFA2] mb-6">
             {formatDate(today, language, 'long')} · {registerToday.count}{' '}
             {language === 'de' ? 'Buchungen' : 'entries'}
           </p>
-          <div className="divide-y divide-[#786a5e]/12 dark:divide-white/8 text-sm">
+          <div className="divide-y divide-[#294438]/12 dark:divide-white/8 text-sm">
             {[
               [t.cashflow.cashTotal, registerToday.cash],
               [t.cashflow.cardTotal, registerToday.card],
@@ -395,15 +395,15 @@ export const CashflowModule: React.FC = () => {
               [t.cashflow.discountsTotal, registerToday.discounts],
             ].map(([label, val]) => (
               <div key={String(label)} className="py-3.5 flex items-center justify-between">
-                <span className="text-[#5c534c] dark:text-[#c9bfb5]">{label}</span>
-                <span className="font-mono-num font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                <span className="text-[#4A5A51] dark:text-[#9BAFA2]">{label}</span>
+                <span className="font-mono-num font-medium text-[#17251D] dark:text-[#F4F7F3]">
                   {formatCurrency(Number(val), language)}
                 </span>
               </div>
             ))}
             <div className="pt-4 mt-1 flex items-center justify-between text-base font-semibold">
-              <span className="text-[#231f1d] dark:text-[#f3eee8]">{t.common.total}</span>
-              <span className="font-mono-num text-[#4e6d59] dark:text-[#98bda6]">
+              <span className="text-[#17251D] dark:text-[#F4F7F3]">{t.common.total}</span>
+              <span className="font-mono-num text-[#4D7A22] dark:text-[#B7FF4A]">
                 {formatCurrency(
                   registerToday.cash +
                     registerToday.card +
@@ -428,8 +428,8 @@ export const CashflowModule: React.FC = () => {
                 onClick={() => setMethodFilter(m)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap ${
                   methodFilter === m
-                    ? 'bg-[#2d2622] text-[#faf6f0] dark:bg-[#d3b88f] dark:text-[#1b1715]'
-                    : 'glass-subtle text-[#5c534c] dark:text-[#c9bfb5]'
+                    ? 'bg-[#101B16] text-[#F4F7F3] dark:bg-[#FFB020] dark:text-[#080D0B]'
+                    : 'glass-subtle text-[#4A5A51] dark:text-[#9BAFA2]'
                 }`}
               >
                 {m === 'all' ? t.common.all : t.status.method[m]}
@@ -440,30 +440,30 @@ export const CashflowModule: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#786a5e]/12 dark:border-white/8 text-[#786f67] dark:text-[#9b9187]">
+                  <tr className="border-b border-[#294438]/12 dark:border-white/8 text-[#718078] dark:text-[#9BAFA2]">
                     <th className="py-3 px-4 font-medium">{t.common.date}</th>
                     <th className="py-3 px-4 font-medium">{t.cashflow.description}</th>
                     <th className="py-3 px-4 font-medium">{t.cashflow.paymentMethod}</th>
                     <th className="py-3 px-4 font-medium text-right">{t.cashflow.amount}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#786a5e]/10 dark:divide-white/[0.06]">
+                <tbody className="divide-y divide-[#294438]/10 dark:divide-white/[0.06]">
                   {filteredPayments.slice(0, 40).map((p) => (
                     <tr key={p.id} className="hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
-                      <td className="py-3 px-4 font-mono-num text-[#786f67] dark:text-[#9b9187] whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono-num text-[#718078] dark:text-[#9BAFA2] whitespace-nowrap">
                         {formatDate(p.date, language, 'medium')} · {p.time}
                       </td>
-                      <td className="py-3 px-4 text-[#231f1d] dark:text-[#f3eee8]">
+                      <td className="py-3 px-4 text-[#17251D] dark:text-[#F4F7F3]">
                         {language === 'de' ? p.descriptionDe : p.descriptionEn}
                       </td>
-                      <td className="py-3 px-4 text-[#5c534c] dark:text-[#c9bfb5] whitespace-nowrap">
+                      <td className="py-3 px-4 text-[#4A5A51] dark:text-[#9BAFA2] whitespace-nowrap">
                         {t.status.method[p.method]}
                       </td>
                       <td
                         className={`py-3 px-4 text-right font-mono-num font-medium whitespace-nowrap ${
                           p.type === 'refund'
-                            ? 'text-[#9e4747] dark:text-[#e59898]'
-                            : 'text-[#4e6d59] dark:text-[#98bda6]'
+                            ? 'text-[#B4434B] dark:text-[#E06C75]'
+                            : 'text-[#4D7A22] dark:text-[#B7FF4A]'
                         }`}
                       >
                         {p.type === 'refund' ? '-' : '+'}
@@ -495,7 +495,7 @@ export const CashflowModule: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#786a5e]/12 dark:border-white/8 text-[#786f67] dark:text-[#9b9187]">
+                <tr className="border-b border-[#294438]/12 dark:border-white/8 text-[#718078] dark:text-[#9BAFA2]">
                   <th className="py-3 px-4 font-medium">{t.common.date}</th>
                   <th className="py-3 px-4 font-medium">{t.cashflow.description}</th>
                   <th className="py-3 px-4 font-medium">{t.services.category}</th>
@@ -504,29 +504,29 @@ export const CashflowModule: React.FC = () => {
                   <th className="py-3 px-4 w-10" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#786a5e]/10 dark:divide-white/[0.06]">
+              <tbody className="divide-y divide-[#294438]/10 dark:divide-white/[0.06]">
                 {data.expenses
                   .slice()
                   .sort((a, b) => b.date.localeCompare(a.date))
                   .map((e) => (
                     <tr key={e.id} className="hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
-                      <td className="py-3 px-4 font-mono-num text-[#786f67] dark:text-[#9b9187] whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono-num text-[#718078] dark:text-[#9BAFA2] whitespace-nowrap">
                         {formatDate(e.date, language, 'medium')}
                       </td>
-                      <td className="py-3 px-4 font-medium text-[#231f1d] dark:text-[#f3eee8]">
+                      <td className="py-3 px-4 font-medium text-[#17251D] dark:text-[#F4F7F3]">
                         {language === 'de' ? e.titleDe : e.titleEn}
                       </td>
-                      <td className="py-3 px-4 text-[#5c534c] dark:text-[#c9bfb5] whitespace-nowrap">
+                      <td className="py-3 px-4 text-[#4A5A51] dark:text-[#9BAFA2] whitespace-nowrap">
                         {t.status.expenseCategory[e.category]}
                       </td>
-                      <td className="py-3 px-4 text-[#786f67] dark:text-[#9b9187]">{e.vendor}</td>
-                      <td className="py-3 px-4 text-right font-mono-num font-medium text-[#9e4747] dark:text-[#e59898] whitespace-nowrap">
+                      <td className="py-3 px-4 text-[#718078] dark:text-[#9BAFA2]">{e.vendor}</td>
+                      <td className="py-3 px-4 text-right font-mono-num font-medium text-[#B4434B] dark:text-[#E06C75] whitespace-nowrap">
                         -{formatCurrency(e.amount, language)}
                       </td>
                       <td className="py-3 px-4 text-right">
                         <button
                           onClick={() => deleteExpense(e.id)}
-                          className="p-1.5 rounded-lg text-[#968c83] hover:text-[#a94d4d] hover:bg-[#a94d4d]/10"
+                          className="p-1.5 rounded-lg text-[#718078] dark:text-[#9BAFA2] hover:text-[#B4434B] hover:bg-[#B4434B]/10"
                           aria-label={t.common.delete}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -566,7 +566,7 @@ export const CashflowModule: React.FC = () => {
       >
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+            <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
               {t.cashflow.description}
             </label>
             <input
@@ -577,7 +577,7 @@ export const CashflowModule: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.cashflow.amount}
               </label>
               <input
@@ -591,7 +591,7 @@ export const CashflowModule: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.common.date}
               </label>
               <input
@@ -604,7 +604,7 @@ export const CashflowModule: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.cashflow.paymentMethod}
               </label>
               <select
@@ -623,7 +623,7 @@ export const CashflowModule: React.FC = () => {
             </div>
             {modalType === 'expense' && (
               <div>
-                <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+                <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                   {t.services.category}
                 </label>
                 <select
@@ -644,7 +644,7 @@ export const CashflowModule: React.FC = () => {
           </div>
           {modalType === 'expense' && (
             <div>
-              <label className="block text-xs font-medium text-[#5c534c] dark:text-[#c9bfb5] mb-1.5">
+              <label className="block text-xs font-medium text-[#4A5A51] dark:text-[#9BAFA2] mb-1.5">
                 {t.cashflow.vendor}
               </label>
               <input
