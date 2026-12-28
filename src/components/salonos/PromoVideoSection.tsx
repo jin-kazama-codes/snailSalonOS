@@ -701,6 +701,16 @@ export const PromoVideoSection: React.FC<PromoVideoSectionProps> = ({
         onLoadedMetadata={handleAudioLoadedMeta}
         onTimeUpdate={handleAudioTimeUpdate}
         onEnded={handleAudioEnded}
+        onError={() => {
+          if (silentMode || status !== 'playing') return;
+          setIsLoadingAudio(false);
+          setAudioError(
+            locale === 'de'
+              ? 'Audio konnte nicht abgespielt werden. Bitte erneut versuchen oder ohne Ton ansehen.'
+              : 'Audio could not be played. Please retry or watch silently.'
+          );
+          setStatus('paused');
+        }}
         preload="auto"
       />
 

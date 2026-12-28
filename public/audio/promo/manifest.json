@@ -54,5 +54,61 @@
     "voice": "Zephyr",
     "text": "Your salon. Your business. Powered by AI. Explore the interactive SalonOS demo today.",
     "updatedAt": "2026-12-26T16:34:16.742Z"
+  },
+  "de:intro": {
+    "file": "de-intro.wav",
+    "digest": "9c3473d1b314c08a67a2",
+    "mimeType": "audio/wav",
+    "voice": "Kore",
+    "text": "Entdecken Sie SalonOS. Das ruhige, intelligente Betriebssystem für moderne Friseursalons, Kosmetikstudios und Wellness-Oasen.",
+    "updatedAt": "2026-12-28T11:01:37.832Z"
+  },
+  "de:operations": {
+    "file": "de-operations.wav",
+    "digest": "116a51f635ea8c17ebb1",
+    "mimeType": "audio/wav",
+    "voice": "Kore",
+    "text": "Steuern Sie Buchungen, Team-Kalender, Arbeitsplätze und den täglichen Cashflow an einem übersichtlichen Ort – gemacht für entspannte Salontage.",
+    "updatedAt": "2026-12-28T11:01:40.958Z"
+  },
+  "de:booking": {
+    "file": "de-booking.wav",
+    "digest": "9af464f98c568c10c5d2",
+    "mimeType": "audio/wav",
+    "voice": "Kore",
+    "text": "Verwandeln Sie Besucher in Stammgäste – mit Ihrer eigenen Salon-Website, Online-Buchung rund um die Uhr und schneller Bezahlung.",
+    "updatedAt": "2026-12-28T11:01:44.287Z"
+  },
+  "de:agents": {
+    "file": "de-agents.wav",
+    "digest": "17877401a56216a76416",
+    "mimeType": "audio/wav",
+    "voice": "Kore",
+    "text": "Sieben spezialisierte KI-Agenten arbeiten leise im Hintergrund: Sie senden Erinnerungen, pflegen WhatsApp-Follow-ups, synchronisieren Kalender und beantworten Fragen.",
+    "updatedAt": "2026-12-28T11:02:02.479Z"
+  },
+  "de:growth": {
+    "file": "de-growth.wav",
+    "digest": "56dba4f1d5a5cf26ad2b",
+    "mimeType": "audio/wav",
+    "voice": "Kore",
+    "text": "Bleiben Sie mühelos auffindbar – mit automatisierten Fachartikeln, starker Google-Maps-Präsenz und Sichtbarkeit für die KI-Suche.",
+    "updatedAt": "2026-12-28T11:02:05.709Z"
+  },
+  "de:packages": {
+    "file": "de-packages.wav",
+    "digest": "83796605611e88da51c8",
+    "mimeType": "audio/wav",
+    "voice": "Kore",
+    "text": "Wählen Sie aus drei transparenten Einmal-Paketen – Starter, Growth oder Professional – durchgehend auf Deutsch und Englisch.",
+    "updatedAt": "2026-12-28T11:02:16.871Z"
+  },
+  "de:outro": {
+    "file": "de-outro.wav",
+    "digest": "e2b785c8d4cc1d1fef8c",
+    "mimeType": "audio/wav",
+    "voice": "Kore",
+    "text": "Ihr Salon. Ihr Geschäft. Angetrieben von KI. Entdecken Sie noch heute die interaktive SalonOS-Demo.",
+    "updatedAt": "2026-12-28T11:02:19.587Z"
   }
 }

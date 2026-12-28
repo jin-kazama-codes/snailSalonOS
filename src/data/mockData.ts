@@ -102,6 +102,7 @@ export function createInitialSalonData(): SalonDataState {
       bioEn: 'Specializing in precision dry cuts, architectural shapes, and effortless European styling.',
       rating: 4.9,
       yearsExperience: 11,
+      commissionRate: 42,
     },
     {
       id: 'pro-2',
@@ -120,6 +121,7 @@ export function createInitialSalonData(): SalonDataState {
       bioEn: 'Known for lived-in balayage blends and luminous glossy natural tones.',
       rating: 5.0,
       yearsExperience: 9,
+      commissionRate: 40,
     },
     {
       id: 'pro-3',
@@ -138,6 +140,7 @@ export function createInitialSalonData(): SalonDataState {
       bioEn: 'Refined eye for modern bobs, soft texture, and editorial event styling.',
       rating: 4.8,
       yearsExperience: 7,
+      commissionRate: 36,
     },
     {
       id: 'pro-4',
@@ -156,6 +159,7 @@ export function createInitialSalonData(): SalonDataState {
       bioEn: 'Master of luminous cool blondes and restorative bond-building rituals.',
       rating: 4.9,
       yearsExperience: 8,
+      commissionRate: 40,
     },
     {
       id: 'pro-5',
@@ -174,6 +178,7 @@ export function createInitialSalonData(): SalonDataState {
       bioEn: 'Blends classic craft with modern, effortless cuts.',
       rating: 4.8,
       yearsExperience: 10,
+      commissionRate: 38,
     },
     {
       id: 'pro-6',
@@ -192,6 +197,7 @@ export function createInitialSalonData(): SalonDataState {
       bioEn: 'Holistic skincare focused on barrier repair, hydra-glow, and lymphatic sculpting.',
       rating: 5.0,
       yearsExperience: 12,
+      commissionRate: 45,
     },
     {
       id: 'pro-7',
@@ -210,6 +216,7 @@ export function createInitialSalonData(): SalonDataState {
       bioEn: 'Aromatherapy, deep relaxation, and restorative neck and shoulder therapy.',
       rating: 4.9,
       yearsExperience: 8,
+      commissionRate: 38,
     },
     {
       id: 'pro-8',
@@ -228,6 +235,7 @@ export function createInitialSalonData(): SalonDataState {
       bioEn: 'Minimalist gel manicures, botanical pedicures, and natural brow lifting.',
       rating: 4.9,
       yearsExperience: 6,
+      commissionRate: 35,
     },
   ];
 

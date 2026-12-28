@@ -106,6 +106,7 @@ export interface Professional {
   bioEn: string;
   rating: number;
   yearsExperience: number;
+  commissionRate?: number; // percentage 0..100
 }
 
 export interface Workstation {

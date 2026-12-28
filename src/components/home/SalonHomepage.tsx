@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   Calendar,
   Check,
@@ -222,6 +223,7 @@ export const SalonHomepage: React.FC = () => {
     setLanguage,
     user,
     setPublicScreen,
+    previewHome,
     setPreviewHome,
     setAppSurface,
     showToast,
@@ -427,11 +429,34 @@ export const SalonHomepage: React.FC = () => {
     };
   };
 
+  const showPreviewBanner = Boolean(user && previewHome);
+
   return (
     <div className="salon-editorial-site min-h-screen flex flex-col selection:bg-[#D8C7B4]/60 selection:text-[#252522] pb-20 md:pb-0">
+      {/* Subtle Editorial CRM Return Strip (shown when previewing from CRM) */}
+      {showPreviewBanner && (
+        <div className="fixed top-0 inset-x-0 z-50 h-9 bg-[#252522] text-[#FAF9F6] border-b border-[#A58A6A]/35">
+          <div className="max-w-[1440px] mx-auto h-full px-4 sm:px-8 lg:px-12 flex items-center justify-between gap-3 text-[11px] sm:text-xs">
+            <span className="truncate text-[#EAE6DF]">
+              {isDe
+                ? `Website-Vorschau · Angemeldet als ${user?.name || 'Admin'}`
+                : `Website Preview · Signed in as ${user?.name || 'Admin'}`}
+            </span>
+            <button
+              type="button"
+              onClick={handleEnterCrm}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF9F6] text-[#252522] hover:bg-[#EAE6DF] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <ArrowLeft className="w-3 h-3" />
+              <span>{isDe ? 'Zurück zum CRM' : 'Back to CRM'}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* A. Minimal Sticky Editorial Navigation */}
       <header
-        className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
+        className={`fixed ${showPreviewBanner ? 'top-9' : 'top-0'} inset-x-0 z-40 transition-all duration-300 ${
           scrolled
             ? 'bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#EAE6DF] shadow-[0_6px_28px_-18px_rgba(37,37,34,0.18)]'
             : 'bg-[#FAF9F6]/88 backdrop-blur-sm border-b border-[#EAE6DF]/70'
@@ -485,6 +510,17 @@ export const SalonHomepage: React.FC = () => {
               ))}
             </div>
 
+            {user && !showPreviewBanner && (
+              <button
+                type="button"
+                onClick={handleEnterCrm}
+                className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#D8C7B4] bg-[#FFFFFF] text-[#252522] hover:bg-[#F1EEE8] text-[12px] font-medium transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>{isDe ? 'Zum CRM' : 'Back to CRM'}</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => openBooking()}
@@ -529,11 +565,30 @@ export const SalonHomepage: React.FC = () => {
             >
               {isDe ? 'Termin buchen' : 'Book Appointment'}
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                handleEnterCrm();
+              }}
+              className="w-full py-2.5 rounded-full border border-[#D8C7B4] bg-[#FFFFFF] text-[#252522] text-sm font-medium inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              {user ? <ArrowLeft className="w-4 h-4" /> : <Lock className="w-3.5 h-3.5" />}
+              <span>
+                {user
+                  ? isDe
+                    ? 'Zurück zum CRM'
+                    : 'Back to CRM'
+                  : isDe
+                    ? 'Team-Login / CRM'
+                    : 'Team Login / CRM'}
+              </span>
+            </button>
           </div>
         )}
       </header>
 
-      <main className="flex-1 pt-[76px]">
+      <main className={`flex-1 ${showPreviewBanner ? 'pt-[112px]' : 'pt-[76px]'}`}>
         {/* B. Full-Width Editorial Hero Section */}
         <section className="relative w-full min-h-[78vh] sm:min-h-[82vh] flex items-center justify-center overflow-hidden bg-[#252522]">
           <img
