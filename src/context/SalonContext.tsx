@@ -10,6 +10,8 @@ import {
   ExpenseRecord,
   InventoryMovement,
   InventoryProduct,
+  JobApplication,
+  JobVacancy,
   Language,
   NavRoute,
   NotificationItem,
@@ -124,6 +126,10 @@ interface SalonContextValue {
   startBreakProfessional: (proId: string, timeOverride?: string) => void;
   endBreakProfessional: (proId: string, timeOverride?: string) => void;
   upsertAttendanceRecord: (record: Omit<AttendanceRecord, 'id'> & { id?: string }) => void;
+  addVacancy: (v: Omit<JobVacancy, 'id' | 'postedAt' | 'applicantCount'>) => JobVacancy | null;
+  updateVacancy: (id: string, updates: Partial<JobVacancy>) => void;
+  deleteVacancy: (id: string) => void;
+  submitJobApplication: (app: Omit<JobApplication, 'id' | 'submittedAt'>) => void;
   addWorkstation: (ws: Omit<Workstation, 'id'>) => Workstation;
   updateWorkstation: (id: string, updates: Partial<Workstation>) => void;
   deleteWorkstation: (id: string) => void;
@@ -980,6 +986,79 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showToast(t.common.updatedSuccess, 'success');
   };
 
+  const addVacancy = (
+    v: Omit<JobVacancy, 'id' | 'postedAt' | 'applicantCount'>
+  ): JobVacancy | null => {
+    if (data.activePlan !== 'professional') {
+      showToast(
+        language === 'de'
+          ? 'Stellenanzeigen sind im Professional-Paket enthalten.'
+          : 'Jobs & Vacancies is included in the Professional package.',
+        'warning'
+      );
+      return null;
+    }
+    const resolvedBranchId =
+      v.branchId ||
+      (selectedBranchId !== 'all' ? selectedBranchId : getMainBranchId(data.branches));
+    const created: JobVacancy = {
+      ...v,
+      branchId: resolvedBranchId,
+      id: `job-${Date.now()}`,
+      postedAt: getTodayISO(),
+      applicantCount: 0,
+    };
+    setData((prev) => ({
+      ...prev,
+      vacancies: [created, ...(prev.vacancies || [])],
+    }));
+    showToast(
+      language === 'de'
+        ? `Stelle „${created.titleDe}“ veröffentlicht`
+        : `Vacancy “${created.titleEn}” created`,
+      'success'
+    );
+    return created;
+  };
+
+  const updateVacancy = (id: string, updates: Partial<JobVacancy>) => {
+    setData((prev) => ({
+      ...prev,
+      vacancies: (prev.vacancies || []).map((v) => (v.id === id ? { ...v, ...updates } : v)),
+    }));
+    showToast(t.common.updatedSuccess, 'success');
+  };
+
+  const deleteVacancy = (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      vacancies: (prev.vacancies || []).filter((v) => v.id !== id),
+      jobApplications: (prev.jobApplications || []).filter((a) => a.jobId !== id),
+    }));
+    showToast(t.common.deletedSuccess, 'info');
+  };
+
+  const submitJobApplication = (app: Omit<JobApplication, 'id' | 'submittedAt'>) => {
+    const created: JobApplication = {
+      ...app,
+      id: `app-${Date.now()}`,
+      submittedAt: new Date().toISOString(),
+    };
+    setData((prev) => ({
+      ...prev,
+      jobApplications: [created, ...(prev.jobApplications || [])],
+      vacancies: (prev.vacancies || []).map((v) =>
+        v.id === app.jobId ? { ...v, applicantCount: (v.applicantCount || 0) + 1 } : v
+      ),
+    }));
+    showToast(
+      language === 'de'
+        ? 'Vielen Dank! Ihre Bewerbung wurde erfolgreich übermittelt.'
+        : 'Thank you! Your application has been received.',
+      'success'
+    );
+  };
+
   const addWorkstation = (ws: Omit<Workstation, 'id'>): Workstation => {
     const resolvedBranchId =
       ws.branchId ||
@@ -1525,6 +1604,10 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         startBreakProfessional,
         endBreakProfessional,
         upsertAttendanceRecord,
+        addVacancy,
+        updateVacancy,
+        deleteVacancy,
+        submitJobApplication,
         addWorkstation,
         updateWorkstation,
         deleteWorkstation,

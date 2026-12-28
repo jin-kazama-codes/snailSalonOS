@@ -1,5 +1,7 @@
 import {
   AttendanceRecord,
+  JobApplication,
+  JobVacancy,
   PLAN_BRANCH_LIMITS,
   PlanTier,
   SalaryType,
@@ -286,6 +288,168 @@ export function createSeedAttendance(
   return records;
 }
 
+export function createSeedVacancies(branches: SalonBranch[]): JobVacancy[] {
+  const today = getTodayISO();
+  const b1 = branches[0]?.id || 'branch-1';
+  const b2 = branches[1]?.id || b1;
+  const b3 = branches[2]?.id || b1;
+
+  return [
+    {
+      id: 'job-1',
+      titleDe: 'Senior Colorist / Balayage-Spezialist (m/w/d)',
+      titleEn: 'Senior Colourist / Balayage Specialist',
+      departmentDe: 'Haar & Coloration',
+      departmentEn: 'Hair & Colour',
+      branchId: b1,
+      employmentType: 'full_time',
+      salaryRangeDe: '3.400 – 4.200 € / Monat + Provision',
+      salaryRangeEn: '£36,000 – £44,000 / year + commission',
+      descriptionDe:
+        'Für unseren Hauptsalon an der Maximilianstraße suchen wir eine leidenschaftliche Farbexpertin bzw. einen Farbexperten mit Auge für weiche Übergänge, Glossings und gesunde Haarstruktur.',
+      descriptionEn:
+        'Join our flagship Burford house to craft soft, lived-in balayage, bespoke glossing, and restorative colour rituals in a calm, sunlit setting.',
+      requirementsDe: [
+        'Mindestens 4 Jahre Berufserfahrung in Balayage & Blond-Techniken',
+        'Sicheres Beratungsgespür und gepflegtes Auftreten',
+        'Teamgeist sowie Freude an regelmäßigen Masterclasses',
+      ],
+      requirementsEn: [
+        '4+ years experience in freehand balayage & dimensional colour',
+        'Warm, unhurried consultation style',
+        'Passion for continuing education and botanical hair care',
+      ],
+      status: 'open',
+      postedAt: addDaysISO(today, -6),
+      applicantCount: 2,
+      featured: true,
+    },
+    {
+      id: 'job-2',
+      titleDe: 'Stylist/in für Schnitt & Braut-Styling (m/w/d)',
+      titleEn: 'Salon Stylist — Cuts & Bridal',
+      departmentDe: 'Styling & Events',
+      departmentEn: 'Styling & Bridal',
+      branchId: b2,
+      employmentType: 'part_time',
+      salaryRangeDe: '22 – 26 € / Std. + Trinkgeld & Bonus',
+      salaryRangeEn: '£18 – £22 / hour + tips & bonus',
+      descriptionDe:
+        'Unterstützen Sie unser Team in Schwabing an 3–4 Tagen pro Woche mit präzisen Damen- und Herrenschnitten sowie zeitlosen Braut- und Event-Stylings.',
+      descriptionEn:
+        'Support our Stow-on-the-Wold salon 3–4 days a week delivering effortless tailored cuts, signature blowouts, and timeless countryside bridal styling.',
+      requirementsDe: [
+        'Abgeschlossene Friseurausbildung oder gleichwertige Erfahrung',
+        'Gefühl für moderne Trocken- und Stufenschnitte',
+        'Flexibilität an ausgewählten Samstagen',
+      ],
+      requirementsEn: [
+        'NVQ Level 3 or equivalent salon experience',
+        'Confidence with precision cuts and soft bridal waves',
+        'Availability for selected Saturday bookings',
+      ],
+      status: 'open',
+      postedAt: addDaysISO(today, -11),
+      applicantCount: 1,
+      featured: false,
+    },
+    {
+      id: 'job-3',
+      titleDe: 'Kosmetiker/in & Spa-Therapeut/in (m/w/d)',
+      titleEn: 'Botanical Facialist & Spa Therapist',
+      departmentDe: 'Spa & Hautpflege',
+      departmentEn: 'Spa & Skincare',
+      branchId: b3,
+      employmentType: 'full_time',
+      salaryRangeDe: '3.000 – 3.500 € / Monat + Bonus',
+      salaryRangeEn: '£29,000 – £34,000 / year + bonus',
+      descriptionDe:
+        'Leiten Sie entspannende Gesichtsbehandlungen, Gua-Sha-Rituale und Aromatherapie-Massagen in unserer ruhigen Spa-Suite im Glockenbachviertel.',
+      descriptionEn:
+        'Lead restorative facials, lymphatic gua sha rituals, and aromatherapy treatments inside our peaceful Chipping Norton garden spa suite.',
+      requirementsDe: [
+        'Ausbildung in Kosmetik, Dermatologie-Assistenz oder Spa-Therapie',
+        'Erfahrung mit empfindlicher Haut und botanischen Wirkstoffen',
+        'Ruhige, achtsame Arbeitsweise',
+      ],
+      requirementsEn: [
+        'CIDESCO, CIBTAC, or Level 3/4 beauty therapy qualification',
+        'Experience with sensitive skin and botanical formulations',
+        'Calm, attentive guest presence',
+      ],
+      status: 'open',
+      postedAt: addDaysISO(today, -4),
+      applicantCount: 0,
+      featured: true,
+    },
+    {
+      id: 'job-4',
+      titleDe: 'Auszubildende/r im Friseurhandwerk (m/w/d)',
+      titleEn: 'Apprentice Hair Stylist',
+      departmentDe: 'Ausbildung',
+      departmentEn: 'Apprenticeship',
+      branchId: b1,
+      employmentType: 'apprenticeship',
+      salaryRangeDe: '1.100 – 1.350 € / Monat + Weiterbildung',
+      salaryRangeEn: 'Paid apprenticeship + weekly academy training',
+      descriptionDe:
+        'Starten Sie Ihre Karriere mit individueller Begleitung durch unsere Master-Stylisten, festen Trainingstagen und echtem Kundenkontakt vom ersten Monat an.',
+      descriptionEn:
+        'Launch your hairdressing career alongside our senior stylists with dedicated weekly model training, mentorship, and hands-on salon experience from day one.',
+      requirementsDe: [
+        'Begeisterung für Ästhetik, Handwerk und Gastfreundschaft',
+        'Zuverlässigkeit und Lernbereitschaft',
+        'Kein Vorwissen erforderlich — wir bilden Sie umfassend aus',
+      ],
+      requirementsEn: [
+        'Enthusiasm for craft, style, and hospitality',
+        'Reliability and eagerness to learn every week',
+        'No prior salon experience required',
+      ],
+      status: 'open',
+      postedAt: addDaysISO(today, -2),
+      applicantCount: 0,
+      featured: false,
+    },
+  ];
+}
+
+export function createSeedJobApplications(): JobApplication[] {
+  const today = getTodayISO();
+  return [
+    {
+      id: 'app-1',
+      jobId: 'job-1',
+      name: 'Charlotte Hayes',
+      email: 'charlotte.hayes@example.co.uk',
+      phone: '+44 7700 900182',
+      message:
+        'Five years specialising in lived-in blondes and botanical glosses. Would love to visit the salon and share my portfolio.',
+      submittedAt: `${addDaysISO(today, -3)}T11:20:00`,
+    },
+    {
+      id: 'app-2',
+      jobId: 'job-1',
+      name: 'Hannah Lindemann',
+      email: 'hannah.l@example.de',
+      phone: '+49 172 4489012',
+      message:
+        'Sehr begeistert von eurer ruhigen Ästhetik und der Arbeit mit sanften Farbtechniken.',
+      submittedAt: `${addDaysISO(today, -1)}T15:45:00`,
+    },
+    {
+      id: 'app-3',
+      jobId: 'job-2',
+      name: 'Sophie Bennett',
+      email: 'sophie.bennett@example.co.uk',
+      phone: '+44 7700 900419',
+      message:
+        'Experienced bridal and editorial stylist relocating to the Cotswolds this spring.',
+      submittedAt: `${addDaysISO(today, -2)}T09:10:00`,
+    },
+  ];
+}
+
 export function getMainBranchId(branches: SalonBranch[]): string {
   return branches.find((b) => b.isMain)?.id || branches[0]?.id || 'branch-1';
 }
@@ -383,6 +547,21 @@ export function ensureBranchData(state: SalonDataState): SalonDataState {
         }))
       : createSeedAttendance(professionals);
 
+  const vacancies: JobVacancy[] =
+    Array.isArray(state.vacancies) && state.vacancies.length > 0
+      ? state.vacancies.map((v) => ({
+          ...v,
+          branchId: pickBranch(v.branchId),
+          requirementsDe: Array.isArray(v.requirementsDe) ? v.requirementsDe : [],
+          requirementsEn: Array.isArray(v.requirementsEn) ? v.requirementsEn : [],
+          applicantCount: typeof v.applicantCount === 'number' ? v.applicantCount : 0,
+        }))
+      : createSeedVacancies(branches);
+
+  const jobApplications: JobApplication[] = Array.isArray(state.jobApplications)
+    ? state.jobApplications
+    : createSeedJobApplications();
+
   return {
     ...state,
     branches,
@@ -393,5 +572,7 @@ export function ensureBranchData(state: SalonDataState): SalonDataState {
     payments,
     expenses,
     attendance,
+    vacancies,
+    jobApplications,
   };
 }

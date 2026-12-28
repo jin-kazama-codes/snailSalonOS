@@ -33,7 +33,7 @@ export interface AgentConfig {
 }
 
 export interface HighlightedFeature {
-  id: 'revenue-boosters' | 'team-scheduling' | 'mobile-app';
+  id: 'revenue-boosters' | 'team-scheduling' | 'careers-board' | 'mobile-app';
   title: LocalizedText;
   description: LocalizedText;
 }
@@ -643,6 +643,17 @@ export const PACKAGES: PackageConfig[] = [
         },
       },
       {
+        id: 'careers-board',
+        title: {
+          de: 'Karriere- & Stellenportal',
+          en: 'Jobs & Vacancies Board',
+        },
+        description: {
+          de: 'Stellenanzeigen im CRM anlegen, live auf der Salon-Website zeigen und Bewerbungen empfangen.',
+          en: 'Create job openings in the CRM, publish them live on your salon website, and receive applications.',
+        },
+      },
+      {
         id: 'mobile-app',
         title: {
           de: 'Eigene Mobile App (iOS & Android)',
@@ -729,6 +740,18 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
     starter: { de: '1 Filiale', en: '1 branch' },
     growth: { de: 'Bis zu 3', en: 'Up to 3' },
     professional: { de: 'Bis zu 7', en: 'Up to 7' },
+  },
+  {
+    id: 'jobs-vacancies',
+    category: 'operations',
+    label: { de: 'Stellen- & Karriereportal', en: 'Jobs & Vacancies Board' },
+    detail: {
+      de: 'Veröffentlichen Sie offene Positionen direkt aus dem CRM auf Ihrer Salon-Website und verwalten Sie eingehende Bewerbungen zentral.',
+      en: 'Publish open roles straight from the CRM to your public salon website and review incoming applicants centrally.',
+    },
+    starter: false,
+    growth: false,
+    professional: true,
   },
   {
     id: 'customer-mgmt',

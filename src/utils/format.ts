@@ -206,6 +206,7 @@ const EMAIL_EN_MAP: Record<string, string> = {
   'schwabing@atelier-lumiere.de': 'stow@meadowandco.co.uk',
   'glockenbach@atelier-lumiere.de': 'chipping@meadowandco.co.uk',
   'hallo@atelier-lumiere.de': 'hello@meadowandco.co.uk',
+  'bonjour@atelier-lumiere.de': 'hello@meadowandco.co.uk',
 };
 
 export function localizeSalonEmail(email: string | undefined, lang: Language): string {

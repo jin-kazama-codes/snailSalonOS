@@ -100,6 +100,7 @@ export type NavRoute =
   | 'bookings'
   | 'calendar'
   | 'professionals'
+  | 'vacancies'
   | 'customers'
   | 'services'
   | 'offers'
@@ -410,6 +411,44 @@ export interface AeoFaqItem {
   answerEn: string;
 }
 
+export type JobEmploymentType =
+  | 'full_time'
+  | 'part_time'
+  | 'freelance'
+  | 'apprenticeship';
+
+export type JobStatus = 'open' | 'paused' | 'closed';
+
+export interface JobVacancy {
+  id: string;
+  titleDe: string;
+  titleEn: string;
+  departmentDe: string;
+  departmentEn: string;
+  branchId: string;
+  employmentType: JobEmploymentType;
+  salaryRangeDe?: string;
+  salaryRangeEn?: string;
+  descriptionDe: string;
+  descriptionEn: string;
+  requirementsDe: string[];
+  requirementsEn: string[];
+  status: JobStatus;
+  postedAt: string; // YYYY-MM-DD
+  applicantCount: number;
+  featured?: boolean;
+}
+
+export interface JobApplication {
+  id: string;
+  jobId: string;
+  name: string;
+  email: string;
+  phone?: string;
+  message?: string;
+  submittedAt: string; // ISO string
+}
+
 export interface SalonDataState {
   professionals: Professional[];
   workstations: Workstation[];
@@ -429,6 +468,8 @@ export interface SalonDataState {
   branches: SalonBranch[];
   activePlan: PlanTier;
   attendance: AttendanceRecord[];
+  vacancies: JobVacancy[];
+  jobApplications: JobApplication[];
   customDomain: string;
   googleCalendarConnected: boolean;
   googleLastSyncAt?: string;

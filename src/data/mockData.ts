@@ -1009,6 +1009,8 @@ export function createInitialSalonData(): SalonDataState {
     branches: DEFAULT_BRANCHES,
     activePlan: 'professional',
     attendance: [],
+    vacancies: [],
+    jobApplications: [],
     customDomain: INITIAL_CUSTOM_DOMAIN,
     googleCalendarConnected: true,
     googleLastSyncAt: new Date(Date.now() - 8 * 60000).toISOString(),

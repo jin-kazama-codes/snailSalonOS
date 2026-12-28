@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, CalendarClock, Check, ShoppingBag, Smartphone } from 'lucide-react';
+import { ArrowRight, Briefcase, CalendarClock, Check, ShoppingBag, Smartphone } from 'lucide-react';
 import {
   formatEur,
   HighlightedFeature,
@@ -22,6 +22,7 @@ const HIGHLIGHT_ICONS: Record<
 > = {
   'revenue-boosters': ShoppingBag,
   'team-scheduling': CalendarClock,
+  'careers-board': Briefcase,
   'mobile-app': Smartphone,
 };
 

@@ -17,6 +17,7 @@ export type SalonSectionId =
   | 'gallery'
   | 'about'
   | 'team'
+  | 'careers'
   | 'reviews'
   | 'journal'
   | 'faq'
@@ -34,6 +35,9 @@ const CRM_PATH_TO_ROUTE: Record<string, NavRoute> = {
   '/crm/bookings': 'bookings',
   '/crm/calendar': 'calendar',
   '/crm/professionals': 'professionals',
+  '/crm/vacancies': 'vacancies',
+  '/crm/jobs': 'vacancies',
+  '/crm/karriere': 'vacancies',
   '/crm/customers': 'customers',
   '/crm/services': 'services',
   '/crm/offers': 'offers',
@@ -60,6 +64,7 @@ const ROUTE_TO_CRM_PATH: Record<NavRoute, string> = {
   bookings: '/crm/bookings',
   calendar: '/crm/calendar',
   professionals: '/crm/professionals',
+  vacancies: '/crm/vacancies',
   customers: '/crm/customers',
   services: '/crm/services',
   offers: '/crm/offers',
@@ -116,6 +121,9 @@ const SALON_PATH_TO_SECTION: Record<string, SalonSectionId> = {
   '/salon/about': 'about',
   '/salon/ueber-uns': 'about',
   '/salon/team': 'team',
+  '/salon/careers': 'careers',
+  '/salon/karriere': 'careers',
+  '/salon/jobs': 'careers',
   '/salon/journal': 'journal',
   '/salon/reviews': 'reviews',
   '/salon/bewertungen': 'reviews',

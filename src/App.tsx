@@ -23,6 +23,7 @@ import { ProDashboard } from './components/dashboard/ProDashboard';
 import { BookingsModule } from './components/booking/BookingsModule';
 import { BookingModal } from './components/booking/BookingModal';
 import { ProfessionalsModule } from './components/professionals/ProfessionalsModule';
+import { VacanciesModule } from './components/vacancies/VacanciesModule';
 import { CustomersModule } from './components/customers/CustomersModule';
 import { ServicesModule } from './components/services/ServicesModule';
 import { OffersModule } from './components/offers/OffersModule';
@@ -164,6 +165,8 @@ const AppRouter: React.FC = () => {
         return <BookingsModule key="admin-cal" initialTab="calendar" />;
       case 'professionals':
         return <ProfessionalsModule />;
+      case 'vacancies':
+        return <VacanciesModule />;
       case 'customers':
         return <CustomersModule />;
       case 'services':

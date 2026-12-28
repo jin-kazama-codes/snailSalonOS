@@ -23,17 +23,19 @@ import {
   X,
 } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
-import { ServiceCategory } from '../../types';
+import { JobVacancy, ServiceCategory } from '../../types';
 import { SALON_IMAGES } from '../../data/assets';
 import {
   formatCurrency,
   getTodayISO,
   localizeAddress,
+  localizeBranchName,
   localizeCity,
   localizeSalonEmail,
   localizeSalonName,
   localizeSalonPhone,
 } from '../../utils/format';
+import { getEmploymentLabel } from '../vacancies/VacanciesModule';
 import { buildSalonPath, pushAppUrl, SalonSectionId, scrollToSectionId } from '../../utils/routing';
 import { getExactServiceImage, isPortraitServiceImage } from '../../utils/serviceImages';
 import { EditorialCarousel } from './EditorialCarousel';
@@ -234,6 +236,7 @@ export const SalonHomepage: React.FC = () => {
     previewHome,
     setPreviewHome,
     setAppSurface,
+    submitJobApplication,
     showToast,
   } = useSalon();
 
@@ -251,6 +254,23 @@ export const SalonHomepage: React.FC = () => {
     promo?: string;
   }>({});
   const [copiedCode, setCopiedCode] = useState(false);
+
+  // Careers / Job Application Modal
+  const [applyJob, setApplyJob] = useState<JobVacancy | null>(null);
+  const [applyForm, setApplyForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    message: '',
+  });
+
+  const openVacancies = useMemo(
+    () =>
+      data.activePlan === 'professional'
+        ? (data.vacancies || []).filter((v) => v.status === 'open')
+        : [],
+    [data.activePlan, data.vacancies]
+  );
 
   // Lightbox (Gallery)
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
@@ -407,6 +427,7 @@ export const SalonHomepage: React.FC = () => {
     { id: 'services', de: 'Leistungen', en: 'Services' },
     { id: 'team', de: 'Unser Team', en: 'Our Team' },
     { id: 'gallery', de: 'Galerie', en: 'Gallery' },
+    ...(openVacancies.length > 0 ? [{ id: 'careers' as const, de: 'Karriere', en: 'Careers' }] : []),
     { id: 'about', de: 'Über uns', en: 'About' },
     { id: 'contact', de: 'Kontakt', en: 'Contact' },
   ];
@@ -1168,6 +1189,105 @@ export const SalonHomepage: React.FC = () => {
           </div>
         </section>
 
+        {/* Careers / Open Vacancies (Professional Package) */}
+        {openVacancies.length > 0 && (
+          <section id="careers" className="py-20 sm:py-28 bg-[#F1EEE8] border-y border-[#EAE6DF]">
+            <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+              <div className="max-w-2xl mb-12 sm:mb-14">
+                <p className="text-xs uppercase tracking-[0.22em] text-[#A58A6A] font-medium mb-3">
+                  {isDe ? 'Karriere & Offene Stellen' : 'Careers & Vacancies'}
+                </p>
+                <h2 className="font-editorial text-3xl sm:text-5xl font-normal text-[#252522] leading-[1.12] tracking-[-0.015em]">
+                  {isDe ? 'Werden Sie Teil unseres Handwerks.' : 'Join Our Craft.'}
+                </h2>
+                <p className="mt-4 text-sm sm:text-base text-[#77746F] leading-relaxed">
+                  {isDe
+                    ? 'Wir suchen Menschen mit Leidenschaft für ruhige Ästhetik, ehrliche Beratung und erstklassige Pflege.'
+                    : 'We are always pleased to meet thoughtful stylists, colourists, and therapists who share our love of calm craft.'}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {openVacancies.map((job) => {
+                  const branch = data.branches.find((b) => b.id === job.branchId);
+                  const title = isDe ? job.titleDe : job.titleEn;
+                  const dept = isDe ? job.departmentDe : job.departmentEn;
+                  const desc = isDe ? job.descriptionDe : job.descriptionEn;
+                  const salary = isDe ? job.salaryRangeDe : job.salaryRangeEn;
+                  const reqs = isDe ? job.requirementsDe : job.requirementsEn;
+
+                  return (
+                    <article
+                      key={job.id}
+                      className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-2xl p-7 sm:p-8 flex flex-col justify-between gap-6 transition-shadow hover:shadow-[0_24px_60px_-28px_rgba(37,37,34,0.14)]"
+                    >
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.14em]">
+                          <span className="text-[#A58A6A] font-medium">
+                            {getEmploymentLabel(job.employmentType, isDe)}
+                          </span>
+                          <span aria-hidden="true" className="text-[#D8C7B4]">·</span>
+                          <span className="text-[#77746F]">
+                            {branch ? localizeBranchName(branch.name, language) : displayTown}
+                          </span>
+                          {job.featured && (
+                            <>
+                              <span aria-hidden="true" className="text-[#D8C7B4]">·</span>
+                              <span className="text-[#252522] font-medium">
+                                {isDe ? 'Top-Position' : 'Featured'}
+                              </span>
+                            </>
+                          )}
+                        </div>
+
+                        <div>
+                          <h3 className="font-editorial text-2xl sm:text-[26px] font-normal text-[#252522] leading-snug">
+                            {title}
+                          </h3>
+                          <p className="text-xs text-[#77746F] mt-1">{dept}</p>
+                        </div>
+
+                        <p className="text-sm text-[#77746F] leading-relaxed">{desc}</p>
+
+                        {reqs.length > 0 && (
+                          <ul className="space-y-1.5 pt-1">
+                            {reqs.slice(0, 3).map((req) => (
+                              <li
+                                key={req}
+                                className="flex items-start gap-2.5 text-xs text-[#252522]/85 leading-relaxed"
+                              >
+                                <span className="w-1 h-1 rounded-full bg-[#A58A6A] shrink-0 mt-1.5" />
+                                <span>{req}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+
+                      <div className="pt-5 border-t border-[#EAE6DF] flex flex-wrap items-center justify-between gap-4">
+                        <span className="text-xs font-medium text-[#252522]">
+                          {salary || (isDe ? 'Attraktive Vergütung' : 'Competitive package')}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setApplyJob(job);
+                            setApplyForm({ name: '', email: '', phone: '', message: '' });
+                          }}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full salon-btn-primary text-xs font-medium cursor-pointer"
+                        >
+                          <span>{isDe ? 'Jetzt bewerben' : 'Apply Now'}</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* I. Prominent Appointment Booking CTA */}
         <section className="relative py-24 sm:py-32 overflow-hidden bg-[#252522]">
           <img
@@ -1679,6 +1799,116 @@ export const SalonHomepage: React.FC = () => {
           </div>
         );
       })()}
+      {/* Job Application Modal */}
+      {applyJob && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#252522]/55 backdrop-blur-sm"
+          onClick={() => setApplyJob(null)}
+        >
+          <form
+            className="w-full max-w-lg rounded-2xl bg-[#FFFFFF] border border-[#EAE6DF] p-7 text-[#252522] shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!applyForm.name.trim() || !applyForm.email.trim()) return;
+              submitJobApplication({
+                jobId: applyJob.id,
+                name: applyForm.name.trim(),
+                email: applyForm.email.trim(),
+                phone: applyForm.phone.trim() || undefined,
+                message: applyForm.message.trim() || undefined,
+              });
+              setApplyJob(null);
+            }}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-[#EAE6DF] pb-3.5">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#A58A6A] font-medium mb-1">
+                  {isDe ? 'Kurzbewerbung' : 'Quick Application'}
+                </p>
+                <h3 className="font-editorial text-2xl leading-snug">
+                  {isDe ? applyJob.titleDe : applyJob.titleEn}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setApplyJob(null)}
+                className="p-1.5 text-[#77746F] hover:text-[#252522] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3.5">
+              <div>
+                <label className="block text-xs text-[#77746F] mb-1">
+                  {isDe ? 'Vollständiger Name *' : 'Full Name *'}
+                </label>
+                <input
+                  required
+                  value={applyForm.name}
+                  onChange={(e) => setApplyForm({ ...applyForm, name: e.target.value })}
+                  className="w-full rounded-xl px-3.5 py-2.5 text-sm border border-[#EAE6DF] bg-[#FAF9F6] text-[#252522] focus:outline-none focus:border-[#A58A6A]"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-[#77746F] mb-1">
+                    {isDe ? 'E-Mail-Adresse *' : 'Email Address *'}
+                  </label>
+                  <input
+                    required
+                    type="email"
+                    value={applyForm.email}
+                    onChange={(e) => setApplyForm({ ...applyForm, email: e.target.value })}
+                    className="w-full rounded-xl px-3.5 py-2.5 text-sm border border-[#EAE6DF] bg-[#FAF9F6] text-[#252522] focus:outline-none focus:border-[#A58A6A]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-[#77746F] mb-1">
+                    {isDe ? 'Telefon (optional)' : 'Phone (optional)'}
+                  </label>
+                  <input
+                    value={applyForm.phone}
+                    onChange={(e) => setApplyForm({ ...applyForm, phone: e.target.value })}
+                    className="w-full rounded-xl px-3.5 py-2.5 text-sm border border-[#EAE6DF] bg-[#FAF9F6] text-[#252522] focus:outline-none focus:border-[#A58A6A]"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs text-[#77746F] mb-1">
+                  {isDe
+                    ? 'Kurze Vorstellung oder Portfolio-Link'
+                    : 'Short note or portfolio link'}
+                </label>
+                <textarea
+                  rows={3}
+                  value={applyForm.message}
+                  onChange={(e) => setApplyForm({ ...applyForm, message: e.target.value })}
+                  className="w-full rounded-xl px-3.5 py-2.5 text-sm border border-[#EAE6DF] bg-[#FAF9F6] text-[#252522] focus:outline-none focus:border-[#A58A6A]"
+                />
+              </div>
+            </div>
+
+            <div className="pt-2 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setApplyJob(null)}
+                className="px-5 py-2.5 rounded-full border border-[#EAE6DF] text-xs font-medium text-[#252522] hover:bg-[#F1EEE8] cursor-pointer"
+              >
+                {isDe ? 'Abbrechen' : 'Cancel'}
+              </button>
+              <button
+                type="submit"
+                disabled={!applyForm.name.trim() || !applyForm.email.trim()}
+                className="px-6 py-2.5 rounded-full salon-btn-primary text-xs font-medium disabled:opacity-45 cursor-pointer"
+              >
+                {isDe ? 'Bewerbung absenden' : 'Submit Application'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 };
