@@ -350,7 +350,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-[320px] sm:w-[360px] bg-white/98 dark:bg-[#101B16]/98 backdrop-blur-2xl border border-[#DFE8DF] dark:border-[#294438] shadow-2xl rounded-[18px] overflow-hidden z-50 animate-fade-in">
+                <div className="absolute right-0 mt-2 w-[320px] sm:w-[360px] bg-white/98 dark:bg-[#101B16]/98 backdrop-blur-lg border border-[#DFE8DF] dark:border-[#294438] shadow-2xl rounded-[18px] overflow-hidden z-50 animate-fade-in">
                   <div className="flex items-center justify-between px-4 py-3 border-b border-[#DFE8DF] dark:border-[#294438]">
                     <span className="text-sm font-semibold text-[#17251D] dark:text-[#F4F7F3]">
                       {t.common.notifications}
@@ -420,7 +420,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 mt-2 w-60 bg-white/98 dark:bg-[#101B16]/98 backdrop-blur-2xl border border-[#DFE8DF] dark:border-[#294438] shadow-2xl rounded-[16px] overflow-hidden z-50 animate-fade-in p-1.5">
+                <div className="absolute right-0 mt-2 w-60 bg-white/98 dark:bg-[#101B16]/98 backdrop-blur-lg border border-[#DFE8DF] dark:border-[#294438] shadow-2xl rounded-[16px] overflow-hidden z-50 animate-fade-in p-1.5">
                   <div className="px-3 py-2.5 border-b border-[#DFE8DF] dark:border-[#294438] mb-1">
                     <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate">
                       {user.name}

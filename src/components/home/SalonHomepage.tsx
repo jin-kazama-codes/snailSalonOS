@@ -456,7 +456,7 @@ export const SalonHomepage: React.FC = () => {
 
       {/* A. Minimal Sticky Editorial Navigation */}
       <header
-        className={`fixed ${showPreviewBanner ? 'top-9' : 'top-0'} inset-x-0 z-40 transition-all duration-300 ${
+        className={`fixed ${showPreviewBanner ? 'top-9' : 'top-0'} inset-x-0 z-40 transition-[background-color,border-color,box-shadow] duration-300 ${
           scrolled
             ? 'bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#EAE6DF] shadow-[0_6px_28px_-18px_rgba(37,37,34,0.18)]'
             : 'bg-[#FAF9F6]/88 backdrop-blur-sm border-b border-[#EAE6DF]/70'
@@ -594,6 +594,8 @@ export const SalonHomepage: React.FC = () => {
           <img
             src={SALON_IMAGES.editorialHero}
             alt={data.settings.salonName}
+            fetchPriority="high"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover object-center scale-[1.01]"
           />
@@ -746,6 +748,8 @@ export const SalonHomepage: React.FC = () => {
                       <img
                         src={img}
                         alt={isDe ? srv.nameDe : srv.nameEn}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.05] ${
                           portrait ? 'object-top' : 'object-center'
@@ -826,6 +830,8 @@ export const SalonHomepage: React.FC = () => {
                       <img
                         src={pro.avatar}
                         alt={pro.name}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"
                       />
@@ -917,6 +923,8 @@ export const SalonHomepage: React.FC = () => {
                   <img
                     src={SALON_IMAGES.editorialSpa}
                     alt={isDe ? 'Ruhiger Behandlungsraum' : 'Treatment Suite'}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-700"
                   />
@@ -925,6 +933,8 @@ export const SalonHomepage: React.FC = () => {
                   <img
                     src={SALON_IMAGES.invCottonTowels}
                     alt={isDe ? 'Naturmaterialien' : 'Natural Towels'}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover hover:scale-[1.04] transition-transform duration-700"
                   />
@@ -933,6 +943,8 @@ export const SalonHomepage: React.FC = () => {
                   <img
                     src={SALON_IMAGES.invHerbalTea}
                     alt={isDe ? 'Willkommens-Tee' : 'Herbal Tea Ritual'}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover hover:scale-[1.04] transition-transform duration-700"
                   />
@@ -972,6 +984,8 @@ export const SalonHomepage: React.FC = () => {
                   <img
                     src={item.src}
                     alt={isDe ? item.labelDe : item.labelEn}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className={`w-full object-cover transition-transform duration-700 group-hover:scale-[1.05] ${
                       item.tall ? 'aspect-[3/4]' : 'aspect-[4/3]'
@@ -1031,6 +1045,8 @@ export const SalonHomepage: React.FC = () => {
                   <img
                     src={post.src}
                     alt={isDe ? post.captionDe : post.captionEn}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
                   />
@@ -1140,6 +1156,8 @@ export const SalonHomepage: React.FC = () => {
           <img
             src={SALON_IMAGES.loginHero}
             alt={data.settings.salonName}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover object-center opacity-55"
           />

@@ -13,24 +13,24 @@ export const AuroraBackground: React.FC<{
     <div className={`relative overflow-hidden ${className}`}>
       <div className={`pointer-events-none absolute inset-0 overflow-hidden ${opacityClass}`} aria-hidden="true">
         <div
-          className="animate-aurora absolute -top-32 -left-24 h-[460px] w-[520px] rounded-full blur-[110px]"
+          className="animate-aurora absolute -top-40 -left-32 h-[620px] w-[680px] rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(32,217,149,0.28) 0%, rgba(8,125,87,0.12) 45%, transparent 72%)',
+              'radial-gradient(circle, rgba(32,217,149,0.22) 0%, rgba(8,125,87,0.10) 36%, rgba(8,125,87,0.03) 56%, transparent 72%)',
           }}
         />
         <div
-          className="animate-aurora-delayed absolute -top-20 -right-28 h-[420px] w-[480px] rounded-full blur-[110px]"
+          className="animate-aurora-delayed absolute -top-32 -right-36 h-[580px] w-[640px] rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(255,176,32,0.22) 0%, rgba(217,154,24,0.08) 48%, transparent 72%)',
+              'radial-gradient(circle, rgba(255,176,32,0.18) 0%, rgba(217,154,24,0.08) 38%, rgba(217,154,24,0.02) 58%, transparent 72%)',
           }}
         />
         <div
-          className="animate-aurora absolute bottom-0 left-1/3 h-[340px] w-[440px] rounded-full blur-[120px]"
+          className="animate-aurora absolute -bottom-16 left-1/3 h-[500px] w-[600px] rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(183,255,74,0.14) 0%, rgba(32,217,149,0.08) 50%, transparent 74%)',
+              'radial-gradient(circle, rgba(183,255,74,0.11) 0%, rgba(32,217,149,0.06) 38%, transparent 70%)',
           }}
         />
       </div>

@@ -103,10 +103,12 @@ export const ProductVisual: React.FC<Props> = ({ product, alt }) => {
       <img
         src={imageSrc}
         alt={alt}
+        loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
         className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
       />
-      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/85 dark:bg-[#101B16]/85 backdrop-blur-sm font-mono-num text-[10px] text-[#4A5A51] dark:text-[#d9cfc5]">
+      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/92 dark:bg-[#101B16]/90 font-mono-num text-[10px] text-[#4A5A51] dark:text-[#d9cfc5]">
         {product.sku}
       </span>
     </div>

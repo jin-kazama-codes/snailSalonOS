@@ -182,6 +182,8 @@ export const ServicesModule: React.FC = () => {
                 <img
                   src={serviceImg}
                   alt={language === 'de' ? srv.nameDe : srv.nameEn}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
                     isPortraitHair ? 'object-top' : 'object-center'

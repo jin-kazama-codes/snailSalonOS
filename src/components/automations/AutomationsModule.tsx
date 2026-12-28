@@ -152,6 +152,8 @@ export const AutomationsModule: React.FC = () => {
                 <img
                   src={rule.agentAvatar}
                   alt={rule.agentFirstName}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-12 h-12 rounded-2xl object-cover object-top shrink-0"
                 />
@@ -225,6 +227,8 @@ export const AutomationsModule: React.FC = () => {
               <img
                 src={SALONOS_ASSETS.agentCalendar}
                 alt="Jonas — Google Calendar Agent"
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-12 h-12 rounded-2xl object-cover object-top shrink-0"
               />
@@ -305,6 +309,8 @@ export const AutomationsModule: React.FC = () => {
             <img
               src={SALONOS_ASSETS.agentPlanner}
               alt="Lukas — AI Service Planner Agent"
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="w-12 h-12 rounded-2xl object-cover object-top shrink-0"
             />

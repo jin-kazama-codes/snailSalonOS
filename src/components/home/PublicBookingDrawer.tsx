@@ -499,6 +499,8 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                     <img
                       src={img}
                       alt={isDe ? srv.nameDe : srv.nameEn}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className={`w-20 h-16 rounded-sm object-cover shrink-0 ${
                         isPortraitServiceImage(img) ? 'object-top' : 'object-center'
@@ -593,6 +595,8 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                           <img
                             src={pro.avatar}
                             alt={pro.name}
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="w-9 h-9 rounded-full object-cover object-top shrink-0 border border-[#D8C7B4]/60"
                           />

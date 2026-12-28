@@ -156,6 +156,8 @@ export const AIAgentEcosystemSection: React.FC<AIAgentEcosystemSectionProps> = (
                     <img
                       src={agent.portrait}
                       alt={agent.name[locale]}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover object-top"
                     />
@@ -180,6 +182,8 @@ export const AIAgentEcosystemSection: React.FC<AIAgentEcosystemSectionProps> = (
               <img
                 src={activeAgent.portrait}
                 alt={activeAgent.name[locale]}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-14 h-14 rounded-2xl object-cover object-top shrink-0 ring-1 ring-[#20D995]/30"
               />
@@ -221,7 +225,7 @@ export const AIAgentEcosystemSection: React.FC<AIAgentEcosystemSectionProps> = (
               <CardSpotlight
                 key={agent.id}
                 spotlightColor="rgba(32, 217, 149, 0.12)"
-                className={`salon-glass rounded-[20px] p-5 sm:p-6 flex flex-col gap-4 transition-all duration-200 hover:border-[#087D57]/40 dark:hover:border-[#20D995]/45 ${
+                className={`salon-glass rounded-[20px] p-5 sm:p-6 flex flex-col gap-4 transition-[border-color,box-shadow] duration-200 hover:border-[#087D57]/40 dark:hover:border-[#20D995]/45 ${
                   isLastFeatured ? 'lg:col-span-3 lg:flex-row lg:items-center lg:gap-8' : ''
                 }`}
               >
@@ -242,6 +246,8 @@ export const AIAgentEcosystemSection: React.FC<AIAgentEcosystemSectionProps> = (
                       <img
                         src={agent.portrait}
                         alt={agent.name[locale]}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover object-top"
                       />

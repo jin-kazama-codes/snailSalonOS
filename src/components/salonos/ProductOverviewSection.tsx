@@ -58,6 +58,8 @@ const PillarVisual: React.FC<{ visualKey: ProductPillar['visualKey']; locale: Lo
             <img
               src={SALONOS_ASSETS.agentReminder}
               alt={locale === 'de' ? 'Vorschau Kundenprofil' : 'Customer profile preview'}
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="w-11 h-11 rounded-full object-cover object-top shrink-0 ring-1 ring-[#20D995]/30"
             />
@@ -136,6 +138,8 @@ const PillarVisual: React.FC<{ visualKey: ProductPillar['visualKey']; locale: Lo
             <img
               src={SALONOS_ASSETS.salonHeroVertical}
               alt={locale === 'de' ? 'Vorschau Salon-Website' : 'Salon website preview'}
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="w-20 h-full rounded-xl object-cover shrink-0"
             />

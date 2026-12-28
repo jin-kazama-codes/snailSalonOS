@@ -138,7 +138,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ locale, onBookDemo }) 
           <div className="relative mt-14 sm:mt-16 lg:mt-20">
             <div
               aria-hidden="true"
-              className="absolute -inset-x-6 -inset-y-6 rounded-[40px] bg-gradient-to-br from-[#087D57]/12 via-transparent to-[#FFB020]/10 dark:from-[#20D995]/14 dark:via-transparent dark:to-[#FFB020]/12 blur-3xl -z-10"
+              className="pointer-events-none absolute -inset-x-10 -inset-y-10 rounded-[48px] -z-10 opacity-90"
+              style={{
+                background:
+                  'radial-gradient(ellipse at 25% 30%, rgba(32, 217, 149, 0.14) 0%, transparent 60%), radial-gradient(ellipse at 80% 70%, rgba(255, 176, 32, 0.12) 0%, transparent 60%)',
+              }}
             />
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">

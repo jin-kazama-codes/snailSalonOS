@@ -10,7 +10,7 @@ export const GlassCard: React.FC<{
 }> = ({ children, className = '', onClick }) => (
   <div
     onClick={onClick}
-    className={`glass-panel rounded-[18px] transition-all duration-200 ${
+    className={`glass-panel rounded-[18px] transition-[transform,border-color,box-shadow] duration-200 ${
       onClick
         ? 'cursor-pointer hover:border-[#087D57]/40 dark:hover:border-[#20D995]/45 hover:-translate-y-[1px]'
         : ''
@@ -40,6 +40,8 @@ export const Avatar: React.FC<{
       <img
         src={src}
         alt={name}
+        loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
         className={`${sizeClass} rounded-full object-cover object-top shrink-0 ring-1 ring-[#17251D]/10 dark:ring-[#20D995]/25 ${className}`}
       />

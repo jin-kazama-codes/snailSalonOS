@@ -24,6 +24,8 @@ export const FinalCTASection: React.FC<FinalCTASectionProps> = ({
           <img
             src={SALONOS_ASSETS.ctaSanctuary}
             alt={locale === 'de' ? 'Modernes europäisches Salon-Interieur' : 'Luxury European salon interior'}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover opacity-45"
           />
@@ -33,7 +35,7 @@ export const FinalCTASection: React.FC<FinalCTASectionProps> = ({
           />
           <SparklesCore className="opacity-45" />
 
-          <div className="relative z-10 w-full max-w-2xl rounded-[24px] bg-white/92 dark:bg-[#101B16]/88 backdrop-blur-2xl border border-white/60 dark:border-[#20D995]/30 p-7 sm:p-11 text-center shadow-2xl">
+          <div className="relative z-10 w-full max-w-2xl rounded-[24px] bg-white/92 dark:bg-[#101B16]/88 backdrop-blur-md border border-white/60 dark:border-[#20D995]/30 p-7 sm:p-11 text-center shadow-2xl">
             <h2
               className="font-display font-bold text-[#17251D] dark:text-[#F4F7F3] tracking-[-0.025em] leading-[1.06]"
               style={{ fontSize: 'clamp(2rem, 3.8vw, 3.2rem)' }}

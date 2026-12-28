@@ -260,6 +260,8 @@ export const GrowthStudioModule: React.FC = () => {
             <img
               src={SALONOS_ASSETS.agentContent}
               alt="Elena — AI Content & Blogging Agent"
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="w-12 h-12 rounded-2xl object-cover object-top shrink-0"
             />
@@ -287,6 +289,8 @@ export const GrowthStudioModule: React.FC = () => {
               <img
                 src={post.imageUrl}
                 alt={isDe ? post.titleDe : post.titleEn}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full h-36 object-cover"
               />
@@ -344,6 +348,8 @@ export const GrowthStudioModule: React.FC = () => {
             <img
               src={SALONOS_ASSETS.agentSeo}
               alt="Nora — AI SEO & AEO Agent"
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="w-12 h-12 rounded-2xl object-cover object-top shrink-0"
             />

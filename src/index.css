@@ -105,20 +105,34 @@
   }
 
   body {
+    position: relative;
     min-height: 100vh;
     background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  /* Stationary ambient glow rendered on a single GPU-composited layer
+   * instead of background-attachment: fixed (prevents per-frame scroll repaints). */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    transform: translateZ(0);
     background-image:
       radial-gradient(at 8% 6%, rgba(8, 125, 87, 0.08) 0px, transparent 44%),
       radial-gradient(at 92% 8%, rgba(217, 154, 24, 0.09) 0px, transparent 42%),
       radial-gradient(at 82% 58%, rgba(106, 157, 53, 0.06) 0px, transparent 46%),
       radial-gradient(at 15% 86%, rgba(8, 125, 87, 0.07) 0px, transparent 48%);
-    background-attachment: fixed;
-    color: var(--text-primary);
-    overflow-x: hidden;
   }
 
   .dark body {
     background-color: #080D0B;
+  }
+
+  .dark body::before {
     background-image:
       radial-gradient(at 8% 4%, rgba(32, 217, 149, 0.12) 0px, transparent 42%),
       radial-gradient(at 92% 8%, rgba(255, 176, 32, 0.09) 0px, transparent 40%),
@@ -146,19 +160,23 @@
   }
 }
 
-/* Primary glassmorphism surfaces */
+/* Primary glassmorphism surfaces
+ * In-flow scrolling cards use rich layered translucency + specular border highlights
+ * without per-card GPU backdrop-filter readbacks; floating overlays keep real blur. */
 .glass-panel {
-  background: var(--crm-glass);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.90) 0%, rgba(248, 251, 247, 0.84) 100%);
   border: 1px solid var(--crm-border);
   box-shadow: var(--crm-shadow-soft);
 }
 
+.dark .glass-panel {
+  background: linear-gradient(155deg, rgba(26, 44, 35, 0.84) 0%, rgba(17, 30, 24, 0.82) 100%);
+}
+
 .glass-panel-strong {
   background: var(--crm-glass-strong);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--crm-border);
   box-shadow: var(--crm-shadow-float);
 }
@@ -170,19 +188,23 @@
 
 /* SalonOS marketing landing page glass surfaces */
 .salon-glass {
-  background: var(--surface-glass);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.90) 0%, rgba(246, 250, 245, 0.84) 100%);
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-soft);
 }
 
+.dark .salon-glass {
+  background: linear-gradient(155deg, rgba(26, 44, 35, 0.84) 0%, rgba(16, 28, 22, 0.82) 100%);
+}
+
 .salon-glass-strong {
-  background: var(--surface-glass-strong);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 251, 247, 0.92) 100%);
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-float);
+}
+
+.dark .salon-glass-strong {
+  background: linear-gradient(155deg, rgba(21, 37, 29, 0.94) 0%, rgba(15, 26, 21, 0.92) 100%);
 }
 
 .salon-glass-subtle {
@@ -194,12 +216,10 @@
   background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(232, 246, 238, 0.94) 55%, rgba(255, 247, 228, 0.94) 100%);
   border: 1px solid rgba(8, 125, 87, 0.34);
   box-shadow: var(--shadow-pro);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
 }
 
 .dark .pricing-pro-card {
-  background: linear-gradient(155deg, rgba(20, 38, 30, 0.92) 0%, rgba(16, 27, 22, 0.94) 52%, rgba(36, 33, 20, 0.88) 100%);
+  background: linear-gradient(155deg, rgba(20, 38, 30, 0.94) 0%, rgba(16, 27, 22, 0.95) 52%, rgba(36, 33, 20, 0.92) 100%);
   border: 1px solid rgba(255, 176, 32, 0.36);
   box-shadow: var(--shadow-pro);
 }
