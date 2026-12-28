@@ -1,7 +1,12 @@
 import {
   AttendanceRecord,
+  Customer,
+  CustomerMembership,
+  GiftCard,
   JobApplication,
   JobVacancy,
+  LoyaltyTransaction,
+  MembershipPlan,
   PLAN_BRANCH_LIMITS,
   PlanTier,
   SalaryType,
@@ -450,6 +455,178 @@ export function createSeedJobApplications(): JobApplication[] {
   ];
 }
 
+export function createSeedMembershipPlans(): MembershipPlan[] {
+  return [
+    {
+      id: 'mp-1',
+      nameDe: 'Blowout Club',
+      nameEn: 'Blowout Club',
+      priceMonthly: 119,
+      includedVisits: 2,
+      discountPercent: 10,
+      descriptionDe: '2 Luxury Blowouts pro Monat + 10% Rabatt auf Haarpflege-Produkte.',
+      descriptionEn: '2 luxury blowouts per month + 10% off retail haircare.',
+    },
+    {
+      id: 'mp-2',
+      nameDe: 'Botanical Glow Abo',
+      nameEn: 'Botanical Glow Membership',
+      priceMonthly: 159,
+      includedVisits: 1,
+      discountPercent: 15,
+      descriptionDe: '1 Hydra-Glow Facial monatlich + 15% auf weitere Spa-Behandlungen.',
+      descriptionEn: '1 Hydra-Glow facial every month + 15% off extra spa rituals.',
+    },
+    {
+      id: 'mp-3',
+      nameDe: 'Gentlemen Grooming Pass',
+      nameEn: 'Gentlemen Grooming Pass',
+      priceMonthly: 79,
+      includedVisits: 1,
+      discountPercent: 10,
+      descriptionDe: '1 Herrenschnitt & Finish monatlich inklusive Styling-Beratung.',
+      descriptionEn: '1 tailored men’s cut & finish each month with complimentary styling.',
+    },
+  ];
+}
+
+export function createSeedGiftCards(branches: SalonBranch[]): GiftCard[] {
+  const today = getTodayISO();
+  const b1 = branches[0]?.id || 'branch-1';
+  const b2 = branches[1]?.id || b1;
+  const b3 = branches[2]?.id || b1;
+  return [
+    {
+      id: 'gc-1',
+      code: 'GC-2026-4821',
+      recipientName: 'Claire Thornton',
+      recipientEmail: 'claire.t@example.co.uk',
+      senderName: 'Oliver Thornton',
+      message: 'Happy birthday — enjoy a peaceful morning at the salon.',
+      initialValue: 150,
+      balance: 150,
+      currency: 'EUR',
+      branchId: b1,
+      status: 'active',
+      issuedAt: addDaysISO(today, -12),
+      expiresAt: addDaysISO(today, 353),
+    },
+    {
+      id: 'gc-2',
+      code: 'GC-2026-7390',
+      recipientName: 'Anna-Lena Maier',
+      recipientEmail: 'anna.maier@example.de',
+      senderName: 'Jonas Maier',
+      message: 'Für deine wohlverdiente Auszeit.',
+      initialValue: 120,
+      balance: 45,
+      currency: 'EUR',
+      branchId: b2,
+      status: 'active',
+      issuedAt: addDaysISO(today, -34),
+      expiresAt: addDaysISO(today, 331),
+    },
+    {
+      id: 'gc-3',
+      code: 'GC-2026-1104',
+      recipientName: 'Johanna Berger',
+      recipientEmail: 'j.berger@example.de',
+      senderName: 'Marieke Lindner',
+      initialValue: 80,
+      balance: 0,
+      currency: 'EUR',
+      branchId: b3,
+      status: 'redeemed',
+      issuedAt: addDaysISO(today, -65),
+      expiresAt: addDaysISO(today, 300),
+    },
+    {
+      id: 'gc-4',
+      code: 'GC-2026-9512',
+      recipientName: 'Amelia Whitaker',
+      recipientEmail: 'amelia.w@example.co.uk',
+      senderName: 'Sarah Whitaker',
+      initialValue: 200,
+      balance: 200,
+      currency: 'EUR',
+      branchId: b1,
+      status: 'active',
+      issuedAt: addDaysISO(today, -5),
+      expiresAt: addDaysISO(today, 360),
+    },
+  ];
+}
+
+export function createSeedCustomerMemberships(
+  customers: Customer[],
+  branches: SalonBranch[]
+): CustomerMembership[] {
+  const today = getTodayISO();
+  const b1 = branches[0]?.id || 'branch-1';
+  const b2 = branches[1]?.id || b1;
+  const pick = (i: number) => customers[i]?.id || customers[0]?.id || 'cust-1';
+  return [
+    {
+      id: 'cm-1',
+      planId: 'mp-1',
+      customerId: pick(0),
+      branchId: b1,
+      status: 'active',
+      startedAt: addDaysISO(today, -95),
+      nextBillingDate: addDaysISO(today, 12),
+      usedVisitsThisMonth: 1,
+    },
+    {
+      id: 'cm-2',
+      planId: 'mp-2',
+      customerId: pick(1),
+      branchId: b1,
+      status: 'active',
+      startedAt: addDaysISO(today, -62),
+      nextBillingDate: addDaysISO(today, 18),
+      usedVisitsThisMonth: 0,
+    },
+    {
+      id: 'cm-3',
+      planId: 'mp-3',
+      customerId: pick(3),
+      branchId: b2,
+      status: 'active',
+      startedAt: addDaysISO(today, -45),
+      nextBillingDate: addDaysISO(today, 5),
+      usedVisitsThisMonth: 1,
+    },
+  ];
+}
+
+export function createSeedLoyaltyTransactions(
+  customers: Customer[]
+): LoyaltyTransaction[] {
+  const today = getTodayISO();
+  const out: LoyaltyTransaction[] = [];
+  customers.slice(0, 8).forEach((c, idx) => {
+    out.push({
+      id: `loy-${c.id}-1`,
+      customerId: c.id,
+      points: 180 + idx * 35,
+      reasonDe: 'Besuch & Pflegeprodukte',
+      reasonEn: 'Salon visit & retail care',
+      date: addDaysISO(today, -(idx * 4 + 3)),
+    });
+    if (idx % 2 === 0) {
+      out.push({
+        id: `loy-${c.id}-2`,
+        customerId: c.id,
+        points: -100,
+        reasonDe: 'Eingelöst: 10 € Rabatt auf Service',
+        reasonEn: 'Redeemed: €10 off service',
+        date: addDaysISO(today, -(idx * 2 + 1)),
+      });
+    }
+  });
+  return out;
+}
+
 export function getMainBranchId(branches: SalonBranch[]): string {
   return branches.find((b) => b.isMain)?.id || branches[0]?.id || 'branch-1';
 }
@@ -562,17 +739,59 @@ export function ensureBranchData(state: SalonDataState): SalonDataState {
     ? state.jobApplications
     : createSeedJobApplications();
 
+  const customers: Customer[] = state.customers.map((c, idx) => ({
+    ...c,
+    loyaltyPoints:
+      typeof c.loyaltyPoints === 'number'
+        ? c.loyaltyPoints
+        : idx < 8
+        ? idx % 2 === 0
+          ? 80 + idx * 35
+          : 180 + idx * 35
+        : (idx * 25) % 240,
+  }));
+
+  const giftCards: GiftCard[] =
+    Array.isArray(state.giftCards) && state.giftCards.length > 0
+      ? state.giftCards.map((g) => ({ ...g, branchId: pickBranch(g.branchId) }))
+      : createSeedGiftCards(branches);
+
+  const membershipPlans: MembershipPlan[] =
+    Array.isArray(state.membershipPlans) && state.membershipPlans.length > 0
+      ? state.membershipPlans
+      : createSeedMembershipPlans();
+
+  const customerMemberships: CustomerMembership[] = Array.isArray(
+    state.customerMemberships
+  )
+    ? state.customerMemberships.map((m) => ({
+        ...m,
+        branchId: pickBranch(m.branchId),
+      }))
+    : createSeedCustomerMemberships(customers, branches);
+
+  const loyaltyTransactions: LoyaltyTransaction[] = Array.isArray(
+    state.loyaltyTransactions
+  )
+    ? state.loyaltyTransactions
+    : createSeedLoyaltyTransactions(customers);
+
   return {
     ...state,
     branches,
     activePlan,
     workstations,
     professionals,
+    customers,
     appointments,
     payments,
     expenses,
     attendance,
     vacancies,
     jobApplications,
+    giftCards,
+    membershipPlans,
+    customerMemberships,
+    loyaltyTransactions,
   };
 }

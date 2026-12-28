@@ -8,6 +8,7 @@ import {
   CalendarPlus,
   MapPin,
   Trash2,
+  Award,
 } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
 import { Customer, Language } from '../../types';
@@ -44,6 +45,7 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
     addCustomer,
     updateCustomer,
     deleteCustomer,
+    adjustLoyaltyPoints,
     openNewBookingWithDefaults,
   } = useSalon();
 
@@ -52,6 +54,8 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
   const [selected, setSelected] = useState<Customer | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Customer | null>(null);
+  const [redeemServiceId, setRedeemServiceId] = useState('');
+  const [bonusAmount, setBonusAmount] = useState(50);
 
   const [form, setForm] = useState({
     name: '',
@@ -233,6 +237,10 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
                         {t.customers.birthdaySoon} ({formatDate(c.birthday, language, 'short')})
                       </p>
                     )}
+                    <p className="text-[11px] font-medium text-[#9A6B0A] dark:text-[#FFB020] inline-flex items-center gap-1 mt-1">
+                      <Award className="w-3 h-3" />
+                      {c.loyaltyPoints || 0} {language === 'de' ? 'Treuepunkte' : 'pts'}
+                    </p>
                   </div>
                 </div>
 
@@ -354,6 +362,133 @@ export const CustomersModule: React.FC<{ restrictedProId?: string }> = ({
                   </div>
                 )}
               </div>
+
+              {/* Loyalty Points & Service Redemption */}
+              {(() => {
+                const pts = liveSelected.loyaltyPoints || 0;
+                const valueEur = Math.floor(pts / 10);
+                const loyHistory = (data.loyaltyTransactions || []).filter(
+                  (tx) => tx.customerId === liveSelected.id
+                );
+                const activeSrvs = data.services.filter((s) => s.active);
+                const chosenSrv =
+                  activeSrvs.find((s) => s.id === redeemServiceId) || activeSrvs[0];
+                const srvPointsCost = chosenSrv ? Math.round(chosenSrv.price * 10) : 100;
+                return (
+                  <div className="p-4 rounded-[16px] border border-[#D99A18]/30 dark:border-[#FFB020]/30 bg-gradient-to-br from-[#FFF6E0]/60 to-[#E6F7F0]/60 dark:from-[#FFB020]/10 dark:to-[#20D995]/8 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Award className="w-4 h-4 text-[#9A6B0A] dark:text-[#FFB020]" />
+                        <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3]">
+                          {language === 'de' ? 'Treuepunkte & Prämien' : 'Loyalty Points & Rewards'}
+                        </p>
+                      </div>
+                      <span className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
+                        {language === 'de' ? '100 Pkt. = €10' : '100 pts = €10'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-baseline justify-between">
+                      <p className="font-mono-num text-2xl font-semibold text-[#9A6B0A] dark:text-[#FFB020]">
+                        {pts}{' '}
+                        <span className="text-xs font-normal text-[#718078] dark:text-[#9BAFA2]">
+                          {language === 'de' ? 'Pkt.' : 'pts'}
+                        </span>
+                      </p>
+                      <p className="text-xs text-[#087D57] dark:text-[#20D995] font-medium">
+                        {language === 'de' ? `Wert: ${formatCurrency(valueEur, language)}` : `Value: ${formatCurrency(valueEur, language)}`}
+                      </p>
+                    </div>
+
+                    {!restrictedProId && (
+                      <div className="space-y-2.5 pt-2 border-t border-[#294438]/10 dark:border-white/10">
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="number"
+                            min={10}
+                            step={10}
+                            value={bonusAmount}
+                            onChange={(e) => setBonusAmount(Math.max(10, Number(e.target.value) || 0))}
+                            className={`${InputClass} py-1.5 text-xs w-24`}
+                          />
+                          <SecondaryButton
+                            onClick={() =>
+                              adjustLoyaltyPoints(
+                                liveSelected.id,
+                                bonusAmount,
+                                'Treue-Bonus gutgeschrieben',
+                                'Loyalty bonus points awarded'
+                              )
+                            }
+                            className="flex-1 py-1.5 text-xs justify-center"
+                          >
+                            + {language === 'de' ? 'Bonuspunkte' : 'Add Bonus Points'}
+                          </SecondaryButton>
+                        </div>
+
+                        {activeSrvs.length > 0 && (
+                          <div className="space-y-1.5">
+                            <p className="text-[11px] font-medium text-[#4A5A51] dark:text-[#9BAFA2]">
+                              {language === 'de' ? 'Für Leistung einlösen:' : 'Redeem for Service:'}
+                            </p>
+                            <div className="flex gap-2">
+                              <select
+                                value={chosenSrv?.id || ''}
+                                onChange={(e) => setRedeemServiceId(e.target.value)}
+                                className={`${InputClass} py-1.5 text-xs flex-1`}
+                              >
+                                {activeSrvs.map((s) => (
+                                  <option key={s.id} value={s.id}>
+                                    {language === 'de' ? s.nameDe : s.nameEn} ({Math.round(s.price * 10)}{' '}
+                                    {language === 'de' ? 'Pkt.' : 'pts'})
+                                  </option>
+                                ))}
+                              </select>
+                              <PrimaryButton
+                                disabled={pts < srvPointsCost || !chosenSrv}
+                                onClick={() => {
+                                  if (!chosenSrv) return;
+                                  adjustLoyaltyPoints(
+                                    liveSelected.id,
+                                    -srvPointsCost,
+                                    `Eingelöst für ${chosenSrv.nameDe}`,
+                                    `Redeemed for ${chosenSrv.nameEn}`,
+                                    chosenSrv.id
+                                  );
+                                }}
+                                className="py-1.5 px-3 text-xs shrink-0"
+                              >
+                                {language === 'de' ? 'Einlösen' : 'Redeem'}
+                              </PrimaryButton>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {loyHistory.length > 0 && (
+                      <div className="pt-2 border-t border-[#294438]/10 dark:border-white/10 space-y-1 max-h-28 overflow-y-auto">
+                        {loyHistory.slice(0, 5).map((tx) => (
+                          <div key={tx.id} className="flex items-center justify-between text-[11px]">
+                            <span className="text-[#4A5A51] dark:text-[#9BAFA2] truncate pr-2">
+                              {language === 'de' ? tx.reasonDe : tx.reasonEn}
+                            </span>
+                            <span
+                              className={`font-mono-num font-semibold shrink-0 ${
+                                tx.points >= 0
+                                  ? 'text-[#087D57] dark:text-[#20D995]'
+                                  : 'text-[#B4434B] dark:text-[#E06C75]'
+                              }`}
+                            >
+                              {tx.points >= 0 ? `+${tx.points}` : tx.points}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {liveSelected.favoriteServiceIds.length > 0 && (
                 <div>

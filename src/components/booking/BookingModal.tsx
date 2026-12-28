@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, Award, Plus, Trash2 } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
 import { BookingStatus, PaymentMethod, PaymentStatus } from '../../types';
 import { formatCurrency, getTodayISO, localizeWorkstationName } from '../../utils/format';
@@ -28,6 +28,7 @@ export const BookingModal: React.FC = () => {
     addCustomer,
     checkConflict,
     validateOfferCode,
+    adjustLoyaltyPoints,
     user,
   } = useSalon();
 
@@ -44,6 +45,7 @@ export const BookingModal: React.FC = () => {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('card');
   const [discount, setDiscount] = useState(0);
   const [promoCode, setPromoCode] = useState('');
+  const [redeemLoyalty, setRedeemLoyalty] = useState(false);
   const [notes, setNotes] = useState('');
 
   const [showNewCustomer, setShowNewCustomer] = useState(false);
@@ -127,6 +129,7 @@ export const BookingModal: React.FC = () => {
       setPromoCode('');
       setNotes('');
     }
+    setRedeemLoyalty(false);
     setShowNewCustomer(false);
   }, [quickBookingOpen, editingAppointment, bookingDefaults]);
 
@@ -144,6 +147,19 @@ export const BookingModal: React.FC = () => {
       0
     );
   }, [serviceIds, data.services]);
+
+  const selectedCustomer = useMemo(
+    () => data.customers.find((c) => c.id === customerId) || null,
+    [data.customers, customerId]
+  );
+  const customerPoints = selectedCustomer?.loyaltyPoints || 0;
+  const maxRedeemBlocks = Math.min(
+    Math.floor(customerPoints / 100),
+    Math.floor(Math.max(0, totalPrice - discount) / 10)
+  );
+  const loyaltyDiscount = redeemLoyalty && maxRedeemBlocks > 0 ? maxRedeemBlocks * 10 : 0;
+  const loyaltyPointsUsed = loyaltyDiscount * 10;
+  const effectiveDiscount = Math.min(totalPrice, discount + loyaltyDiscount);
 
   const conflicts = useMemo(() => {
     if (!date || !startTime || !professionalId || !workstationId) {
@@ -199,7 +215,7 @@ export const BookingModal: React.FC = () => {
         startTime,
         durationMin: totalDuration,
         price: totalPrice,
-        discount,
+        discount: effectiveDiscount,
         promoCode: promoCode || undefined,
         status,
         paymentStatus,
@@ -207,6 +223,16 @@ export const BookingModal: React.FC = () => {
         notes,
       });
       if (ok) {
+        if (loyaltyPointsUsed > 0) {
+          adjustLoyaltyPoints(
+            customerId,
+            -loyaltyPointsUsed,
+            `Eingelöst im Termin (−€${loyaltyDiscount})`,
+            `Redeemed on booking (−€${loyaltyDiscount})`,
+            serviceIds[0],
+            editingAppointment.id
+          );
+        }
         setQuickBookingOpen(false);
         setEditingAppointment(null);
       }
@@ -220,7 +246,7 @@ export const BookingModal: React.FC = () => {
         startTime,
         durationMin: totalDuration,
         price: totalPrice,
-        discount,
+        discount: effectiveDiscount,
         promoCode: promoCode || undefined,
         status,
         paymentStatus,
@@ -228,6 +254,28 @@ export const BookingModal: React.FC = () => {
         notes,
       });
       if (created) {
+        if (loyaltyPointsUsed > 0) {
+          adjustLoyaltyPoints(
+            customerId,
+            -loyaltyPointsUsed,
+            `Eingelöst bei Buchung (−€${loyaltyDiscount})`,
+            `Redeemed on booking (−€${loyaltyDiscount})`,
+            serviceIds[0],
+            created.id
+          );
+        } else if (paymentStatus === 'paid') {
+          const earned = Math.floor(Math.max(0, totalPrice - effectiveDiscount));
+          if (earned > 0) {
+            adjustLoyaltyPoints(
+              customerId,
+              earned,
+              'Punkte aus bezahltem Termin',
+              'Earned from paid appointment',
+              serviceIds[0],
+              created.id
+            );
+          }
+        }
         setQuickBookingOpen(false);
       }
     }
@@ -247,7 +295,7 @@ export const BookingModal: React.FC = () => {
         subtitle={
           isAdmin
             ? `${totalDuration} ${t.common.minutes} · ${formatCurrency(
-                Math.max(0, totalPrice - discount),
+                Math.max(0, totalPrice - effectiveDiscount),
                 language
               )}`
             : `${totalDuration} ${t.common.minutes}`
@@ -423,7 +471,7 @@ export const BookingModal: React.FC = () => {
                   {t.common.price} ({t.booking.autoCalculated})
                 </p>
                 <p className="font-mono-num text-base font-medium text-[#17251D] dark:text-[#F4F7F3]">
-                  {formatCurrency(Math.max(0, totalPrice - discount), language)}
+                  {formatCurrency(Math.max(0, totalPrice - effectiveDiscount), language)}
                 </p>
               </div>
             )}
@@ -606,6 +654,39 @@ export const BookingModal: React.FC = () => {
                     ))}
                 </select>
               </div>
+              {selectedCustomer && (
+                <div className="col-span-2 p-3 rounded-xl border border-[#D99A18]/30 dark:border-[#FFB020]/30 bg-[#FFF6E0]/50 dark:bg-[#FFB020]/10 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs">
+                    <Award className="w-4 h-4 text-[#9A6B0A] dark:text-[#FFB020] shrink-0" />
+                    <div>
+                      <p className="font-medium text-[#17251D] dark:text-[#F4F7F3]">
+                        {customerPoints} {language === 'de' ? 'Treuepunkte verfügbar' : 'loyalty points available'}
+                      </p>
+                      <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2]">
+                        {maxRedeemBlocks > 0
+                          ? language === 'de'
+                            ? `100 Pkt. = €10 · bis zu −€${maxRedeemBlocks * 10} einlösbar`
+                            : `100 pts = €10 · redeem up to −€${maxRedeemBlocks * 10}`
+                          : language === 'de'
+                          ? 'Ab 100 Punkten einlösbar (€10 Rabatt)'
+                          : 'Redeemable from 100 pts (€10 off)'}
+                      </p>
+                    </div>
+                  </div>
+                  <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer shrink-0">
+                    <input
+                      type="checkbox"
+                      disabled={maxRedeemBlocks <= 0}
+                      checked={redeemLoyalty && maxRedeemBlocks > 0}
+                      onChange={(e) => setRedeemLoyalty(e.target.checked)}
+                      className="accent-[#087D57]"
+                    />
+                    <span className="text-[#087D57] dark:text-[#20D995]">
+                      {language === 'de' ? 'Einlösen' : 'Redeem'}
+                    </span>
+                  </label>
+                </div>
+              )}
             </div>
           )}
 

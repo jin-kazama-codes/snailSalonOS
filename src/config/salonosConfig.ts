@@ -33,7 +33,13 @@ export interface AgentConfig {
 }
 
 export interface HighlightedFeature {
-  id: 'revenue-boosters' | 'team-scheduling' | 'careers-board' | 'mobile-app';
+  id:
+    | 'gift-cards-pos'
+    | 'compliance-exports'
+    | 'revenue-boosters'
+    | 'team-scheduling'
+    | 'careers-board'
+    | 'mobile-app';
   title: LocalizedText;
   description: LocalizedText;
 }
@@ -621,14 +627,25 @@ export const PACKAGES: PackageConfig[] = [
     },
     highlightedFeatures: [
       {
-        id: 'revenue-boosters',
+        id: 'gift-cards-pos',
         title: {
-          de: 'Umsatz-Booster Suite',
-          en: 'Revenue Boosters Suite',
+          de: 'Digitale Gutscheine, Mitgliedschaften & Retail POS',
+          en: 'Digital Gift Cards, Memberships & Retail POS',
         },
         description: {
-          de: 'Retail-POS-Kasse, Geschenkgutscheine, Mehrfach-Pakete, Mitgliedschaften & Warteliste.',
-          en: 'Retail POS checkout, gift cards, multi-session packages, memberships & waitlists.',
+          de: 'Produktverkauf mit Beleg & Bestandsabzug, einlösbare Gutschein-Codes, monatliche Salon-Abos & Treuepunkte.',
+          en: 'Product checkout with receipts & stock sync, redeemable gift card codes, recurring salon plans & loyalty points.',
+        },
+      },
+      {
+        id: 'compliance-exports',
+        title: {
+          de: 'Compliance & Steuer-Exporte (DATEV / Xero / MTD)',
+          en: 'Compliance & Accounting Exports (DATEV / Xero / MTD)',
+        },
+        description: {
+          de: 'DATEV EXTF, GoBD/TSE-Belegjournal, Xero CSV, UK MTD VAT Return (Box 1–7) & kombinierter Lohnexport.',
+          en: 'DATEV EXTF, GoBD/TSE receipt journals, Xero CSV, UK MTD VAT return boxes 1–7 & combined payroll exports.',
         },
       },
       {
@@ -638,8 +655,8 @@ export const PACKAGES: PackageConfig[] = [
           en: 'Advanced Team Scheduling',
         },
         description: {
-          de: 'Schichtmuster, Pausenblöcke, Urlaub/Krankheit, Provisionen & Lohnexport.',
-          en: 'Recurring shifts, breaks, vacation/sick leave, commissions & payroll exports.',
+          de: 'Schichtmuster, Pausenblöcke, Zeiterfassung, Gehaltsmodelle, Provisionen & Lohnexport.',
+          en: 'Recurring shifts, breaks, clock-in attendance, salary models, commissions & payroll exports.',
         },
       },
       {
@@ -667,10 +684,13 @@ export const PACKAGES: PackageConfig[] = [
     ],
     features: {
       de: [
+        'Digitale Gutscheine, Mitgliedschaften & Retail POS',
+        'Compliance & Steuer-Exporte (DATEV / Xero / MTD)',
+        'Erweiterte Team- & Schichtplanung',
+        'Karriere- & Stellenportal',
+        'Eigene Mobile App (iOS & Android)',
         'Bis zu 7 Salon-Filialen mit Gesamt-Dashboard',
-        'Umsatz-Booster: Retail-POS, Gutscheine, Pakete, Mitgliedschaften & Warteliste',
-        'Tiefe Teamplanung: Schichtmuster, Pausen, Urlaub/Krankheit, Provisionen & Lohnexport',
-        'Dedizierte Mobile App für Kunden & Team (iOS & Android)',
+        'Kunden-Treuepunkte (Sammeln & gegen Leistungen einlösen)',
         'Erweiterter KI-Admin-Assistent',
         'KI-Google-Kalender-Agent',
         'KI-Service-Planer-Agent',
@@ -687,10 +707,13 @@ export const PACKAGES: PackageConfig[] = [
         'Erweiterte Automatisierungs-Workflows',
       ],
       en: [
+        'Digital Gift Cards, Memberships & Retail POS',
+        'Compliance & Accounting Exports (DATEV / Xero / MTD)',
+        'Advanced Team Scheduling',
+        'Jobs & Vacancies Board',
+        'Dedicated Mobile App (iOS & Android)',
         'Up to 7 Salon Branches with Consolidated Dashboard',
-        'Revenue Boosters: Retail POS, Gift Cards, Packages, Memberships & Waitlists',
-        'Deep Team Scheduling: Shift Patterns, Breaks, Leave Tracking, Commissions & Payroll',
-        'Dedicated Mobile App for Customers & Staff (iOS & Android)',
+        'Customer Loyalty Points (Earn & Redeem for Services)',
         'Advanced AI Admin Assistant',
         'AI Google Calendar Agent',
         'AI Service Planner Agent',
@@ -822,6 +845,51 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
       en: 'Track salon revenue, expenses, pending payments, and period-over-period comparisons.',
     },
     starter: true,
+    growth: true,
+    professional: true,
+  },
+  {
+    id: 'gift-cards-pos',
+    category: 'operations',
+    label: {
+      de: 'Digitale Gutscheine, Mitgliedschaften & Retail POS',
+      en: 'Digital Gift Cards, Memberships & Retail POS',
+    },
+    detail: {
+      de: 'Integrierter Produkt-Checkout mit Bestandsabzug und Beleg, digitale Geschenkgutscheine mit Restguthaben sowie wiederkehrende Salon-Abos.',
+      en: 'Integrated retail checkout with stock sync and receipts, digital gift cards with balance tracking, and recurring salon memberships.',
+    },
+    starter: false,
+    growth: false,
+    professional: true,
+  },
+  {
+    id: 'compliance-exports',
+    category: 'operations',
+    label: {
+      de: 'Compliance & Steuer-Exporte (DATEV / Xero / MTD)',
+      en: 'Compliance & Accounting Exports (DATEV / Xero / MTD)',
+    },
+    detail: {
+      de: 'Steuerberater-Exporte für Deutschland (DATEV EXTF, GoBD/TSE) und UK (Xero CSV, MTD VAT Box 1–7) inklusive kombiniertem Lohnexport.',
+      en: 'Accountant-ready exports for Germany (DATEV EXTF, GoBD/TSE) and UK (Xero CSV, MTD VAT boxes 1–7) plus payroll summaries.',
+    },
+    starter: false,
+    growth: false,
+    professional: true,
+  },
+  {
+    id: 'loyalty-points',
+    category: 'operations',
+    label: {
+      de: 'Treuepunkte & Service-Einlösung',
+      en: 'Loyalty Points & Service Redemption',
+    },
+    detail: {
+      de: 'Kunden sammeln pro €1 einen Punkt und lösen Punkte direkt im CRM oder bei der Online-Buchung gegen Rabatte und Leistungen ein.',
+      en: 'Clients earn 1 point per €1 spent and redeem balances directly in CRM bookings or online checkout for service rewards.',
+    },
+    starter: false,
     growth: true,
     professional: true,
   },

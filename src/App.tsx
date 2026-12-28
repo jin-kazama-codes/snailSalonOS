@@ -28,6 +28,7 @@ import { CustomersModule } from './components/customers/CustomersModule';
 import { ServicesModule } from './components/services/ServicesModule';
 import { OffersModule } from './components/offers/OffersModule';
 import { InventoryModule } from './components/inventory/InventoryModule';
+import { GiftCardsPosModule } from './components/pos/GiftCardsPosModule';
 import { CashflowModule } from './components/cashflow/CashflowModule';
 import { InsightsModule } from './components/insights/InsightsModule';
 import { AutomationsModule } from './components/automations/AutomationsModule';
@@ -175,6 +176,8 @@ const AppRouter: React.FC = () => {
         return <OffersModule />;
       case 'inventory':
         return <InventoryModule />;
+      case 'pos':
+        return <GiftCardsPosModule />;
       case 'cashflow':
         return <CashflowModule />;
       case 'insights':

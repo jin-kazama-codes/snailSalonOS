@@ -32,6 +32,7 @@ import {
   Building2,
   ChevronDown,
   Check,
+  CreditCard,
 } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
 import { DEMO_USERS } from '../../data/mockData';
@@ -44,32 +45,106 @@ import {
 } from '../../utils/format';
 import { Avatar } from '../common/UI';
 
-const ADMIN_NAV: Array<{ id: NavRoute; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'dashboard', icon: LayoutDashboard },
-  { id: 'insights', icon: BarChart3 },
-  { id: 'bookings', icon: ClipboardList },
-  { id: 'calendar', icon: CalendarDays },
-  { id: 'professionals', icon: Users },
-  { id: 'vacancies', icon: Briefcase },
-  { id: 'customers', icon: UserRound },
-  { id: 'services', icon: Scissors },
-  { id: 'offers', icon: Tag },
-  { id: 'inventory', icon: Package },
-  { id: 'cashflow', icon: Wallet },
-  { id: 'automations', icon: Bot },
-  { id: 'growth', icon: TrendingUp },
-  { id: 'assistant', icon: Sparkles },
-  { id: 'settings', icon: Settings },
+interface NavItemDef {
+  id: NavRoute;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+interface NavGroupDef {
+  id: string;
+  labelDe: string;
+  labelEn: string;
+  items: NavItemDef[];
+}
+
+const ADMIN_NAV_GROUPS: NavGroupDef[] = [
+  {
+    id: 'overview',
+    labelDe: 'Übersicht',
+    labelEn: 'Overview',
+    items: [
+      { id: 'dashboard', icon: LayoutDashboard },
+      { id: 'insights', icon: BarChart3 },
+    ],
+  },
+  {
+    id: 'schedule',
+    labelDe: 'Termine & Kunden',
+    labelEn: 'Bookings & Clients',
+    items: [
+      { id: 'bookings', icon: ClipboardList },
+      { id: 'calendar', icon: CalendarDays },
+      { id: 'customers', icon: UserRound },
+    ],
+  },
+  {
+    id: 'commerce',
+    labelDe: 'Angebot & Verkauf',
+    labelEn: 'Catalog & Sales',
+    items: [
+      { id: 'services', icon: Scissors },
+      { id: 'offers', icon: Tag },
+      { id: 'pos', icon: CreditCard },
+      { id: 'inventory', icon: Package },
+    ],
+  },
+  {
+    id: 'team_finance',
+    labelDe: 'Team & Finanzen',
+    labelEn: 'Team & Finance',
+    items: [
+      { id: 'professionals', icon: Users },
+      { id: 'vacancies', icon: Briefcase },
+      { id: 'cashflow', icon: Wallet },
+    ],
+  },
+  {
+    id: 'growth_ai',
+    labelDe: 'Wachstum & KI',
+    labelEn: 'Growth & AI',
+    items: [
+      { id: 'automations', icon: Bot },
+      { id: 'growth', icon: TrendingUp },
+      { id: 'assistant', icon: Sparkles },
+    ],
+  },
+  {
+    id: 'system',
+    labelDe: 'System',
+    labelEn: 'System',
+    items: [{ id: 'settings', icon: Settings }],
+  },
 ];
 
-const PRO_NAV: Array<{ id: NavRoute; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'my_dashboard', icon: LayoutDashboard },
-  { id: 'my_calendar', icon: CalendarDays },
-  { id: 'my_appointments', icon: ClipboardList },
-  { id: 'my_customers', icon: UserRound },
-  { id: 'my_availability', icon: Clock },
-  { id: 'my_profile', icon: Settings },
+const PRO_NAV_GROUPS: NavGroupDef[] = [
+  {
+    id: 'pro_today',
+    labelDe: 'Mein Tag',
+    labelEn: 'My Day',
+    items: [
+      { id: 'my_dashboard', icon: LayoutDashboard },
+      { id: 'my_calendar', icon: CalendarDays },
+      { id: 'my_appointments', icon: ClipboardList },
+    ],
+  },
+  {
+    id: 'pro_clients',
+    labelDe: 'Kunden & Zeiten',
+    labelEn: 'Clients & Hours',
+    items: [
+      { id: 'my_customers', icon: UserRound },
+      { id: 'my_availability', icon: Clock },
+    ],
+  },
+  {
+    id: 'pro_account',
+    labelDe: 'Konto',
+    labelEn: 'Account',
+    items: [{ id: 'my_profile', icon: Settings }],
+  },
 ];
+
+const STORAGE_NAV_GROUPS_KEY = 'salonos_collapsed_nav_groups_v1';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const {
@@ -103,6 +178,15 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [branchMenuOpen, setBranchMenuOpen] = useState(false);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_NAV_GROUPS_KEY);
+      if (raw) return JSON.parse(raw) as Record<string, boolean>;
+    } catch {
+      // ignore storage errors
+    }
+    return {};
+  });
 
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
@@ -118,17 +202,46 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
+  // Automatically reveal the group containing the active route
+  useEffect(() => {
+    const groups = user?.role === 'admin' ? ADMIN_NAV_GROUPS : PRO_NAV_GROUPS;
+    const ownerGroup = groups.find((g) => g.items.some((it) => it.id === activeRoute));
+    if (ownerGroup && collapsedGroups[ownerGroup.id]) {
+      setCollapsedGroups((prev) => {
+        const next = { ...prev, [ownerGroup.id]: false };
+        try {
+          localStorage.setItem(STORAGE_NAV_GROUPS_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+    }
+  }, [activeRoute, user?.role]);
+
   if (!user) return null;
 
   const isAdmin = user.role === 'admin';
   const isDe = language === 'de';
-  const navItems = isAdmin ? ADMIN_NAV : PRO_NAV;
+  const navGroups = isAdmin ? ADMIN_NAV_GROUPS : PRO_NAV_GROUPS;
   const unreadCount = data.notifications.filter((n) => !n.read).length;
   const activeBranch =
     selectedBranchId === 'all'
       ? null
       : data.branches.find((b) => b.id === selectedBranchId) || null;
   const quotaPct = Math.min(100, Math.round((data.branches.length / Math.max(1, maxBranches)) * 100));
+
+  const toggleGroup = (groupId: string) => {
+    setCollapsedGroups((prev) => {
+      const next = { ...prev, [groupId]: !prev[groupId] };
+      try {
+        localStorage.setItem(STORAGE_NAV_GROUPS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   const handleNavClick = (route: NavRoute) => {
     setActiveRoute(route);
@@ -183,25 +296,60 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         )}
       </div>
 
-      {/* Navigation Links */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = activeRoute === item.id;
+      {/* Grouped Navigation Links */}
+      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-3">
+        {navGroups.map((group, groupIndex) => {
+          const isIconOnly = !isMobile && collapsed;
+          const isGroupCollapsed = !isIconOnly && Boolean(collapsedGroups[group.id]);
+          const hasActiveChild = group.items.some((it) => it.id === activeRoute);
+
           return (
-            <button
-              key={item.id}
-              onClick={() => handleNavClick(item.id)}
-              title={!isMobile && collapsed ? t.nav[item.id] : undefined}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap cursor-pointer border ${
-                active
-                  ? 'bg-[#FFF6E0] text-[#9A6B0A] border-[#D99A18]/35 dark:bg-[#FFB020]/14 dark:text-[#FFB020] dark:border-[#FFB020]/35 dark:shadow-[0_0_20px_-8px_rgba(255,176,32,0.6)] font-semibold'
-                  : 'border-transparent text-[#4A5A51] dark:text-[#9BAFA2] hover:bg-[#EAF0E6] dark:hover:bg-[#17271F] hover:text-[#17251D] dark:hover:text-[#F4F7F3]'
-              } ${!isMobile && collapsed ? 'justify-center px-0' : ''}`}
-            >
-              <Icon className="w-[18px] h-[18px] shrink-0" />
-              {(isMobile || !collapsed) && <span className="truncate">{t.nav[item.id]}</span>}
-            </button>
+            <div key={group.id}>
+              {isIconOnly ? (
+                groupIndex > 0 && (
+                  <div className="my-2 mx-2 border-t border-[#294438]/12 dark:border-white/8" />
+                )
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(group.id)}
+                  className="w-full flex items-center justify-between px-2.5 py-1 mb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#718078] dark:text-[#9BAFA2]/80 hover:text-[#17251D] dark:hover:text-[#F4F7F3] transition-colors cursor-pointer"
+                >
+                  <span className={hasActiveChild ? 'text-[#087D57] dark:text-[#20D995]' : ''}>
+                    {isDe ? group.labelDe : group.labelEn}
+                  </span>
+                  <ChevronDown
+                    className={`w-3 h-3 transition-transform duration-150 ${
+                      isGroupCollapsed ? '-rotate-90' : ''
+                    }`}
+                  />
+                </button>
+              )}
+
+              {!isGroupCollapsed && (
+                <div className="space-y-0.5">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = activeRoute === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => handleNavClick(item.id)}
+                        title={isIconOnly ? t.nav[item.id] : undefined}
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium transition-all whitespace-nowrap cursor-pointer border ${
+                          active
+                            ? 'bg-[#FFF6E0] text-[#9A6B0A] border-[#D99A18]/35 dark:bg-[#FFB020]/14 dark:text-[#FFB020] dark:border-[#FFB020]/35 dark:shadow-[0_0_20px_-8px_rgba(255,176,32,0.6)] font-semibold'
+                            : 'border-transparent text-[#4A5A51] dark:text-[#9BAFA2] hover:bg-[#EAF0E6] dark:hover:bg-[#17271F] hover:text-[#17251D] dark:hover:text-[#F4F7F3]'
+                        } ${isIconOnly ? 'justify-center px-0' : ''}`}
+                      >
+                        <Icon className="w-[17px] h-[17px] shrink-0" />
+                        {!isIconOnly && <span className="truncate">{t.nav[item.id]}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           );
         })}
       </nav>

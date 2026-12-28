@@ -15,6 +15,7 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
+  Award,
 } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
 import { PaymentMethod } from '../../types';
@@ -97,6 +98,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
     addCustomer,
     addAppointment,
     validateOfferCode,
+    adjustLoyaltyPoints,
     showToast,
   } = useSalon();
 
@@ -118,6 +120,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
   const [promoError, setPromoError] = useState('');
+  const [redeemLoyalty, setRedeemLoyalty] = useState(false);
 
   const [checkoutMethod, setCheckoutMethod] = useState<CheckoutMethod>('card');
   const [cardNumber, setCardNumber] = useState('4532  8910  2241  8092');
@@ -136,6 +139,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
     discount: number;
     paid: boolean;
     methodLabel: string;
+    pointsEarned: number;
   } | null>(null);
 
   useEffect(() => {
@@ -156,6 +160,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
         : null
     );
     setPromoError('');
+    setRedeemLoyalty(false);
     setConfirmation(null);
     setStep(1);
     setProcessing(false);
@@ -211,6 +216,20 @@ export const PublicBookingDrawer: React.FC<Props> = ({
 
   const promoDiscount = appliedOfferResult ? appliedOfferResult.discountAmount : 0;
 
+  const matchedCustomer = useMemo(() => {
+    const email = guestEmail.trim().toLowerCase();
+    if (!email) return null;
+    return data.customers.find((c) => c.email.toLowerCase() === email) || null;
+  }, [guestEmail, data.customers]);
+
+  const matchedPoints = matchedCustomer?.loyaltyPoints || 0;
+  const maxLoyaltyBlocks = Math.min(
+    Math.floor(matchedPoints / 100),
+    Math.floor(Math.max(0, subtotal - promoDiscount) / 10)
+  );
+  const loyaltyDiscount = redeemLoyalty && maxLoyaltyBlocks > 0 ? maxLoyaltyBlocks * 10 : 0;
+  const loyaltyPointsUsed = loyaltyDiscount * 10;
+
   const quickOffers = useMemo(() => {
     const today = getTodayISO();
     return data.offers
@@ -224,7 +243,8 @@ export const PublicBookingDrawer: React.FC<Props> = ({
       .slice(0, 3);
   }, [data.offers]);
 
-  const totalDue = Math.max(0, subtotal - promoDiscount);
+  const totalDiscount = promoDiscount + loyaltyDiscount;
+  const totalDue = Math.max(0, subtotal - totalDiscount);
   const includedVat = totalDue - totalDue / (1 + data.settings.vatRate / 100);
 
   const compatiblePros = useMemo(() => {
@@ -338,13 +358,14 @@ export const PublicBookingDrawer: React.FC<Props> = ({
         startTime: chosenSlot.time,
         durationMin: totalDuration,
         price: subtotal,
-        discount: promoDiscount,
+        discount: totalDiscount,
         promoCode: appliedOfferResult ? appliedOfferResult.offer.code : undefined,
         status: isPaidOnline ? 'confirmed' : 'new_request',
         paymentStatus: isPaidOnline ? 'paid' : 'pending',
         paymentMethod: isPaidOnline ? mappedMethod : undefined,
         notes: [
           appliedPromo ? `Promo: ${appliedPromo}` : '',
+          loyaltyPointsUsed > 0 ? `Loyalty redeemed: −${loyaltyPointsUsed} pts (−€${loyaltyDiscount})` : '',
           remindWhatsApp || remindEmail
             ? `${isDe ? 'Erinnerung' : 'Reminders'}: ${[
                 remindWhatsApp ? 'WhatsApp' : '',
@@ -362,6 +383,27 @@ export const PublicBookingDrawer: React.FC<Props> = ({
 
       setProcessing(false);
       if (created) {
+        const earned = Math.floor(totalDue);
+        if (loyaltyPointsUsed > 0) {
+          adjustLoyaltyPoints(
+            customer.id,
+            -loyaltyPointsUsed,
+            `Online eingelöst (−€${loyaltyDiscount})`,
+            `Redeemed online (−€${loyaltyDiscount})`,
+            selectedServiceIds[0],
+            created.id
+          );
+        }
+        if (isPaidOnline && earned > 0) {
+          adjustLoyaltyPoints(
+            customer.id,
+            earned,
+            'Treuepunkte aus Online-Buchung',
+            'Earned from online booking',
+            selectedServiceIds[0],
+            created.id
+          );
+        }
         const ws = data.workstations.find((w) => w.id === chosenPro.assignedWorkstationId);
         const methodLabels: Record<CheckoutMethod, string> = {
           card: isDe ? 'Kredit-/EC-Karte' : 'Card Payment',
@@ -376,9 +418,10 @@ export const PublicBookingDrawer: React.FC<Props> = ({
           proName: chosenPro.name,
           seatName: ws ? localizeWorkstationName(ws.name, language) : '',
           total: totalDue,
-          discount: promoDiscount,
+          discount: totalDiscount,
           paid: isPaidOnline,
           methodLabel: methodLabels[checkoutMethod],
+          pointsEarned: earned,
         });
         setStep(5);
       }
@@ -818,6 +861,42 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                   </div>
                 )}
               </div>
+
+              {/* Loyalty Points Redemption for Returning Guests */}
+              {matchedCustomer && matchedPoints >= 100 && (
+                <div className="bg-[#F6F2EB] border border-[#D8C7B4] rounded-sm p-4 flex items-center justify-between gap-3">
+                  <div className="flex items-start gap-2.5">
+                    <Award className="w-4 h-4 text-[#A58A6A] shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-medium text-[#252522]">
+                        {isDe
+                          ? `Willkommen zurück · ${matchedPoints} Treuepunkte`
+                          : `Welcome back · ${matchedPoints} Loyalty Points`}
+                      </p>
+                      <p className="text-[11px] text-[#77746F] mt-0.5">
+                        {isDe
+                          ? `Lösen Sie bis zu ${maxLoyaltyBlocks * 100} Pkt. für −${formatCurrency(
+                              maxLoyaltyBlocks * 10,
+                              language
+                            )} ein.`
+                          : `Redeem up to ${maxLoyaltyBlocks * 100} pts for −${formatCurrency(
+                              maxLoyaltyBlocks * 10,
+                              language
+                            )} off this visit.`}
+                      </p>
+                    </div>
+                  </div>
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-[#252522] cursor-pointer shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={redeemLoyalty}
+                      onChange={(e) => setRedeemLoyalty(e.target.checked)}
+                      className="accent-[#A58A6A]"
+                    />
+                    <span>{isDe ? 'Einlösen' : 'Redeem'}</span>
+                  </label>
+                </div>
+              )}
             </div>
           )}
 
@@ -848,6 +927,16 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                       {isDe ? 'Rabattcode' : 'Promo'} ({appliedPromo})
                     </span>
                     <span className="tabular-nums">−{formatCurrency(promoDiscount, language)}</span>
+                  </div>
+                )}
+                {loyaltyDiscount > 0 && (
+                  <div className="flex items-center justify-between text-[#A58A6A] font-medium">
+                    <span>
+                      {isDe
+                        ? `Treuepunkte (${loyaltyPointsUsed} Pkt.)`
+                        : `Loyalty Points (${loyaltyPointsUsed} pts)`}
+                    </span>
+                    <span className="tabular-nums">−{formatCurrency(loyaltyDiscount, language)}</span>
                   </div>
                 )}
                 <div className="pt-3.5 mt-2 border-t border-[#EAE6DF] flex items-baseline justify-between">
@@ -1030,6 +1119,23 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                       : 'Due at Salon'}
                   </span>
                 </div>
+                {confirmation.pointsEarned > 0 && (
+                  <div className="flex justify-between pt-2 border-t border-[#EAE6DF] text-[#A58A6A]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Award className="w-3.5 h-3.5" />
+                      {isDe ? 'Treuepunkte' : 'Loyalty Points'}
+                    </span>
+                    <span className="font-medium tabular-nums">
+                      {confirmation.paid
+                        ? isDe
+                          ? `+${confirmation.pointsEarned} Pkt. gutgeschrieben`
+                          : `+${confirmation.pointsEarned} pts earned`
+                        : isDe
+                        ? `+${confirmation.pointsEarned} Pkt. beim Besuch`
+                        : `+${confirmation.pointsEarned} pts upon visit`}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           )}

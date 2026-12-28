@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Briefcase, CalendarClock, Check, ShoppingBag, Smartphone } from 'lucide-react';
+import { ArrowRight, Briefcase, CalendarClock, Check, FileSpreadsheet, Gift, ShoppingBag, Smartphone } from 'lucide-react';
 import {
   formatEur,
   HighlightedFeature,
@@ -20,6 +20,8 @@ const HIGHLIGHT_ICONS: Record<
   HighlightedFeature['id'],
   React.ComponentType<{ className?: string }>
 > = {
+  'gift-cards-pos': Gift,
+  'compliance-exports': FileSpreadsheet,
   'revenue-boosters': ShoppingBag,
   'team-scheduling': CalendarClock,
   'careers-board': Briefcase,

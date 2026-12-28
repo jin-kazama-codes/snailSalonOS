@@ -7,12 +7,17 @@ import {
   BlogPost,
   BookingStatus,
   Customer,
+  CustomerMembership,
   ExpenseRecord,
+  GiftCard,
   InventoryMovement,
   InventoryProduct,
   JobApplication,
   JobVacancy,
   Language,
+  LoyaltyTransaction,
+  MembershipPlan,
+  MembershipStatus,
   NavRoute,
   NotificationItem,
   OfferItem,
@@ -146,6 +151,34 @@ interface SalonContextValue {
   addPayment: (pay: Omit<PaymentTransaction, 'id'>) => PaymentTransaction;
   addExpense: (exp: Omit<ExpenseRecord, 'id'>) => ExpenseRecord;
   deleteExpense: (id: string) => void;
+  issueGiftCard: (
+    card: Omit<GiftCard, 'id' | 'code' | 'balance' | 'status' | 'issuedAt' | 'expiresAt'>
+  ) => GiftCard | null;
+  redeemGiftCard: (codeOrId: string, amount: number) => boolean;
+  deleteGiftCard: (id: string) => void;
+  addMembershipPlan: (plan: Omit<MembershipPlan, 'id'>) => MembershipPlan;
+  enrollCustomerMembership: (
+    planId: string,
+    customerId: string,
+    branchId?: string
+  ) => CustomerMembership | null;
+  useMembershipVisit: (membershipId: string) => void;
+  updateMembershipStatus: (membershipId: string, status: MembershipStatus) => void;
+  adjustLoyaltyPoints: (
+    customerId: string,
+    pointsDelta: number,
+    reasonDe: string,
+    reasonEn: string,
+    serviceId?: string,
+    appointmentId?: string
+  ) => void;
+  completeRetailPosSale: (
+    items: Array<{ productId: string; quantity: number }>,
+    method: PaymentMethod,
+    discount: number,
+    customerId?: string,
+    giftCardCode?: string
+  ) => { total: number; pointsEarned: number; receiptRef: string };
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
   updateSettings: (updates: Partial<SalonSettings>) => void;
@@ -1205,6 +1238,390 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showToast(t.common.deletedSuccess, 'info');
   };
 
+  const issueGiftCard = (
+    card: Omit<GiftCard, 'id' | 'code' | 'balance' | 'status' | 'issuedAt' | 'expiresAt'>
+  ): GiftCard | null => {
+    if (data.activePlan !== 'professional') {
+      showToast(
+        language === 'de'
+          ? 'Gutscheine, Mitgliedschaften & Retail POS sind im Professional-Paket enthalten.'
+          : 'Gift Cards, Memberships & Retail POS are included in the Professional package.',
+        'warning'
+      );
+      return null;
+    }
+    const today = getTodayISO();
+    const nextYear = new Date();
+    nextYear.setFullYear(nextYear.getFullYear() + 1);
+    const expiresAt = nextYear.toISOString().slice(0, 10);
+    const randomCode = Math.random().toString(36).slice(2, 6).toUpperCase();
+    const resolvedBranchId =
+      card.branchId ||
+      (selectedBranchId !== 'all' ? selectedBranchId : getMainBranchId(data.branches));
+    const created: GiftCard = {
+      ...card,
+      id: `gc-${Date.now()}`,
+      code: `GC-2026-${randomCode}`,
+      branchId: resolvedBranchId,
+      balance: Math.max(0, card.initialValue),
+      status: 'active',
+      issuedAt: today,
+      expiresAt,
+    };
+    const payment: PaymentTransaction = {
+      id: `pay-gc-${Date.now()}`,
+      branchId: resolvedBranchId,
+      descriptionDe: `Digitaler Gutschein ${created.code} (${created.recipientName})`,
+      descriptionEn: `Digital Gift Card ${created.code} (${created.recipientName})`,
+      amount: created.initialValue,
+      discount: 0,
+      type: 'payment',
+      method: 'card',
+      date: today,
+      time: getNowHHMM(),
+    };
+    setData((prev) => ({
+      ...prev,
+      giftCards: [created, ...(prev.giftCards || [])],
+      payments: [payment, ...prev.payments],
+    }));
+    showToast(
+      language === 'de'
+        ? `Gutschein ${created.code} ausgestellt`
+        : `Gift card ${created.code} issued`,
+      'success'
+    );
+    return created;
+  };
+
+  const redeemGiftCard = (codeOrId: string, amount: number): boolean => {
+    const key = codeOrId.trim().toUpperCase();
+    const target = (data.giftCards || []).find(
+      (g) => g.id === codeOrId || g.code.toUpperCase() === key
+    );
+    if (!target) {
+      showToast(
+        language === 'de' ? 'Gutschein nicht gefunden.' : 'Gift card not found.',
+        'error'
+      );
+      return false;
+    }
+    if (target.status !== 'active' || target.balance <= 0) {
+      showToast(
+        language === 'de'
+          ? 'Dieser Gutschein hat kein Guthaben mehr.'
+          : 'This gift card has no remaining balance.',
+        'warning'
+      );
+      return false;
+    }
+    const deduct = Math.min(target.balance, Math.max(0, amount));
+    if (deduct <= 0) return false;
+    const nextBalance = Math.round((target.balance - deduct) * 100) / 100;
+    setData((prev) => ({
+      ...prev,
+      giftCards: (prev.giftCards || []).map((g) =>
+        g.id === target.id
+          ? {
+              ...g,
+              balance: nextBalance,
+              status: nextBalance <= 0 ? 'redeemed' : 'active',
+            }
+          : g
+      ),
+    }));
+    showToast(
+      language === 'de'
+        ? `€${deduct.toFixed(2)} vom Gutschein ${target.code} eingelöst`
+        : `€${deduct.toFixed(2)} redeemed from gift card ${target.code}`,
+      'success'
+    );
+    return true;
+  };
+
+  const deleteGiftCard = (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      giftCards: (prev.giftCards || []).filter((g) => g.id !== id),
+    }));
+    showToast(t.common.deletedSuccess, 'info');
+  };
+
+  const addMembershipPlan = (plan: Omit<MembershipPlan, 'id'>): MembershipPlan => {
+    const created: MembershipPlan = {
+      ...plan,
+      id: `mp-${Date.now()}`,
+    };
+    setData((prev) => ({
+      ...prev,
+      membershipPlans: [...(prev.membershipPlans || []), created],
+    }));
+    showToast(t.common.createdSuccess, 'success');
+    return created;
+  };
+
+  const enrollCustomerMembership = (
+    planId: string,
+    customerId: string,
+    branchId?: string
+  ): CustomerMembership | null => {
+    if (data.activePlan !== 'professional') {
+      showToast(
+        language === 'de'
+          ? 'Mitgliedschaften sind im Professional-Paket enthalten.'
+          : 'Memberships are included in the Professional package.',
+        'warning'
+      );
+      return null;
+    }
+    const plan = (data.membershipPlans || []).find((p) => p.id === planId);
+    const customer = data.customers.find((c) => c.id === customerId);
+    if (!plan || !customer) return null;
+
+    const today = getTodayISO();
+    const nextBilling = new Date();
+    nextBilling.setMonth(nextBilling.getMonth() + 1);
+    const resolvedBranchId =
+      branchId || (selectedBranchId !== 'all' ? selectedBranchId : getMainBranchId(data.branches));
+
+    const created: CustomerMembership = {
+      id: `cm-${Date.now()}`,
+      planId,
+      customerId,
+      branchId: resolvedBranchId,
+      status: 'active',
+      startedAt: today,
+      nextBillingDate: nextBilling.toISOString().slice(0, 10),
+      usedVisitsThisMonth: 0,
+    };
+    const payment: PaymentTransaction = {
+      id: `pay-mp-${Date.now()}`,
+      branchId: resolvedBranchId,
+      customerId,
+      descriptionDe: `Mitgliedschaft: ${plan.nameDe} (${customer.name})`,
+      descriptionEn: `Membership: ${plan.nameEn} (${customer.name})`,
+      amount: plan.priceMonthly,
+      discount: 0,
+      type: 'payment',
+      method: 'bank_transfer',
+      date: today,
+      time: getNowHHMM(),
+    };
+    setData((prev) => ({
+      ...prev,
+      customerMemberships: [created, ...(prev.customerMemberships || [])],
+      payments: [payment, ...prev.payments],
+    }));
+    showToast(
+      language === 'de'
+        ? `${customer.name} für ${plan.nameDe} angemeldet`
+        : `${customer.name} enrolled in ${plan.nameEn}`,
+      'success'
+    );
+    return created;
+  };
+
+  const useMembershipVisit = (membershipId: string) => {
+    setData((prev) => {
+      const target = (prev.customerMemberships || []).find((m) => m.id === membershipId);
+      if (!target) return prev;
+      const plan = (prev.membershipPlans || []).find((p) => p.id === target.planId);
+      const maxVisits = plan?.includedVisits ?? 99;
+      if (target.usedVisitsThisMonth >= maxVisits) return prev;
+      return {
+        ...prev,
+        customerMemberships: (prev.customerMemberships || []).map((m) =>
+          m.id === membershipId ? { ...m, usedVisitsThisMonth: m.usedVisitsThisMonth + 1 } : m
+        ),
+      };
+    });
+    showToast(
+      language === 'de' ? 'Mitgliedschafts-Besuch verbucht' : 'Membership visit logged',
+      'success'
+    );
+  };
+
+  const updateMembershipStatus = (membershipId: string, status: MembershipStatus) => {
+    setData((prev) => ({
+      ...prev,
+      customerMemberships: (prev.customerMemberships || []).map((m) =>
+        m.id === membershipId ? { ...m, status } : m
+      ),
+    }));
+    showToast(t.common.updatedSuccess, 'success');
+  };
+
+  const adjustLoyaltyPoints = (
+    customerId: string,
+    pointsDelta: number,
+    reasonDe: string,
+    reasonEn: string,
+    serviceId?: string,
+    appointmentId?: string
+  ) => {
+    if (pointsDelta === 0) return;
+    const tx: LoyaltyTransaction = {
+      id: `loy-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      customerId,
+      points: Math.round(pointsDelta),
+      reasonDe,
+      reasonEn,
+      serviceId,
+      appointmentId,
+      date: getTodayISO(),
+    };
+    setData((prev) => ({
+      ...prev,
+      customers: prev.customers.map((c) =>
+        c.id === customerId
+          ? {
+              ...c,
+              loyaltyPoints: Math.max(0, Math.round((c.loyaltyPoints || 0) + pointsDelta)),
+            }
+          : c
+      ),
+      loyaltyTransactions: [tx, ...(prev.loyaltyTransactions || [])],
+    }));
+    showToast(
+      pointsDelta > 0
+        ? language === 'de'
+          ? `+${Math.round(pointsDelta)} Treuepunkte gutgeschrieben`
+          : `+${Math.round(pointsDelta)} loyalty points added`
+        : language === 'de'
+        ? `${Math.abs(Math.round(pointsDelta))} Treuepunkte eingelöst`
+        : `${Math.abs(Math.round(pointsDelta))} loyalty points redeemed`,
+      'success'
+    );
+  };
+
+  const completeRetailPosSale = (
+    items: Array<{ productId: string; quantity: number }>,
+    method: PaymentMethod,
+    discount: number,
+    customerId?: string,
+    giftCardCode?: string
+  ): { total: number; pointsEarned: number; receiptRef: string } => {
+    const today = getTodayISO();
+    const nowTime = getNowHHMM();
+    const resolvedBranchId =
+      selectedBranchId !== 'all' ? selectedBranchId : getMainBranchId(data.branches);
+    const receiptRef = `POS-${Date.now().toString().slice(-5)}`;
+
+    let subtotal = 0;
+    const itemSummariesDe: string[] = [];
+    const itemSummariesEn: string[] = [];
+    const newMovements: InventoryMovement[] = [];
+
+    items.forEach(({ productId, quantity }) => {
+      const prod = data.inventory.find((p) => p.id === productId);
+      if (!prod || quantity <= 0) return;
+      subtotal += prod.sellingPrice * quantity;
+      itemSummariesDe.push(`${quantity}× ${prod.nameDe}`);
+      itemSummariesEn.push(`${quantity}× ${prod.nameEn}`);
+      newMovements.push({
+        id: `mov-pos-${Date.now()}-${productId}`,
+        productId,
+        type: 'out',
+        quantity,
+        reasonDe: `Retail-POS Verkauf (${receiptRef})`,
+        reasonEn: `Retail POS sale (${receiptRef})`,
+        date: today,
+        actorName: user?.name || DEMO_USERS[0].name,
+      });
+    });
+
+    const safeDiscount = Math.min(subtotal, Math.max(0, discount));
+    let remainingDue = Math.max(0, Math.round((subtotal - safeDiscount) * 100) / 100);
+    let giftCardApplied = 0;
+    let matchedGiftCardId: string | null = null;
+
+    if (giftCardCode && giftCardCode.trim()) {
+      const norm = giftCardCode.trim().toUpperCase();
+      const gc = (data.giftCards || []).find(
+        (g) => g.code.toUpperCase() === norm && g.status === 'active' && g.balance > 0
+      );
+      if (gc) {
+        giftCardApplied = Math.min(gc.balance, remainingDue);
+        remainingDue = Math.round((remainingDue - giftCardApplied) * 100) / 100;
+        matchedGiftCardId = gc.id;
+      }
+    }
+
+    const total = Math.max(0, Math.round((subtotal - safeDiscount) * 100) / 100);
+    const pointsEarned = customerId ? Math.floor(total) : 0;
+
+    const payment: PaymentTransaction = {
+      id: `pay-pos-${Date.now()}`,
+      branchId: resolvedBranchId,
+      customerId: customerId || undefined,
+      descriptionDe: `Retail POS (${receiptRef}): ${itemSummariesDe.join(', ')}${
+        giftCardApplied > 0 ? ` · Gutschein −€${giftCardApplied.toFixed(2)}` : ''
+      }`,
+      descriptionEn: `Retail POS (${receiptRef}): ${itemSummariesEn.join(', ')}${
+        giftCardApplied > 0 ? ` · Gift Card −€${giftCardApplied.toFixed(2)}` : ''
+      }`,
+      amount: total,
+      discount: safeDiscount,
+      type: 'payment',
+      method,
+      date: today,
+      time: nowTime,
+    };
+
+    const qtyMap = new Map(items.map((i) => [i.productId, i.quantity]));
+
+    setData((prev) => ({
+      ...prev,
+      inventory: prev.inventory.map((p) => {
+        const sold = qtyMap.get(p.id) || 0;
+        return sold > 0 ? { ...p, stock: Math.max(0, p.stock - sold) } : p;
+      }),
+      inventoryMovements: [...newMovements, ...prev.inventoryMovements],
+      payments: [payment, ...prev.payments],
+      giftCards: matchedGiftCardId
+        ? (prev.giftCards || []).map((g) => {
+            if (g.id !== matchedGiftCardId) return g;
+            const nextBal = Math.max(0, Math.round((g.balance - giftCardApplied) * 100) / 100);
+            return { ...g, balance: nextBal, status: nextBal <= 0 ? 'redeemed' : 'active' };
+          })
+        : prev.giftCards || [],
+      customers:
+        customerId && pointsEarned > 0
+          ? prev.customers.map((c) =>
+              c.id === customerId
+                ? { ...c, loyaltyPoints: (c.loyaltyPoints || 0) + pointsEarned }
+                : c
+            )
+          : prev.customers,
+      loyaltyTransactions:
+        customerId && pointsEarned > 0
+          ? [
+              {
+                id: `loy-pos-${Date.now()}`,
+                customerId,
+                points: pointsEarned,
+                reasonDe: `Retail-POS Einkauf (${receiptRef})`,
+                reasonEn: `Retail POS purchase (${receiptRef})`,
+                date: today,
+              },
+              ...(prev.loyaltyTransactions || []),
+            ]
+          : prev.loyaltyTransactions || [],
+    }));
+
+    showToast(
+      language === 'de'
+        ? `Verkauf ${receiptRef} abgeschlossen (€${total.toFixed(2)})${
+            pointsEarned > 0 ? ` · +${pointsEarned} Punkte` : ''
+          }`
+        : `Sale ${receiptRef} completed (€${total.toFixed(2)})${
+            pointsEarned > 0 ? ` · +${pointsEarned} pts` : ''
+          }`,
+      'success'
+    );
+    return { total, pointsEarned, receiptRef };
+  };
+
   const markNotificationRead = (id: string) => {
     setData((prev) => ({
       ...prev,
@@ -1618,6 +2035,15 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         addPayment,
         addExpense,
         deleteExpense,
+        issueGiftCard,
+        redeemGiftCard,
+        deleteGiftCard,
+        addMembershipPlan,
+        enrollCustomerMembership,
+        useMembershipVisit,
+        updateMembershipStatus,
+        adjustLoyaltyPoints,
+        completeRetailPosSale,
         markNotificationRead,
         markAllNotificationsRead,
         updateSettings,

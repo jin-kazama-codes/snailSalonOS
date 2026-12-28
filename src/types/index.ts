@@ -105,6 +105,7 @@ export type NavRoute =
   | 'services'
   | 'offers'
   | 'inventory'
+  | 'pos'
   | 'cashflow'
   | 'insights'
   | 'automations'
@@ -188,6 +189,7 @@ export interface Customer {
   avatarColor: string;
   createdAt: string; // YYYY-MM-DD
   lastVisit?: string; // YYYY-MM-DD
+  loyaltyPoints?: number;
 }
 
 export interface ServiceItem {
@@ -449,6 +451,59 @@ export interface JobApplication {
   submittedAt: string; // ISO string
 }
 
+export type GiftCardStatus = 'active' | 'redeemed' | 'expired';
+
+export interface GiftCard {
+  id: string;
+  code: string;
+  recipientName: string;
+  recipientEmail: string;
+  senderName?: string;
+  message?: string;
+  initialValue: number;
+  balance: number;
+  currency: 'EUR' | 'GBP';
+  branchId: string;
+  status: GiftCardStatus;
+  issuedAt: string; // YYYY-MM-DD
+  expiresAt: string; // YYYY-MM-DD
+}
+
+export interface MembershipPlan {
+  id: string;
+  nameDe: string;
+  nameEn: string;
+  priceMonthly: number;
+  includedVisits: number;
+  discountPercent: number;
+  descriptionDe: string;
+  descriptionEn: string;
+}
+
+export type MembershipStatus = 'active' | 'paused' | 'cancelled';
+
+export interface CustomerMembership {
+  id: string;
+  planId: string;
+  customerId: string;
+  branchId: string;
+  status: MembershipStatus;
+  startedAt: string; // YYYY-MM-DD
+  nextBillingDate: string; // YYYY-MM-DD
+  usedVisitsThisMonth: number;
+}
+
+export interface LoyaltyTransaction {
+  id: string;
+  customerId: string;
+  points: number; // positive = earned, negative = redeemed
+  reasonDe: string;
+  reasonEn: string;
+  date: string; // YYYY-MM-DD
+  serviceId?: string;
+  appointmentId?: string;
+}
+
 export interface SalonDataState {
   professionals: Professional[];
   workstations: Workstation[];
@@ -470,6 +525,10 @@ export interface SalonDataState {
   attendance: AttendanceRecord[];
   vacancies: JobVacancy[];
   jobApplications: JobApplication[];
+  giftCards: GiftCard[];
+  membershipPlans: MembershipPlan[];
+  customerMemberships: CustomerMembership[];
+  loyaltyTransactions: LoyaltyTransaction[];
   customDomain: string;
   googleCalendarConnected: boolean;
   googleLastSyncAt?: string;

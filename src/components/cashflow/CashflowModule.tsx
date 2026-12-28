@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { Plus, Trash2, Download } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
+import { ComplianceExportsPanel } from './ComplianceExportsPanel';
 import { ExpenseCategory, PaymentMethod } from '../../types';
 import {
   addDaysISO,
@@ -75,7 +76,7 @@ export const CashflowModule: React.FC = () => {
     [data.professionals, selectedBranchId]
   );
 
-  const [tab, setTab] = useState<'overview' | 'register' | 'payments' | 'expenses'>('overview');
+  const [tab, setTab] = useState<'overview' | 'register' | 'payments' | 'expenses' | 'compliance'>('overview');
   const [methodFilter, setMethodFilter] = useState<'all' | PaymentMethod>('all');
   const [modalType, setModalType] = useState<'income' | 'expense' | 'refund' | null>(null);
 
@@ -304,7 +305,7 @@ export const CashflowModule: React.FC = () => {
       {/* Sub Tabs */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center p-1 rounded-xl glass-subtle overflow-x-auto">
-          {(['overview', 'register', 'payments', 'expenses'] as const).map((tb) => (
+          {(['overview', 'register', 'payments', 'expenses', 'compliance'] as const).map((tb) => (
             <button
               key={tb}
               onClick={() => setTab(tb)}
@@ -588,6 +589,9 @@ export const CashflowModule: React.FC = () => {
           )}
         </GlassCard>
       )}
+
+      {/* Compliance & Accounting Exports (DATEV / Xero / MTD) */}
+      {tab === 'compliance' && <ComplianceExportsPanel />}
 
       {/* Record Income / Expense / Refund Modal */}
       <Modal
