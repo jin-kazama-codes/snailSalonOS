@@ -1,0 +1,45 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="2" y1="2" x2="62" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B7E58" />
+      <stop offset="48%" stop-color="#0D1F18" />
+      <stop offset="100%" stop-color="#070C0A" />
+    </linearGradient>
+    <radialGradient id="emeraldGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(14 12) scale(40)">
+      <stop stop-color="#20D995" stop-opacity="0.32" />
+      <stop offset="1" stop-color="#20D995" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="amberGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(46 19) scale(18)">
+      <stop stop-color="#FFB020" stop-opacity="0.34" />
+      <stop offset="1" stop-color="#FFB020" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="border" x1="2" y1="2" x2="62" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#20D995" stop-opacity="0.72" />
+      <stop offset="52%" stop-color="#B7FF4A" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#FFB020" stop-opacity="0.68" />
+    </linearGradient>
+    <linearGradient id="sStroke" x1="18" y1="16" x2="42" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#DDEBE2" />
+    </linearGradient>
+    <radialGradient id="amberOrb" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(44.2 17.8) scale(6.2)">
+      <stop offset="0%" stop-color="#FFE4A3" />
+      <stop offset="48%" stop-color="#FFB020" />
+      <stop offset="100%" stop-color="#D98200" />
+    </radialGradient>
+  </defs>
+
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#emeraldGlow)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#amberGlow)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="url(#border)" stroke-width="1.35" />
+
+  <path
+    d="M19.5 42.8C23.6 46 36.2 46.2 40.3 39C44.4 31.8 26.2 30.8 22.8 24.4C19.6 18.4 30.6 16.4 37.8 18.8"
+    stroke="url(#sStroke)"
+    stroke-width="4.9"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="45.6" cy="19.6" r="4.1" fill="url(#amberOrb)" />
+</svg>
