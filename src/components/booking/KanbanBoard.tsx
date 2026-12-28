@@ -85,7 +85,7 @@ const KanbanCard: React.FC<{ apt: Appointment; hidePrice?: boolean }> = ({ apt, 
           <span className="inline-flex items-center gap-1 truncate">
             <Armchair className="w-3 h-3 shrink-0" />
             <span className="truncate">
-              {seat ? localizeWorkstationName(seat.name, language).replace('Atelier ', '') : ''}
+              {seat ? localizeWorkstationName(seat.name, language).replace(/^(Atelier|Styling)\s+/i, '') : ''}
             </span>
           </span>
         </div>

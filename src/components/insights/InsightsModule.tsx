@@ -71,9 +71,29 @@ const WEEKDAY_NAMES_DE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const WEEKDAY_NAMES_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export const InsightsModule: React.FC = () => {
-  const { data, language, theme, setActiveRoute, showToast } = useSalon();
+  const { data: rawData, language, theme, setActiveRoute, showToast, selectedBranchId } = useSalon();
   const isDe = language === 'de';
   const today = getTodayISO();
+
+  const data = useMemo(() => {
+    if (selectedBranchId === 'all') return rawData;
+    const appointments = rawData.appointments.filter((a) => a.branchId === selectedBranchId);
+    const payments = rawData.payments.filter((p) => p.branchId === selectedBranchId);
+    const expenses = rawData.expenses.filter((e) => e.branchId === selectedBranchId);
+    const professionals = rawData.professionals.filter((p) => p.branchId === selectedBranchId);
+    const workstations = rawData.workstations.filter((w) => w.branchId === selectedBranchId);
+    const customerIds = new Set(appointments.map((a) => a.customerId));
+    const customers = rawData.customers.filter((c) => customerIds.has(c.id));
+    return {
+      ...rawData,
+      appointments,
+      payments,
+      expenses,
+      professionals,
+      workstations,
+      customers,
+    };
+  }, [rawData, selectedBranchId]);
 
   const [range, setRange] = useState<TimeRange>('30d');
   const [tab, setTab] = useState<InsightsTab>('overview');

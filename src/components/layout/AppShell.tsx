@@ -28,10 +28,19 @@ import {
   Layers,
   Tag,
   BarChart3,
+  Building2,
+  ChevronDown,
+  Check,
 } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
 import { DEMO_USERS } from '../../data/mockData';
 import { NavRoute } from '../../types';
+import { getPlanLabel } from '../../utils/branches';
+import {
+  localizeAddress,
+  localizeBranchName,
+  localizeSalonName,
+} from '../../utils/format';
 import { Avatar } from '../common/UI';
 
 const ADMIN_NAV: Array<{ id: NavRoute; icon: React.ComponentType<{ className?: string }> }> = [
@@ -81,20 +90,27 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     setPreviewHome,
     setAppSurface,
     toast,
+    selectedBranchId,
+    setSelectedBranchId,
+    activePlan,
+    maxBranches,
   } = useSalon();
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [branchMenuOpen, setBranchMenuOpen] = useState(false);
 
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+  const branchRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) setNotifOpen(false);
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) setProfileOpen(false);
+      if (branchRef.current && !branchRef.current.contains(e.target as Node)) setBranchMenuOpen(false);
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
@@ -103,8 +119,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   if (!user) return null;
 
   const isAdmin = user.role === 'admin';
+  const isDe = language === 'de';
   const navItems = isAdmin ? ADMIN_NAV : PRO_NAV;
   const unreadCount = data.notifications.filter((n) => !n.read).length;
+  const activeBranch =
+    selectedBranchId === 'all'
+      ? null
+      : data.branches.find((b) => b.id === selectedBranchId) || null;
+  const quotaPct = Math.min(100, Math.round((data.branches.length / Math.max(1, maxBranches)) * 100));
 
   const handleNavClick = (route: NavRoute) => {
     setActiveRoute(route);
@@ -139,12 +161,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         >
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#087D57] via-[#101B16] to-[#D99A18] dark:from-[#20D995] dark:via-[#101B16] dark:to-[#FFB020] flex items-center justify-center shrink-0 border border-[#20D995]/30">
             <span className="font-display text-lg font-bold text-[#F4F7F3] leading-none">
-              A
+              {localizeSalonName(data.settings.salonName || t.brand, language).charAt(0).toUpperCase()}
             </span>
           </div>
           {(isMobile || !collapsed) && (
             <span className="font-display text-[20px] font-bold tracking-tight text-[#17251D] dark:text-[#F4F7F3] whitespace-nowrap truncate">
-              {data.settings.salonName || t.brand}
+              {localizeSalonName(data.settings.salonName || t.brand, language)}
             </span>
           )}
         </button>
@@ -262,13 +284,178 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             </button>
             <div className="min-w-0 flex items-center gap-2 text-sm">
               <span className="text-[#718078] dark:text-[#9BAFA2] hidden sm:inline truncate">
-                {data.settings.salonName}
+                {localizeSalonName(data.settings.salonName, language)}
               </span>
               <span className="text-[#9BAFA2]/60 dark:text-white/20 hidden sm:inline">/</span>
               <span className="font-medium text-[#17251D] dark:text-[#F4F7F3] whitespace-nowrap truncate">
                 {t.nav[activeRoute]}
               </span>
             </div>
+
+            {/* Admin Branch Switcher Dropdown */}
+            {isAdmin && (
+              <div ref={branchRef} className="relative ml-1 sm:ml-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNotifOpen(false);
+                    setProfileOpen(false);
+                    setBranchMenuOpen((v) => !v);
+                  }}
+                  aria-haspopup="listbox"
+                  aria-expanded={branchMenuOpen}
+                  className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium glass-subtle text-[#17251D] dark:text-[#F4F7F3] hover:bg-white/90 dark:hover:bg-white/10 transition-colors cursor-pointer max-w-[175px] sm:max-w-[220px]"
+                >
+                  {activeBranch ? (
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: activeBranch.accentColor || '#087D57' }}
+                    />
+                  ) : (
+                    <Building2 className="w-3.5 h-3.5 text-[#087D57] dark:text-[#FFB020] shrink-0" />
+                  )}
+                  <span className="truncate">
+                    {activeBranch
+                      ? localizeBranchName(activeBranch.name, language)
+                      : isDe
+                      ? `Alle Filialen (${data.branches.length})`
+                      : `All Branches (${data.branches.length})`}
+                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-[#718078] dark:text-[#9BAFA2] shrink-0 transition-transform ${
+                      branchMenuOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {branchMenuOpen && (
+                  <div className="absolute left-0 mt-2 w-[276px] sm:w-[300px] bg-white/98 dark:bg-[#101B16]/98 backdrop-blur-lg border border-[#DFE8DF] dark:border-[#294438] shadow-2xl rounded-[18px] overflow-hidden z-50 animate-fade-in">
+                    <div className="px-3.5 py-2.5 border-b border-[#DFE8DF] dark:border-[#294438] flex items-center justify-between">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#718078] dark:text-[#9BAFA2]">
+                        {isDe ? 'Filiale wählen' : 'Switch Branch'}
+                      </span>
+                      <span className="text-[11px] font-mono-num text-[#087D57] dark:text-[#20D995] font-medium">
+                        {data.branches.length}/{maxBranches}
+                      </span>
+                    </div>
+
+                    <div className="p-1.5 max-h-[290px] overflow-y-auto space-y-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedBranchId('all');
+                          setBranchMenuOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                          selectedBranchId === 'all'
+                            ? 'bg-[#E6F7F0] text-[#087D57] dark:bg-[#20D995]/14 dark:text-[#20D995]'
+                            : 'text-[#17251D] dark:text-[#F4F7F3] hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <Building2 className="w-4 h-4 shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold truncate">
+                              {isDe ? 'Alle Filialen' : 'All Branches'}
+                            </p>
+                            <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] truncate">
+                              {isDe
+                                ? `Gesamtansicht · ${data.professionals.length} Teammitglieder`
+                                : `Combined view · ${data.professionals.length} team members`}
+                            </p>
+                          </div>
+                        </div>
+                        {selectedBranchId === 'all' && <Check className="w-4 h-4 shrink-0" />}
+                      </button>
+
+                      <div className="my-1 border-t border-[#DFE8DF]/70 dark:border-[#294438]/70" />
+
+                      {data.branches.map((branch) => {
+                        const isSelected = selectedBranchId === branch.id;
+                        const staffCount = data.professionals.filter((p) => p.branchId === branch.id).length;
+                        return (
+                          <button
+                            key={branch.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedBranchId(branch.id);
+                              setBranchMenuOpen(false);
+                            }}
+                            className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#FFF6E0] text-[#9A6B0A] dark:bg-[#FFB020]/14 dark:text-[#FFB020]'
+                                : 'text-[#17251D] dark:text-[#F4F7F3] hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className="w-2.5 h-2.5 rounded-full shrink-0"
+                                style={{ backgroundColor: branch.accentColor || '#087D57' }}
+                              />
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <p className="text-xs font-semibold truncate">
+                                    {localizeBranchName(branch.name, language)}
+                                  </p>
+                                  {branch.isMain && (
+                                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-[#087D57]/10 text-[#087D57] dark:bg-[#20D995]/15 dark:text-[#20D995] shrink-0">
+                                      {isDe ? 'Haupt' : 'Main'}
+                                    </span>
+                                  )}
+                                  {!branch.active && (
+                                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-[#B4434B]/10 text-[#B4434B] dark:text-[#F09299] shrink-0">
+                                      {isDe ? 'Pausiert' : 'Paused'}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] truncate">
+                                  {localizeAddress(branch.address, language)} · {staffCount} {isDe ? 'Team' : 'staff'}
+                                </p>
+                              </div>
+                            </div>
+                            {isSelected && <Check className="w-4 h-4 shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="px-3.5 py-2.5 border-t border-[#DFE8DF] dark:border-[#294438] bg-[#F4F7F1]/70 dark:bg-white/[0.02] space-y-2">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-[#718078] dark:text-[#9BAFA2]">
+                          {getPlanLabel(activePlan)} {isDe ? 'Paket' : 'Plan'}
+                        </span>
+                        <span className="font-mono-num text-[#17251D] dark:text-[#F4F7F3] font-medium">
+                          {data.branches.length} / {maxBranches}{' '}
+                          {isDe
+                            ? maxBranches === 1
+                              ? 'Filiale'
+                              : 'Filialen'
+                            : maxBranches === 1
+                            ? 'branch'
+                            : 'branches'}
+                        </span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-[#DFE8DF] dark:bg-white/10 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#087D57] to-[#D99A18] dark:from-[#20D995] dark:to-[#FFB020] transition-all"
+                          style={{ width: `${quotaPct}%` }}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBranchMenuOpen(false);
+                          setActiveRoute('settings');
+                        }}
+                        className="w-full text-center text-[11px] font-semibold text-[#087D57] dark:text-[#FFB020] hover:underline pt-0.5 cursor-pointer"
+                      >
+                        {isDe ? 'Filialen & Paket verwalten →' : 'Manage Branches & Plan →'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-2 shrink-0">

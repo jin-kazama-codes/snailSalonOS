@@ -102,7 +102,7 @@ const DraggableAptBlock: React.FC<{
   const st = getBookingStatusStyle(apt.status);
 
   const proShort = pro ? pro.name.split(' ')[0] : '';
-  const seatShort = seat ? localizeWorkstationName(seat.name, language).replace('Atelier ', '') : '';
+  const seatShort = seat ? localizeWorkstationName(seat.name, language).replace(/^(Atelier|Styling)\s+/i, '') : '';
   const metaExtra = laneMode === 'seat' ? proShort : seatShort;
 
   const style: React.CSSProperties = {
@@ -168,6 +168,7 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
     setProfessionalStatus,
     updateWorkstation,
     setActiveRoute,
+    selectedBranchId,
   } = useSalon();
 
   const [laneMode, setLaneMode] = useState<'pro' | 'seat'>('pro');
@@ -188,7 +189,9 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
     if (laneMode === 'pro') {
       const pros = restrictedProId
         ? data.professionals.filter((p) => p.id === restrictedProId)
-        : data.professionals;
+        : selectedBranchId === 'all'
+        ? data.professionals
+        : data.professionals.filter((p) => p.branchId === selectedBranchId);
       return pros.map((p) => ({
         id: p.id,
         title: p.name,
@@ -202,7 +205,11 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
         isUnavailable: false,
       }));
     }
-    return data.workstations.map((w) => {
+    const wsList =
+      selectedBranchId === 'all'
+        ? data.workstations
+        : data.workstations.filter((w) => w.branchId === selectedBranchId);
+    return wsList.map((w) => {
       const assigned = data.professionals.find((p) => p.id === w.assignedProfessionalId);
       const wsColor = getWorkstationStatusColor(w.status);
       return {
@@ -218,7 +225,7 @@ export const ScheduleBoard: React.FC<Props> = ({ date, appointments, restrictedP
         isUnavailable: w.status === 'unavailable',
       };
     });
-  }, [laneMode, data.professionals, data.workstations, restrictedProId, language, t]);
+  }, [laneMode, data.professionals, data.workstations, restrictedProId, selectedBranchId, language, t]);
 
   const dayApts = useMemo(
     () =>

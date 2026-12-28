@@ -23,6 +23,7 @@ import {
   formatCurrency,
   formatDate,
   getTodayISO,
+  localizeSalonName,
   localizeWorkstationName,
 } from '../../utils/format';
 import { getExactServiceImage, isPortraitServiceImage } from '../../utils/serviceImages';
@@ -313,7 +314,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
           name: guestName.trim(),
           email: guestEmail.trim(),
           phone: guestPhone.trim() || '+49 170 0000000',
-          address: isDe ? 'München' : 'Munich',
+          address: isDe ? 'München' : 'Burford, Oxfordshire',
           birthday: '1993-05-15',
           preferredLanguage: language,
           favoriteServiceIds: selectedServiceIds,
@@ -416,7 +417,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
         <header className="px-6 sm:px-8 py-6 border-b border-[#EAE6DF] bg-[#FFFFFF] flex items-start justify-between gap-4 shrink-0">
           <div className="min-w-0">
             <p className="text-[11px] uppercase tracking-[0.2em] text-[#A58A6A] font-medium mb-1">
-              {data.settings.salonName}
+              {localizeSalonName(data.settings.salonName, language)}
             </p>
             <h2 className="font-editorial text-2xl sm:text-[26px] leading-tight text-[#252522] font-normal">
               {step === 5

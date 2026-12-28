@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import {
   AeoFaqItem,
   Appointment,
+  AttendanceRecord,
   AuthUser,
   BlogPost,
   BookingStatus,
@@ -15,8 +16,10 @@ import {
   OfferItem,
   PaymentMethod,
   PaymentTransaction,
+  PlanTier,
   ProAvailabilityStatus,
   Professional,
+  SalonBranch,
   SalonDataState,
   SalonSettings,
   ServiceItem,
@@ -42,11 +45,21 @@ import {
   scrollToSectionId,
 } from '../utils/routing';
 import { AVATAR_PALETTES } from '../data/assets';
+import {
+  DEFAULT_BRANCH_COLORS,
+  ensureBranchData,
+  getMainBranchId,
+  getNowHHMM,
+  getPlanBranchLimit,
+  getPlanLabel,
+  parseTimeToMinutes,
+} from '../utils/branches';
 
 const STORAGE_DATA_KEY = 'atelier_lumiere_data_v1';
 const STORAGE_LANG_KEY = 'atelier_lumiere_lang_v1';
 const STORAGE_THEME_KEY = 'atelier_lumiere_theme_v2';
 const STORAGE_USER_KEY = 'atelier_lumiere_user_v1';
+const STORAGE_BRANCH_KEY = 'atelier_lumiere_branch_v1';
 
 interface ToastMessage {
   id: string;
@@ -102,8 +115,15 @@ interface SalonContextValue {
   addService: (srv: Omit<ServiceItem, 'id'>) => ServiceItem;
   updateService: (id: string, updates: Partial<ServiceItem>) => void;
   deleteService: (id: string) => void;
+  addProfessional: (pro: Omit<Professional, 'id'>) => Professional;
   updateProfessional: (id: string, updates: Partial<Professional>) => void;
+  deleteProfessional: (id: string) => void;
   setProfessionalStatus: (id: string, status: ProAvailabilityStatus) => void;
+  clockInProfessional: (proId: string, timeOverride?: string) => void;
+  clockOutProfessional: (proId: string, timeOverride?: string) => void;
+  startBreakProfessional: (proId: string, timeOverride?: string) => void;
+  endBreakProfessional: (proId: string, timeOverride?: string) => void;
+  upsertAttendanceRecord: (record: Omit<AttendanceRecord, 'id'> & { id?: string }) => void;
   addWorkstation: (ws: Omit<Workstation, 'id'>) => Workstation;
   updateWorkstation: (id: string, updates: Partial<Workstation>) => void;
   deleteWorkstation: (id: string) => void;
@@ -142,6 +162,14 @@ interface SalonContextValue {
     serviceIds?: string[]
   ) => { valid: true; offer: OfferItem; discountAmount: number } | { valid: false; reasonDe: string; reasonEn: string };
   updateCustomDomain: (domain: string) => void;
+  selectedBranchId: string;
+  setSelectedBranchId: (branchId: string) => void;
+  activePlan: PlanTier;
+  maxBranches: number;
+  setActivePlan: (plan: PlanTier) => void;
+  addBranch: (branch: Omit<SalonBranch, 'id' | 'createdAt'>) => SalonBranch | null;
+  updateBranch: (id: string, updates: Partial<SalonBranch>) => void;
+  deleteBranch: (id: string) => void;
   resetDemoData: () => void;
 }
 
@@ -153,7 +181,7 @@ function loadStoredData(): SalonDataState {
     if (raw) {
       const parsed = JSON.parse(raw) as SalonDataState;
       if (parsed && Array.isArray(parsed.professionals) && Array.isArray(parsed.appointments)) {
-        return {
+        return ensureBranchData({
           ...parsed,
           blogPosts: Array.isArray(parsed.blogPosts) ? parsed.blogPosts : INITIAL_BLOG_POSTS,
           automations: Array.isArray(parsed.automations) ? parsed.automations : INITIAL_AUTOMATIONS,
@@ -165,7 +193,7 @@ function loadStoredData(): SalonDataState {
               ? parsed.googleCalendarConnected
               : true,
           googleLastSyncAt: parsed.googleLastSyncAt || new Date(Date.now() - 8 * 60000).toISOString(),
-        };
+        });
       }
     }
   } catch {
@@ -216,6 +244,33 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
   const [bookingDefaults, setBookingDefaults] = useState<Partial<Appointment> | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [selectedBranchId, setSelectedBranchIdState] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_BRANCH_KEY);
+      if (saved) return saved;
+    } catch {
+      // ignore
+    }
+    return 'all';
+  });
+
+  const activePlan: PlanTier = data.activePlan || 'professional';
+  const maxBranches = getPlanBranchLimit(activePlan);
+
+  const setSelectedBranchId = (branchId: string) => {
+    setSelectedBranchIdState(branchId);
+    try {
+      localStorage.setItem(STORAGE_BRANCH_KEY, branchId);
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    if (selectedBranchId !== 'all' && !data.branches.some((b) => b.id === selectedBranchId)) {
+      setSelectedBranchId('all');
+    }
+  }, [data.branches, selectedBranchId]);
 
   const t = useMemo(() => getT(language), [language]);
 
@@ -456,13 +511,18 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       showToast(t.booking.overlapBlocked, 'warning');
       return null;
     }
+    const pro = data.professionals.find((p) => p.id === apt.professionalId);
+    const resolvedBranchId =
+      apt.branchId ||
+      pro?.branchId ||
+      (selectedBranchId !== 'all' ? selectedBranchId : getMainBranchId(data.branches));
     const created: Appointment = {
       ...apt,
+      branchId: resolvedBranchId,
       id: `apt-${Date.now()}`,
       createdAt: getTodayISO(),
     };
     const customer = data.customers.find((c) => c.id === apt.customerId);
-    const pro = data.professionals.find((p) => p.id === apt.professionalId);
     setData((prev) => {
       const nextPayments = [...prev.payments];
       if (created.paymentStatus === 'paid') {
@@ -480,6 +540,7 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           date: created.date,
           time: created.startTime,
           professionalId: created.professionalId,
+          branchId: created.branchId,
         });
       }
       const appliedCode = created.promoCode?.trim().toUpperCase();
@@ -564,6 +625,7 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           date: merged.date,
           time: merged.startTime,
           professionalId: merged.professionalId,
+          branchId: merged.branchId || getMainBranchId(prev.branches),
         });
       }
       return {
@@ -671,6 +733,28 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showToast(t.common.deletedSuccess, 'info');
   };
 
+  const addProfessional = (pro: Omit<Professional, 'id'>): Professional => {
+    const resolvedBranchId =
+      pro.branchId ||
+      (selectedBranchId !== 'all' ? selectedBranchId : getMainBranchId(data.branches));
+    const created: Professional = {
+      ...pro,
+      id: `pro-${Date.now()}`,
+      branchId: resolvedBranchId,
+    };
+    setData((prev) => ({
+      ...prev,
+      professionals: [...prev.professionals, created],
+    }));
+    showToast(
+      language === 'de'
+        ? `${created.name} wurde zum Team hinzugefügt`
+        : `${created.name} added to team`,
+      'success'
+    );
+    return created;
+  };
+
   const updateProfessional = (id: string, updates: Partial<Professional>) => {
     setData((prev) => ({
       ...prev,
@@ -679,12 +763,228 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showToast(t.common.updatedSuccess, 'success');
   };
 
+  const deleteProfessional = (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      professionals: prev.professionals.filter((p) => p.id !== id),
+      workstations: prev.workstations.map((w) =>
+        w.assignedProfessionalId === id ? { ...w, assignedProfessionalId: undefined } : w
+      ),
+      attendance: prev.attendance.filter((a) => a.professionalId !== id),
+    }));
+    showToast(t.common.deletedSuccess, 'info');
+  };
+
   const setProfessionalStatus = (id: string, status: ProAvailabilityStatus) => {
     updateProfessional(id, { status });
   };
 
+  const clockInProfessional = (proId: string, timeOverride?: string) => {
+    const today = getTodayISO();
+    const nowTime = timeOverride || getNowHHMM();
+    const pro = data.professionals.find((p) => p.id === proId);
+    if (!pro) return;
+    const dow = new Date().getDay();
+    const dayNum = dow === 0 ? 7 : dow;
+    const shift = pro.workingHours.find((w) => w.day === dayNum);
+    const shiftStart = shift?.active ? parseTimeToMinutes(shift.start) : null;
+    const inMin = parseTimeToMinutes(nowTime);
+    const isLate = shiftStart !== null && inMin !== null && inMin - shiftStart > 10;
+
+    setData((prev) => {
+      const existingIdx = prev.attendance.findIndex(
+        (r) => r.professionalId === proId && r.date === today
+      );
+      const nextAtt = [...prev.attendance];
+      if (existingIdx >= 0) {
+        nextAtt[existingIdx] = {
+          ...nextAtt[existingIdx],
+          clockIn: nowTime,
+          clockOut: undefined,
+          status: isLate ? 'late' : 'present',
+        };
+      } else {
+        nextAtt.unshift({
+          id: `att-${today}-${proId}`,
+          professionalId: proId,
+          branchId: pro.branchId || getMainBranchId(prev.branches),
+          date: today,
+          clockIn: nowTime,
+          breaks: [],
+          status: isLate ? 'late' : 'present',
+        });
+      }
+      return {
+        ...prev,
+        attendance: nextAtt,
+        professionals: prev.professionals.map((p) =>
+          p.id === proId ? { ...p, status: 'available' } : p
+        ),
+      };
+    });
+    showToast(
+      language === 'de'
+        ? `${pro.name} eingestempelt (${nowTime})`
+        : `${pro.name} clocked in (${nowTime})`,
+      isLate ? 'warning' : 'success'
+    );
+  };
+
+  const clockOutProfessional = (proId: string, timeOverride?: string) => {
+    const today = getTodayISO();
+    const nowTime = timeOverride || getNowHHMM();
+    const pro = data.professionals.find((p) => p.id === proId);
+    if (!pro) return;
+    setData((prev) => {
+      const existingIdx = prev.attendance.findIndex(
+        (r) => r.professionalId === proId && r.date === today
+      );
+      const nextAtt = [...prev.attendance];
+      if (existingIdx >= 0) {
+        const rec = nextAtt[existingIdx];
+        const closedBreaks = rec.breaks.map((b) => (b.end ? b : { ...b, end: nowTime }));
+        nextAtt[existingIdx] = {
+          ...rec,
+          clockOut: nowTime,
+          breaks: closedBreaks,
+          status: 'checked_out',
+        };
+      } else {
+        nextAtt.unshift({
+          id: `att-${today}-${proId}`,
+          professionalId: proId,
+          branchId: pro.branchId || getMainBranchId(prev.branches),
+          date: today,
+          clockIn: '09:00',
+          clockOut: nowTime,
+          breaks: [],
+          status: 'checked_out',
+        });
+      }
+      return {
+        ...prev,
+        attendance: nextAtt,
+        professionals: prev.professionals.map((p) =>
+          p.id === proId ? { ...p, status: 'off_duty' } : p
+        ),
+      };
+    });
+    showToast(
+      language === 'de'
+        ? `${pro.name} ausgestempelt (${nowTime})`
+        : `${pro.name} clocked out (${nowTime})`,
+      'info'
+    );
+  };
+
+  const startBreakProfessional = (proId: string, timeOverride?: string) => {
+    const today = getTodayISO();
+    const nowTime = timeOverride || getNowHHMM();
+    const pro = data.professionals.find((p) => p.id === proId);
+    if (!pro) return;
+    setData((prev) => {
+      const existingIdx = prev.attendance.findIndex(
+        (r) => r.professionalId === proId && r.date === today
+      );
+      const nextAtt = [...prev.attendance];
+      const newBreak = { id: `br-${Date.now()}`, start: nowTime, note: 'Break' };
+      if (existingIdx >= 0) {
+        const rec = nextAtt[existingIdx];
+        const hasOpen = rec.breaks.some((b) => !b.end);
+        nextAtt[existingIdx] = {
+          ...rec,
+          clockIn: rec.clockIn || nowTime,
+          breaks: hasOpen ? rec.breaks : [...rec.breaks, newBreak],
+          status: 'on_break',
+        };
+      } else {
+        nextAtt.unshift({
+          id: `att-${today}-${proId}`,
+          professionalId: proId,
+          branchId: pro.branchId || getMainBranchId(prev.branches),
+          date: today,
+          clockIn: nowTime,
+          breaks: [newBreak],
+          status: 'on_break',
+        });
+      }
+      return {
+        ...prev,
+        attendance: nextAtt,
+        professionals: prev.professionals.map((p) =>
+          p.id === proId ? { ...p, status: 'on_break' } : p
+        ),
+      };
+    });
+    showToast(
+      language === 'de'
+        ? `${pro.name} in Pause (${nowTime})`
+        : `${pro.name} started break (${nowTime})`,
+      'info'
+    );
+  };
+
+  const endBreakProfessional = (proId: string, timeOverride?: string) => {
+    const today = getTodayISO();
+    const nowTime = timeOverride || getNowHHMM();
+    const pro = data.professionals.find((p) => p.id === proId);
+    if (!pro) return;
+    setData((prev) => {
+      const existingIdx = prev.attendance.findIndex(
+        (r) => r.professionalId === proId && r.date === today
+      );
+      if (existingIdx < 0) return prev;
+      const nextAtt = [...prev.attendance];
+      const rec = nextAtt[existingIdx];
+      nextAtt[existingIdx] = {
+        ...rec,
+        breaks: rec.breaks.map((b) => (b.end ? b : { ...b, end: nowTime })),
+        status: rec.clockOut ? 'checked_out' : 'present',
+      };
+      return {
+        ...prev,
+        attendance: nextAtt,
+        professionals: prev.professionals.map((p) =>
+          p.id === proId ? { ...p, status: 'available' } : p
+        ),
+      };
+    });
+    showToast(
+      language === 'de'
+        ? `Pause beendet für ${pro.name} (${nowTime})`
+        : `${pro.name} resumed work (${nowTime})`,
+      'success'
+    );
+  };
+
+  const upsertAttendanceRecord = (record: Omit<AttendanceRecord, 'id'> & { id?: string }) => {
+    setData((prev) => {
+      const idx = prev.attendance.findIndex(
+        (r) =>
+          (record.id && r.id === record.id) ||
+          (r.professionalId === record.professionalId && r.date === record.date)
+      );
+      const nextAtt = [...prev.attendance];
+      if (idx >= 0) {
+        nextAtt[idx] = { ...nextAtt[idx], ...record, id: nextAtt[idx].id };
+      } else {
+        const pro = prev.professionals.find((p) => p.id === record.professionalId);
+        nextAtt.unshift({
+          ...record,
+          id: `att-${record.date}-${record.professionalId}`,
+          branchId: record.branchId || pro?.branchId || getMainBranchId(prev.branches),
+        });
+      }
+      return { ...prev, attendance: nextAtt };
+    });
+    showToast(t.common.updatedSuccess, 'success');
+  };
+
   const addWorkstation = (ws: Omit<Workstation, 'id'>): Workstation => {
-    const created: Workstation = { ...ws, id: `ws-${Date.now()}` };
+    const resolvedBranchId =
+      ws.branchId ||
+      (selectedBranchId !== 'all' ? selectedBranchId : getMainBranchId(data.branches));
+    const created: Workstation = { ...ws, branchId: resolvedBranchId, id: `ws-${Date.now()}` };
     setData((prev) => ({
       ...prev,
       workstations: [...prev.workstations, created],
@@ -793,7 +1093,10 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const addPayment = (pay: Omit<PaymentTransaction, 'id'>): PaymentTransaction => {
-    const created: PaymentTransaction = { ...pay, id: `pay-${Date.now()}` };
+    const resolvedBranchId =
+      pay.branchId ||
+      (selectedBranchId !== 'all' ? selectedBranchId : getMainBranchId(data.branches));
+    const created: PaymentTransaction = { ...pay, branchId: resolvedBranchId, id: `pay-${Date.now()}` };
     setData((prev) => ({
       ...prev,
       payments: [created, ...prev.payments],
@@ -803,7 +1106,10 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const addExpense = (exp: Omit<ExpenseRecord, 'id'>): ExpenseRecord => {
-    const created: ExpenseRecord = { ...exp, id: `exp-${Date.now()}` };
+    const resolvedBranchId =
+      exp.branchId ||
+      (selectedBranchId !== 'all' ? selectedBranchId : getMainBranchId(data.branches));
+    const created: ExpenseRecord = { ...exp, branchId: resolvedBranchId, id: `exp-${Date.now()}` };
     setData((prev) => ({
       ...prev,
       expenses: [created, ...prev.expenses],
@@ -1056,9 +1362,114 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showToast(t.common.updatedSuccess, 'success');
   };
 
+  const setActivePlan = (plan: PlanTier) => {
+    const limit = getPlanBranchLimit(plan);
+    setData((prev) => ({
+      ...prev,
+      activePlan: plan,
+    }));
+    const label = getPlanLabel(plan);
+    showToast(
+      language === 'de'
+        ? `Paket auf ${label} umgestellt (max. ${limit} ${limit === 1 ? 'Filiale' : 'Filialen'})`
+        : `Plan switched to ${label} (up to ${limit} ${limit === 1 ? 'branch' : 'branches'})`,
+      'success'
+    );
+  };
+
+  const addBranch = (branch: Omit<SalonBranch, 'id' | 'createdAt'>): SalonBranch | null => {
+    const limit = getPlanBranchLimit(data.activePlan);
+    if (data.branches.length >= limit) {
+      const planLabel = getPlanLabel(data.activePlan);
+      showToast(
+        language === 'de'
+          ? `Filial-Limit erreicht: ${planLabel} umfasst ${limit} ${limit === 1 ? 'Filiale' : 'Filialen'}. Upgrade auf Growth (3) oder Professional (7).`
+          : `Branch limit reached: ${planLabel} includes ${limit} ${limit === 1 ? 'branch' : 'branches'}. Upgrade to Growth (3) or Professional (7).`,
+        'warning'
+      );
+      return null;
+    }
+    const created: SalonBranch = {
+      ...branch,
+      id: `branch-${Date.now()}`,
+      accentColor:
+        branch.accentColor || DEFAULT_BRANCH_COLORS[data.branches.length % DEFAULT_BRANCH_COLORS.length],
+      createdAt: getTodayISO(),
+    };
+    setData((prev) => ({
+      ...prev,
+      branches: [...prev.branches, created],
+    }));
+    showToast(
+      language === 'de'
+        ? `Filiale „${created.name}“ hinzugefügt`
+        : `Branch "${created.name}" added`,
+      'success'
+    );
+    return created;
+  };
+
+  const updateBranch = (id: string, updates: Partial<SalonBranch>) => {
+    setData((prev) => ({
+      ...prev,
+      branches: prev.branches.map((b) => (b.id === id ? { ...b, ...updates } : b)),
+    }));
+    showToast(t.common.updatedSuccess, 'success');
+  };
+
+  const deleteBranch = (id: string) => {
+    if (data.branches.length <= 1) {
+      showToast(
+        language === 'de'
+          ? 'Mindestens eine Filiale muss bestehen bleiben.'
+          : 'At least one branch must remain active.',
+        'warning'
+      );
+      return;
+    }
+    const target = data.branches.find((b) => b.id === id);
+    if (target?.isMain) {
+      showToast(
+        language === 'de'
+          ? 'Die Hauptfiliale kann nicht gelöscht werden.'
+          : 'The main branch cannot be deleted.',
+        'warning'
+      );
+      return;
+    }
+    setData((prev) => {
+      const remaining = prev.branches.filter((b) => b.id !== id);
+      const fallbackId = getMainBranchId(remaining);
+      return {
+        ...prev,
+        branches: remaining,
+        workstations: prev.workstations.map((w) =>
+          w.branchId === id ? { ...w, branchId: fallbackId } : w
+        ),
+        professionals: prev.professionals.map((p) =>
+          p.branchId === id ? { ...p, branchId: fallbackId } : p
+        ),
+        appointments: prev.appointments.map((a) =>
+          a.branchId === id ? { ...a, branchId: fallbackId } : a
+        ),
+        payments: prev.payments.map((p) =>
+          p.branchId === id ? { ...p, branchId: fallbackId } : p
+        ),
+        expenses: prev.expenses.map((e) =>
+          e.branchId === id ? { ...e, branchId: fallbackId } : e
+        ),
+      };
+    });
+    if (selectedBranchId === id) {
+      setSelectedBranchId('all');
+    }
+    showToast(t.common.deletedSuccess, 'info');
+  };
+
   const resetDemoData = () => {
     const fresh = createInitialSalonData();
     setData(fresh);
+    setSelectedBranchId('all');
     localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(fresh));
     showToast(t.settings.resetDone, 'success');
   };
@@ -1105,8 +1516,15 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         addService,
         updateService,
         deleteService,
+        addProfessional,
         updateProfessional,
+        deleteProfessional,
         setProfessionalStatus,
+        clockInProfessional,
+        clockOutProfessional,
+        startBreakProfessional,
+        endBreakProfessional,
+        upsertAttendanceRecord,
         addWorkstation,
         updateWorkstation,
         deleteWorkstation,
@@ -1135,6 +1553,14 @@ export const SalonProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         toggleOfferActive,
         validateOfferCode,
         updateCustomDomain,
+        selectedBranchId,
+        setSelectedBranchId,
+        activePlan,
+        maxBranches,
+        setActivePlan,
+        addBranch,
+        updateBranch,
+        deleteBranch,
         resetDemoData,
       }}
     >

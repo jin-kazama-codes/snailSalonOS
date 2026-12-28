@@ -25,7 +25,15 @@ import {
 import { useSalon } from '../../context/SalonContext';
 import { ServiceCategory } from '../../types';
 import { SALON_IMAGES } from '../../data/assets';
-import { formatCurrency, getTodayISO, localizeCity } from '../../utils/format';
+import {
+  formatCurrency,
+  getTodayISO,
+  localizeAddress,
+  localizeCity,
+  localizeSalonEmail,
+  localizeSalonName,
+  localizeSalonPhone,
+} from '../../utils/format';
 import { buildSalonPath, pushAppUrl, SalonSectionId, scrollToSectionId } from '../../utils/routing';
 import { getExactServiceImage, isPortraitServiceImage } from '../../utils/serviceImages';
 import { EditorialCarousel } from './EditorialCarousel';
@@ -60,10 +68,10 @@ const SALON_FILMS: SalonFilm[] = [
   {
     id: 'film-1',
     titleDe: 'Einblick ins Atelier Lumière',
-    titleEn: 'Inside Atelier Lumière',
+    titleEn: 'Inside Meadow & Co.',
     duration: '01:24',
     captionDe: 'Ruhige Architektur, warmes Tageslicht und zeitlose Handwerkskunst an der Maximilianstraße.',
-    captionEn: 'Calm architecture, warm daylight, and timeless craft on Maximilianstraße.',
+    captionEn: 'Calm Cotswold stone interiors, warm daylight, and timeless craft on High Street.',
     poster: SALON_IMAGES.editorialHero,
     frames: [
       SALON_IMAGES.editorialHero,
@@ -109,7 +117,7 @@ const INITIAL_REVIEWS: ReviewItem[] = [
     id: 'rev-1',
     author: 'Marieke Lindner',
     serviceDe: 'Atelier Balayage & Glossing',
-    serviceEn: 'Atelier Balayage & Gloss',
+    serviceEn: 'Meadow Balayage & Gloss',
     rating: 5,
     dateDe: 'vor 4 Tagen',
     dateEn: '4 days ago',
@@ -153,7 +161,7 @@ const INITIAL_REVIEWS: ReviewItem[] = [
     id: 'rev-5',
     author: 'Laura Zimmermann',
     serviceDe: 'Lumière Glow Day',
-    serviceEn: 'Lumière Glow Day',
+    serviceEn: 'Cotswold Glow Day',
     rating: 5,
     dateDe: 'vor 3 Wochen',
     dateEn: '3 weeks ago',
@@ -174,7 +182,7 @@ const INITIAL_REVIEWS: ReviewItem[] = [
 ];
 
 const GALLERY_ITEMS = [
-  { src: SALON_IMAGES.editorialHero, labelDe: 'Hauptsalon · Maximilianstraße', labelEn: 'Main Atelier · Maximilianstraße', tall: true },
+  { src: SALON_IMAGES.editorialHero, labelDe: 'Hauptsalon · Maximilianstraße', labelEn: 'Flagship House · Burford High Street', tall: true },
   { src: SALON_IMAGES.serviceBalayage, labelDe: 'Handgemalte Balayage', labelEn: 'Hand-Painted Balayage', tall: false },
   { src: SALON_IMAGES.serviceHair, labelDe: 'Signaturschnitt & Wellen', labelEn: 'Signature Cut & Waves', tall: true },
   { src: SALON_IMAGES.editorialSpa, labelDe: 'Botanische Spa-Suite', labelEn: 'Botanical Spa Suite', tall: false },
@@ -186,7 +194,7 @@ const GALLERY_ITEMS = [
 
 const SOCIAL_POSTS = [
   { src: SALON_IMAGES.serviceBalayage, type: 'reel' as const, filmIdx: 1, likes: '428', captionDe: 'Sanfte Honig-Balayage', captionEn: 'Soft Honey Balayage' },
-  { src: SALON_IMAGES.editorialHero, type: 'reel' as const, filmIdx: 0, likes: '612', captionDe: 'Morgenlicht im Atelier', captionEn: 'Morning Light in the Atelier' },
+  { src: SALON_IMAGES.editorialHero, type: 'reel' as const, filmIdx: 0, likes: '612', captionDe: 'Morgenlicht im Atelier', captionEn: 'Morning Light in the House' },
   { src: SALON_IMAGES.serviceBeautyBrows, type: 'photo' as const, likes: '294', captionDe: 'Natürliches Brow-Lifting', captionEn: 'Natural Brow Lamination' },
   { src: SALON_IMAGES.invGuaShaOil, type: 'reel' as const, filmIdx: 2, likes: '503', captionDe: 'Gua-Sha-Glow-Ritual', captionEn: 'Gua Sha Glow Ritual' },
   { src: SALON_IMAGES.serviceManicure, type: 'photo' as const, likes: '349', captionDe: 'Elfenbein- & Taupe-Nägel', captionEn: 'Ivory & Warm Taupe Nails' },
@@ -380,10 +388,19 @@ export const SalonHomepage: React.FC = () => {
     showToast(isDe ? 'Vielen Dank für Ihre Bewertung!' : 'Thank you for your review!', 'success');
   };
 
-  const mapQuery = encodeURIComponent(`${data.settings.salonName}, ${data.settings.address}, ${data.settings.city}`);
+  const displaySalonName = localizeSalonName(data.settings.salonName, language);
+  const displayAddress = localizeAddress(data.settings.address, language);
+  const displayCity = localizeCity(data.settings.city, language);
+  const displayPhone = localizeSalonPhone(data.settings.phone, language);
+  const displayEmail = localizeSalonEmail(data.settings.email, language);
+  const displayTown = isDe
+    ? displayCity.replace(/^\d+\s*/, '')
+    : displayCity.split(',')[0];
+
+  const mapQuery = encodeURIComponent(`${displaySalonName}, ${displayAddress}, ${displayCity}`);
   const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
-  const whatsappDigits = data.settings.phone.replace(/[^\d]/g, '');
-  const handleSlug = data.settings.salonName.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'atelierlumiere';
+  const whatsappDigits = displayPhone.replace(/[^\d]/g, '');
+  const handleSlug = displaySalonName.toLowerCase().replace(/[^a-z0-9]+/g, '') || (isDe ? 'atelierlumiere' : 'meadowandco');
 
   const navLinks: Array<{ id: SalonSectionId | 'home'; de: string; en: string }> = [
     { id: 'home', de: 'Start', en: 'Home' },
@@ -395,22 +412,22 @@ export const SalonHomepage: React.FC = () => {
   ];
 
   const getLegalContent = (key: LegalModalType) => {
-    const salon = data.settings.salonName;
-    const addr = `${data.settings.address}, ${localizeCity(data.settings.city, language)}`;
+    const salon = displaySalonName;
+    const addr = `${displayAddress}, ${displayCity}`;
     if (key === 'impressum') {
       return {
         title: isDe ? 'Impressum' : 'Legal Notice',
         body: isDe
-          ? `Angaben gemäß § 5 TMG:\n\n${salon}\n${addr}\nTelefon: ${data.settings.phone}\nE-Mail: ${data.settings.email}\n\nUmsatzsteuer-ID gemäß § 27 a UStG: DE 314 829 104\nVerantwortlich für den Inhalt nach § 55 Abs. 2 RStV: Geschäftsführung ${salon}.`
-          : `Information pursuant to § 5 TMG (German Telemedia Act):\n\n${salon}\n${addr}\nPhone: ${data.settings.phone}\nEmail: ${data.settings.email}\n\nVAT ID pursuant to § 27 a UStG: DE 314 829 104\nResponsible for content: Management of ${salon}.`,
+          ? `Angaben gemäß § 5 TMG:\n\n${salon}\n${addr}\nTelefon: ${displayPhone}\nE-Mail: ${displayEmail}\n\nUmsatzsteuer-ID gemäß § 27 a UStG: DE 314 829 104\nVerantwortlich für den Inhalt nach § 55 Abs. 2 RStV: Geschäftsführung ${salon}.`
+          : `Company Details (UK):\n\n${salon}\n${addr}\nPhone: ${displayPhone}\nEmail: ${displayEmail}\n\nVAT Registration No.: GB 418 729 104\nRegistered in England & Wales · ${salon} Ltd.`,
       };
     }
     if (key === 'privacy') {
       return {
         title: isDe ? 'Datenschutzerklärung' : 'Privacy Policy',
         body: isDe
-          ? `Der Schutz Ihrer persönlichen Daten hat für ${salon} höchste Priorität. Wir verarbeiten personenbezogene Daten (z. B. Name, E-Mail, Telefonnummer bei Online-Terminbuchungen) ausschließlich gemäß DSGVO zur Durchführung Ihrer Buchung und Kommunikation.\n\nSie haben jederzeit das Recht auf Auskunft, Berichtigung oder Löschung Ihrer Daten. Kontakt: ${data.settings.email}.`
-          : `Protecting your personal data is our highest priority at ${salon}. Personal details submitted during online booking are processed strictly in accordance with the GDPR (DSGVO) to fulfill your appointment and send requested reminders.\n\nYou have the right to request access, correction, or deletion at any time. Contact: ${data.settings.email}.`,
+          ? `Der Schutz Ihrer persönlichen Daten hat für ${salon} höchste Priorität. Wir verarbeiten personenbezogene Daten (z. B. Name, E-Mail, Telefonnummer bei Online-Terminbuchungen) ausschließlich gemäß DSGVO zur Durchführung Ihrer Buchung und Kommunikation.\n\nSie haben jederzeit das Recht auf Auskunft, Berichtigung oder Löschung Ihrer Daten. Kontakt: ${displayEmail}.`
+          : `Protecting your personal data is our highest priority at ${salon}. Personal details submitted during online booking are processed strictly in accordance with UK GDPR to fulfill your appointment and send requested reminders.\n\nYou have the right to request access, correction, or deletion at any time. Contact: ${displayEmail}.`,
       };
     }
     if (key === 'cookies') {
@@ -470,10 +487,10 @@ export const SalonHomepage: React.FC = () => {
             className="text-left group cursor-pointer shrink-0"
           >
             <span className="font-editorial text-2xl sm:text-[26px] tracking-[0.01em] text-[#252522] block leading-none">
-              {data.settings.salonName}
+              {displaySalonName}
             </span>
             <span className="text-[10px] uppercase tracking-[0.22em] text-[#A58A6A] mt-1 block">
-              {localizeCity(data.settings.city, language).replace(/^\d+\s*/, '')}
+              {displayTown}
             </span>
           </button>
 
@@ -593,7 +610,7 @@ export const SalonHomepage: React.FC = () => {
         <section className="relative w-full min-h-[78vh] sm:min-h-[82vh] flex items-center justify-center overflow-hidden bg-[#252522]">
           <img
             src={SALON_IMAGES.editorialHero}
-            alt={data.settings.salonName}
+            alt={displaySalonName}
             fetchPriority="high"
             decoding="async"
             referrerPolicy="no-referrer"
@@ -604,7 +621,7 @@ export const SalonHomepage: React.FC = () => {
 
           <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-10 text-center text-[#FFFFFF] py-16">
             <p className="salon-hero-fade text-xs sm:text-[13px] uppercase tracking-[0.28em] text-[#EAE6DF] mb-5">
-              {data.settings.salonName} · {localizeCity(data.settings.city, language).replace(/^\d+\s*/, '')}
+              {displaySalonName} · {displayTown}
             </p>
             <h1 className="salon-hero-fade font-editorial text-[2.6rem] sm:text-[4rem] lg:text-[5rem] font-normal leading-[1.06] tracking-[-0.015em] text-[#FFFFFF]">
               {isDe ? 'Ihre Schönheit. Ihr Moment.' : 'Your Beauty. Your Moment.'}
@@ -877,7 +894,7 @@ export const SalonHomepage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
               <div className="lg:col-span-5 space-y-6">
                 <p className="text-xs uppercase tracking-[0.22em] text-[#A58A6A] font-medium">
-                  {isDe ? 'Unser Salon' : 'The Atelier Experience'}
+                  {isDe ? 'Unser Salon' : 'The Country Salon Experience'}
                 </p>
                 <h2 className="font-editorial text-3xl sm:text-5xl font-normal text-[#252522] leading-[1.12] tracking-[-0.015em]">
                   {isDe
@@ -1155,7 +1172,7 @@ export const SalonHomepage: React.FC = () => {
         <section className="relative py-24 sm:py-32 overflow-hidden bg-[#252522]">
           <img
             src={SALON_IMAGES.loginHero}
-            alt={data.settings.salonName}
+            alt={displaySalonName}
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
@@ -1164,7 +1181,7 @@ export const SalonHomepage: React.FC = () => {
           <div className="absolute inset-0 bg-[#252522]/48" />
           <div className="relative z-10 max-w-2xl mx-auto px-6 text-center text-[#FFFFFF]">
             <p className="text-xs uppercase tracking-[0.26em] text-[#D8C7B4] mb-4">
-              {data.settings.salonName}
+              {displaySalonName}
             </p>
             <h2 className="font-editorial text-3xl sm:text-5xl font-normal leading-tight">
               {isDe
@@ -1203,7 +1220,7 @@ export const SalonHomepage: React.FC = () => {
               {/* Left: Live Embedded Google Map */}
               <div className="lg:col-span-7 min-h-[340px] sm:min-h-[420px] rounded-2xl overflow-hidden border border-[#EAE6DF] bg-[#F1EEE8]">
                 <iframe
-                  title={data.settings.salonName}
+                  title={displaySalonName}
                   src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
                   className="w-full h-full min-h-[340px] border-0 grayscale-[20%] contrast-[0.96]"
                   loading="lazy"
@@ -1219,7 +1236,7 @@ export const SalonHomepage: React.FC = () => {
                       {isDe ? 'Standort & Kontakt' : 'Visit Us'}
                     </p>
                     <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-[#252522]">
-                      {data.settings.salonName}
+                      {displaySalonName}
                     </h2>
                   </div>
 
@@ -1227,20 +1244,20 @@ export const SalonHomepage: React.FC = () => {
                     <div className="flex items-start gap-3.5">
                       <MapPin className="w-4 h-4 text-[#A58A6A] shrink-0 mt-1" />
                       <div>
-                        <p className="font-medium">{data.settings.address}</p>
-                        <p className="text-[#77746F]">{localizeCity(data.settings.city, language)}</p>
+                        <p className="font-medium">{displayAddress}</p>
+                        <p className="text-[#77746F]">{displayCity}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3.5">
                       <Phone className="w-4 h-4 text-[#A58A6A] shrink-0" />
-                      <a href={`tel:${data.settings.phone}`} className="hover:text-[#A58A6A] transition-colors">
-                        {data.settings.phone}
+                      <a href={`tel:${displayPhone}`} className="hover:text-[#A58A6A] transition-colors">
+                        {displayPhone}
                       </a>
                     </div>
                     <div className="flex items-center gap-3.5">
                       <Mail className="w-4 h-4 text-[#A58A6A] shrink-0" />
-                      <a href={`mailto:${data.settings.email}`} className="hover:text-[#A58A6A] transition-colors">
-                        {data.settings.email}
+                      <a href={`mailto:${displayEmail}`} className="hover:text-[#A58A6A] transition-colors">
+                        {displayEmail}
                       </a>
                     </div>
                     <div className="flex items-start gap-3.5">
@@ -1284,7 +1301,7 @@ export const SalonHomepage: React.FC = () => {
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-[#EAE6DF]">
             <div className="lg:col-span-4 space-y-4">
-              <p className="font-editorial text-3xl text-[#252522]">{data.settings.salonName}</p>
+              <p className="font-editorial text-3xl text-[#252522]">{displaySalonName}</p>
               <p className="text-sm text-[#77746F] leading-relaxed max-w-xs">
                 {isDe ? data.settings.taglineDe : data.settings.taglineEn}
               </p>
@@ -1350,10 +1367,10 @@ export const SalonHomepage: React.FC = () => {
               <p className="text-xs uppercase tracking-[0.18em] text-[#A58A6A] font-medium">
                 {isDe ? 'Kontakt & Zeiten' : 'Contact & Hours'}
               </p>
-              <p>{data.settings.address}</p>
-              <p>{localizeCity(data.settings.city, language)}</p>
-              <p>{data.settings.phone}</p>
-              <p>{data.settings.email}</p>
+              <p>{displayAddress}</p>
+              <p>{displayCity}</p>
+              <p>{displayPhone}</p>
+              <p>{displayEmail}</p>
               <p className="pt-1 text-[#252522]">
                 {isDe ? 'Mo–Sa' : 'Mon–Sat'}: {data.settings.openingTime} – {data.settings.closingTime}
               </p>
@@ -1395,7 +1412,7 @@ export const SalonHomepage: React.FC = () => {
               >
                 SalonOS
               </button>
-              <span>© 2026 {data.settings.salonName}</span>
+              <span>© 2026 {displaySalonName}</span>
             </div>
           </div>
         </div>
@@ -1415,7 +1432,7 @@ export const SalonHomepage: React.FC = () => {
       {/* Mobile Sticky Book Appointment Bar */}
       <div className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FAF9F6]/96 backdrop-blur-md border-t border-[#EAE6DF] px-4 py-3 flex items-center gap-2.5">
         <a
-          href={`tel:${data.settings.phone}`}
+          href={`tel:${displayPhone}`}
           aria-label={isDe ? 'Anrufen' : 'Call'}
           className="w-11 h-11 rounded-full border border-[#D8C7B4] bg-[#FFFFFF] flex items-center justify-center text-[#252522] shrink-0"
         >

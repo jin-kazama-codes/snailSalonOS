@@ -1,6 +1,29 @@
 export type Language = 'de' | 'en';
 export type ThemeMode = 'light' | 'dark';
 export type UserRole = 'admin' | 'professional';
+export type PlanTier = 'starter' | 'growth' | 'professional';
+
+export const PLAN_BRANCH_LIMITS: Record<PlanTier, number> = {
+  starter: 1,
+  growth: 3,
+  professional: 7,
+};
+
+export interface SalonBranch {
+  id: string;
+  name: string;
+  city: string;
+  address: string;
+  phone: string;
+  email: string;
+  openingTime: string;
+  closingTime: string;
+  managerName?: string;
+  active: boolean;
+  isMain?: boolean;
+  accentColor?: string;
+  createdAt: string;
+}
 
 export type BookingStatus =
   | 'new_request'
@@ -16,6 +39,33 @@ export type PaymentMethod = 'cash' | 'card' | 'bank_transfer' | 'other';
 
 export type ProAvailabilityStatus = 'available' | 'busy' | 'on_break' | 'off_duty';
 export type WorkstationStatus = 'available' | 'occupied' | 'reserved' | 'unavailable';
+export type SalaryType = 'monthly' | 'hourly' | 'commission_only';
+export type AttendanceStatus =
+  | 'present'
+  | 'on_break'
+  | 'checked_out'
+  | 'late'
+  | 'absent'
+  | 'on_leave';
+
+export interface AttendanceBreak {
+  id: string;
+  start: string; // HH:mm
+  end?: string; // HH:mm
+  note?: string;
+}
+
+export interface AttendanceRecord {
+  id: string;
+  professionalId: string;
+  branchId?: string;
+  date: string; // YYYY-MM-DD
+  clockIn?: string; // HH:mm
+  clockOut?: string; // HH:mm
+  breaks: AttendanceBreak[];
+  status: AttendanceStatus;
+  notes?: string;
+}
 
 export type ServiceCategory =
   | 'haircut'
@@ -107,6 +157,11 @@ export interface Professional {
   rating: number;
   yearsExperience: number;
   commissionRate?: number; // percentage 0..100
+  salaryType?: SalaryType;
+  baseSalary?: number; // EUR/month for 'monthly', EUR/hour for 'hourly'
+  bonus?: number; // monthly fixed bonus EUR
+  customSkills?: string[];
+  branchId?: string;
 }
 
 export interface Workstation {
@@ -116,6 +171,7 @@ export interface Workstation {
   status: WorkstationStatus;
   assignedProfessionalId?: string;
   notes?: string;
+  branchId?: string;
 }
 
 export interface Customer {
@@ -166,6 +222,7 @@ export interface Appointment {
   paymentMethod?: PaymentMethod;
   notes: string;
   createdAt: string;
+  branchId?: string;
 }
 
 export type OfferType = 'percent' | 'fixed';
@@ -234,6 +291,7 @@ export interface PaymentTransaction {
   date: string; // YYYY-MM-DD
   time: string; // HH:mm
   professionalId?: string;
+  branchId?: string;
 }
 
 export interface ExpenseRecord {
@@ -246,6 +304,7 @@ export interface ExpenseRecord {
   date: string; // YYYY-MM-DD
   vendor: string;
   notes?: string;
+  branchId?: string;
 }
 
 export interface NotificationItem {
@@ -367,6 +426,9 @@ export interface SalonDataState {
   automations: AutomationRule[];
   aeoFaqs: AeoFaqItem[];
   offers: OfferItem[];
+  branches: SalonBranch[];
+  activePlan: PlanTier;
+  attendance: AttendanceRecord[];
   customDomain: string;
   googleCalendarConnected: boolean;
   googleLastSyncAt?: string;

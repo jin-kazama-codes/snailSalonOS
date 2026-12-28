@@ -17,7 +17,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     contentDe:
       'Eine handgemalte Balayage lebt von weichen Kontrasten und gesundem Glanz. Zwischen Ihren Salonterminen empfehlen unsere Coloristen im Atelier Lumière eine sulfatfreie Pflege, einmal wöchentlich eine tiefenwirksame Bond-Repair-Maske sowie einen leichten UV- und Hitzeschutz vor dem Föhnen. Nach acht bis zehn Wochen frischt ein schnelles Clear- oder Ton-Glossing den Glanz auf, ohne die Haarstruktur erneut aufzuhellen.',
     contentEn:
-      'Hand-painted balayage thrives on soft contrast and healthy mirror shine. Between studio visits, our colourists at Atelier Lumière recommend sulphate-free cleansing, a weekly bond-repair mask, and lightweight heat and UV protection prior to styling. After eight to ten weeks, an express gloss refresh restores vibrancy without requiring full lightening.',
+      'Hand-painted balayage thrives on soft contrast and healthy mirror shine. Between salon visits, our colourists at Meadow & Co. recommend sulphate-free cleansing, a weekly bond-repair mask, and lightweight heat and UV protection prior to styling. After eight to ten weeks, an express gloss refresh restores vibrancy without requiring full lightening.',
     categoryDe: 'Coloration & Pflege',
     categoryEn: 'Colour & Care',
     authorName: 'Sophia Richter',
@@ -163,7 +163,7 @@ export const INITIAL_AEO_FAQS: AeoFaqItem[] = [
   {
     id: 'aeo-1',
     questionDe: 'Wie kann ich im Atelier Lumière online buchen und bezahlen?',
-    questionEn: 'How can I book and pay online at Atelier Lumière?',
+    questionEn: 'How can I book and pay online at Meadow & Co.?',
     answerDe:
       'Wählen Sie direkt auf unserer Website Ihre gewünschten Behandlungen, Ihren Wunschtermin und optional Ihren Stylisten. Sie können sicher per Karte, Apple/Google Pay, SEPA oder erst im Salon bezahlen.',
     answerEn:
@@ -190,11 +190,11 @@ export const INITIAL_AEO_FAQS: AeoFaqItem[] = [
   {
     id: 'aeo-4',
     questionDe: 'Wo befindet sich Atelier Lumière und wie sind die Öffnungszeiten?',
-    questionEn: 'Where is Atelier Lumière located and what are your hours?',
+    questionEn: 'Where is Meadow & Co. located and what are your hours?',
     answerDe:
       'Sie finden uns in der Maximilianstraße 42, München. Wir haben Montag bis Samstag von 09:00 bis 20:00 Uhr geöffnet.',
     answerEn:
-      'You will find us at Maximilianstraße 42, Munich. We are open Monday through Saturday from 09:00 to 20:00.',
+      'You will find us at 14 High Street, Burford, OX18 4QA, Cotswolds. We are open Monday through Saturday from 09:00 to 20:00.',
   },
 ];
 

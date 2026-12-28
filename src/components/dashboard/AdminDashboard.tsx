@@ -22,10 +22,24 @@ import {
   ArrowUpRight,
   ChevronRight,
   TrendingUp,
+  Building2,
+  MapPin,
+  Clock,
+  X,
 } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
 import { BookingStatus } from '../../types';
-import { addDaysISO, formatCurrency, formatDate, getTodayISO, localizeWorkstationName } from '../../utils/format';
+import { getPlanLabel } from '../../utils/branches';
+import {
+  addDaysISO,
+  formatCurrency,
+  formatDate,
+  getTodayISO,
+  localizeAddress,
+  localizeBranchName,
+  localizeCity,
+  localizeWorkstationName,
+} from '../../utils/format';
 import {
   Avatar,
   GlassCard,
@@ -47,29 +61,118 @@ export const AdminDashboard: React.FC = () => {
     openNewBookingWithDefaults,
     setEditingAppointment,
     setQuickBookingOpen,
+    selectedBranchId,
+    setSelectedBranchId,
+    activePlan,
+    maxBranches,
   } = useSalon();
 
+  const isDe = language === 'de';
   const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   const today = getTodayISO();
 
+  const activeBranch = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? null
+        : data.branches.find((b) => b.id === selectedBranchId) || null,
+    [data.branches, selectedBranchId]
+  );
+
+  const scopedAppointments = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? data.appointments
+        : data.appointments.filter((a) => a.branchId === selectedBranchId),
+    [data.appointments, selectedBranchId]
+  );
+
+  const scopedPayments = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? data.payments
+        : data.payments.filter((p) => p.branchId === selectedBranchId),
+    [data.payments, selectedBranchId]
+  );
+
+  const scopedProfessionals = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? data.professionals
+        : data.professionals.filter((p) => p.branchId === selectedBranchId),
+    [data.professionals, selectedBranchId]
+  );
+
+  const scopedWorkstations = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? data.workstations
+        : data.workstations.filter((w) => w.branchId === selectedBranchId),
+    [data.workstations, selectedBranchId]
+  );
+
+  const scopedCustomerCount = useMemo(() => {
+    if (selectedBranchId === 'all') return data.customers.length;
+    return new Set(scopedAppointments.map((a) => a.customerId)).size;
+  }, [data.customers.length, scopedAppointments, selectedBranchId]);
+
+  const branchSummaries = useMemo(() => {
+    const totalAllRevenue = data.payments
+      .filter((p) => p.type !== 'refund')
+      .reduce((s, p) => s + p.amount, 0);
+    return data.branches.map((branch) => {
+      const bApts = data.appointments.filter((a) => a.branchId === branch.id);
+      const bTodayApts = bApts.filter((a) => a.date === today && a.status !== 'cancelled');
+      const bPays = data.payments.filter((p) => p.branchId === branch.id && p.type !== 'refund');
+      const totalRevenue = bPays.reduce((s, p) => s + p.amount, 0);
+      const todayRevenue = bPays.filter((p) => p.date === today).reduce((s, p) => s + p.amount, 0);
+      const pendingPayments = bApts
+        .filter(
+          (a) =>
+            a.status !== 'cancelled' &&
+            a.status !== 'no_show' &&
+            a.paymentStatus === 'pending' &&
+            a.date <= today
+        )
+        .reduce((s, a) => s + Math.max(0, a.price - a.discount), 0);
+      const bPros = data.professionals.filter((p) => p.branchId === branch.id);
+      const bAvailablePros = bPros.filter((p) => p.status === 'available').length;
+      const bChairs = data.workstations.filter((w) => w.branchId === branch.id).length;
+      const sharePct =
+        totalAllRevenue > 0 ? Math.round((totalRevenue / totalAllRevenue) * 100) : 0;
+      return {
+        branch,
+        totalRevenue,
+        todayRevenue,
+        todayBookings: bTodayApts.length,
+        totalBookings: bApts.filter((a) => a.status !== 'cancelled').length,
+        pendingPayments,
+        staffCount: bPros.length,
+        availablePros: bAvailablePros,
+        chairs: bChairs,
+        sharePct,
+      };
+    });
+  }, [data.branches, data.appointments, data.payments, data.professionals, data.workstations, today]);
+
   const metrics = useMemo(() => {
-    const todayApts = data.appointments
+    const todayApts = scopedAppointments
       .filter((a) => a.date === today && a.status !== 'cancelled')
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
-    const todayPayments = data.payments.filter(
+    const todayPayments = scopedPayments.filter(
       (p) => p.date === today && p.type !== 'refund'
     );
     const todayRevenue = todayPayments.reduce((s, p) => s + p.amount, 0);
 
-    const upcoming = data.appointments.filter(
+    const upcoming = scopedAppointments.filter(
       (a) =>
         a.date > today &&
         (a.status === 'confirmed' || a.status === 'new_request')
     );
 
-    const availablePros = data.professionals.filter((p) => p.status === 'available').length;
-    const pendingPayments = data.appointments
+    const availablePros = scopedProfessionals.filter((p) => p.status === 'available').length;
+    const pendingPayments = scopedAppointments
       .filter(
         (a) =>
           a.status !== 'cancelled' &&
@@ -80,10 +183,10 @@ export const AdminDashboard: React.FC = () => {
       .reduce((s, a) => s + Math.max(0, a.price - a.discount), 0);
 
     // Month vs prev month revenue comparison
-    const last15 = data.payments
+    const last15 = scopedPayments
       .filter((p) => p.date >= addDaysISO(today, -14) && p.date <= today && p.type !== 'refund')
       .reduce((s, p) => s + p.amount, 0);
-    const prev15 = data.payments
+    const prev15 = scopedPayments
       .filter(
         (p) =>
           p.date >= addDaysISO(today, -29) &&
@@ -98,23 +201,23 @@ export const AdminDashboard: React.FC = () => {
       todayRevenue,
       upcomingCount: upcoming.length,
       availablePros,
-      totalCustomers: data.customers.length,
+      totalCustomers: scopedCustomerCount,
       pendingPayments,
       growthPct,
       last15,
       prev15,
     };
-  }, [data, today]);
+  }, [scopedAppointments, scopedPayments, scopedProfessionals, scopedCustomerCount, today]);
 
   const revenueSeries = useMemo(() => {
     if (period === 'daily') {
       return Array.from({ length: 14 }, (_, idx) => {
         const d = addDaysISO(today, idx - 13);
         const prevD = addDaysISO(d, -14);
-        const current = data.payments
+        const current = scopedPayments
           .filter((p) => p.date === d && p.type !== 'refund')
           .reduce((s, p) => s + p.amount, 0);
-        const previous = data.payments
+        const previous = scopedPayments
           .filter((p) => p.date === prevD && p.type !== 'refund')
           .reduce((s, p) => s + p.amount, 0);
         return {
@@ -129,7 +232,7 @@ export const AdminDashboard: React.FC = () => {
         const endOffset = -(5 - wIdx) * 7;
         const start = addDaysISO(today, endOffset - 6);
         const end = addDaysISO(today, endOffset);
-        const current = data.payments
+        const current = scopedPayments
           .filter((p) => p.date >= start && p.date <= end && p.type !== 'refund')
           .reduce((s, p) => s + p.amount, 0);
         return {
@@ -139,22 +242,26 @@ export const AdminDashboard: React.FC = () => {
         };
       });
     }
-    const baseMonth = [14200, 15800, 17150, 16400, 18950];
-    const currentTotal = data.payments
+    const scale =
+      selectedBranchId === 'all'
+        ? 1
+        : Math.max(0.18, scopedProfessionals.length / Math.max(1, data.professionals.length));
+    const baseMonth = [14200, 15800, 17150, 16400, 18950].map((v) => Math.round(v * scale));
+    const currentTotal = scopedPayments
       .filter((p) => p.date >= addDaysISO(today, -30) && p.type !== 'refund')
       .reduce((s, p) => s + p.amount, 0);
     const monthsDe = ['Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
     const monthsEn = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     return (language === 'de' ? monthsDe : monthsEn).map((m, idx) => ({
       label: m,
-      current: idx === 5 ? Math.max(currentTotal, 19800) : baseMonth[idx],
-      previous: idx === 0 ? 13100 : Math.round(baseMonth[Math.max(0, idx - 1)] * 0.94),
+      current: idx === 5 ? Math.max(currentTotal, Math.round(19800 * scale)) : baseMonth[idx],
+      previous: idx === 0 ? Math.round(13100 * scale) : Math.round(baseMonth[Math.max(0, idx - 1)] * 0.94),
     }));
-  }, [data.payments, period, today, language]);
+  }, [scopedPayments, scopedProfessionals.length, data.professionals.length, selectedBranchId, period, today, language]);
 
   const serviceDistribution = useMemo(() => {
     const counts = new Map<string, number>();
-    data.appointments
+    scopedAppointments
       .filter((a) => a.status !== 'cancelled')
       .forEach((a) => {
         a.serviceIds.forEach((sid) => {
@@ -169,15 +276,15 @@ export const AdminDashboard: React.FC = () => {
       .map(([name, value]) => ({ name, value }))
       .sort((a, b) => b.value - a.value)
       .slice(0, 6);
-  }, [data.appointments, data.services, t]);
+  }, [scopedAppointments, data.services, t]);
 
   const proPerformance = useMemo(() => {
-    return data.professionals
+    return scopedProfessionals
       .map((pro) => {
-        const rev = data.payments
+        const rev = scopedPayments
           .filter((p) => p.professionalId === pro.id && p.type !== 'refund')
           .reduce((s, p) => s + p.amount, 0);
-        const count = data.appointments.filter(
+        const count = scopedAppointments.filter(
           (a) => a.professionalId === pro.id && a.status !== 'cancelled'
         ).length;
         return {
@@ -189,7 +296,7 @@ export const AdminDashboard: React.FC = () => {
       })
       .sort((a, b) => b.revenue - a.revenue)
       .slice(0, 6);
-  }, [data.professionals, data.payments, data.appointments]);
+  }, [scopedProfessionals, scopedPayments, scopedAppointments]);
 
   const statusBreakdown = useMemo(() => {
     const keys: BookingStatus[] = [
@@ -204,11 +311,11 @@ export const AdminDashboard: React.FC = () => {
       .map((status) => ({
         status,
         label: t.status.booking[status],
-        value: data.appointments.filter((a) => a.status === status).length,
+        value: scopedAppointments.filter((a) => a.status === status).length,
         color: getBookingStatusStyle(status).hex,
       }))
       .filter((x) => x.value > 0);
-  }, [data.appointments, t]);
+  }, [scopedAppointments, t]);
 
   const greetingHour = new Date().getHours();
   const greeting =
@@ -249,7 +356,7 @@ export const AdminDashboard: React.FC = () => {
     },
     {
       label: t.dashboard.availablePros,
-      value: `${metrics.availablePros} / ${data.professionals.length}`,
+      value: `${metrics.availablePros} / ${scopedProfessionals.length}`,
       meta: t.status.pro.available,
       accent: 'text-[#4D7A22] dark:text-[#B7FF4A]',
     },
@@ -319,6 +426,49 @@ export const AdminDashboard: React.FC = () => {
         }
       />
 
+      {/* Single-Branch Context Strip OR Multi-Branch Consolidated Overview */}
+      {activeBranch ? (
+        <GlassCard className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className="w-3 h-3 rounded-full shrink-0"
+              style={{ backgroundColor: activeBranch.accentColor || '#087D57' }}
+            />
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <p className="text-sm font-semibold text-[#17251D] dark:text-[#F4F7F3]">
+                  {localizeBranchName(activeBranch.name, language)}
+                </p>
+                {activeBranch.isMain && (
+                  <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-[#087D57]/10 text-[#087D57] dark:bg-[#20D995]/15 dark:text-[#20D995]">
+                    {isDe ? 'Hauptfiliale' : 'Main Branch'}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-[#718078] dark:text-[#9BAFA2] flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5">
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="w-3 h-3" />
+                  {localizeAddress(activeBranch.address, language)}, {localizeCity(activeBranch.city, language)}
+                </span>
+                <span className="inline-flex items-center gap-1 font-mono-num">
+                  <Clock className="w-3 h-3" />
+                  {activeBranch.openingTime}–{activeBranch.closingTime}
+                </span>
+                {activeBranch.managerName && <span>{activeBranch.managerName}</span>}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSelectedBranchId('all')}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium glass-subtle text-[#17251D] dark:text-[#F4F7F3] hover:bg-white/90 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 self-start sm:self-center"
+          >
+            <X className="w-3.5 h-3.5" />
+            {isDe ? 'Alle Filialen anzeigen' : 'Show All Branches'}
+          </button>
+        </GlassCard>
+      ) : null}
+
       {/* 6 Summary KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
         {kpis.map((kpi) => (
@@ -331,6 +481,148 @@ export const AdminDashboard: React.FC = () => {
           </GlassCard>
         ))}
       </div>
+
+      {/* Consolidated Multi-Branch Overview (shown when All Branches selected) */}
+      {selectedBranchId === 'all' && data.branches.length > 0 && (
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <GlassCard className="xl:col-span-8 p-5 sm:p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3] inline-flex items-center gap-2">
+                  <Building2 className="w-5 h-5 text-[#087D57] dark:text-[#FFB020]" />
+                  {isDe ? 'Filialübersicht' : 'All Branches Overview'}
+                </h2>
+                <p className="text-xs text-[#718078] dark:text-[#9BAFA2] mt-0.5">
+                  {isDe
+                    ? `${data.branches.length} von ${maxBranches} Filialen aktiv (${getPlanLabel(activePlan)}) · Klick filtert das gesamte CRM`
+                    : `${data.branches.length} of ${maxBranches} branches active (${getPlanLabel(activePlan)}) · Click a branch to drill in`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveRoute('settings')}
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#087D57] dark:text-[#FFB020] hover:underline cursor-pointer self-start sm:self-center"
+              >
+                {isDe ? 'Filialen verwalten' : 'Manage Branches'}
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {branchSummaries.map((item) => (
+                <button
+                  key={item.branch.id}
+                  type="button"
+                  onClick={() => setSelectedBranchId(item.branch.id)}
+                  className="p-4 rounded-[16px] glass-subtle hover:border-[#D99A18]/50 dark:hover:border-[#FFB020]/50 transition-[border-color,box-shadow] text-left flex flex-col justify-between gap-3 cursor-pointer"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                          style={{ backgroundColor: item.branch.accentColor || '#087D57' }}
+                        />
+                        <p className="text-sm font-semibold text-[#17251D] dark:text-[#F4F7F3] truncate">
+                          {localizeBranchName(item.branch.name, language)}
+                        </p>
+                      </div>
+                      <span className="font-mono-num text-[11px] font-medium text-[#087D57] dark:text-[#20D995] shrink-0">
+                        {item.sharePct}%
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#718078] dark:text-[#9BAFA2] truncate mt-1">
+                      {localizeAddress(item.branch.address, language)}
+                      {item.branch.managerName ? ` · ${item.branch.managerName}` : ''}
+                    </p>
+                  </div>
+
+                  <div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="font-mono-num text-lg font-semibold text-[#17251D] dark:text-[#F4F7F3]">
+                        {formatCurrency(item.totalRevenue, language)}
+                      </span>
+                      <span className="font-mono-num text-[11px] text-[#4D7A22] dark:text-[#B7FF4A]">
+                        {isDe ? 'Heute' : 'Today'}: {formatCurrency(item.todayRevenue, language)}
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-[#DFE8DF] dark:bg-white/10 overflow-hidden mt-2">
+                      <div
+                        className="h-full rounded-full transition-all"
+                        style={{
+                          width: `${Math.max(item.sharePct, 4)}%`,
+                          backgroundColor: item.branch.accentColor || '#087D57',
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between text-[11px] text-[#718078] dark:text-[#9BAFA2] pt-2 border-t border-[#294438]/10 dark:border-white/8">
+                    <span className="font-mono-num">
+                      {item.todayBookings} {isDe ? 'Termine heute' : 'today'}
+                    </span>
+                    <span className="font-mono-num">
+                      {item.availablePros}/{item.staffCount} {isDe ? 'frei' : 'free'} · {item.chairs}{' '}
+                      {isDe ? 'Plätze' : 'chairs'}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </GlassCard>
+
+          <GlassCard className="xl:col-span-4 p-5 sm:p-6 flex flex-col">
+            <h2 className="font-display text-2xl font-semibold text-[#17251D] dark:text-[#F4F7F3] mb-1">
+              {isDe ? 'Umsatz nach Filiale' : 'Revenue by Branch'}
+            </h2>
+            <p className="text-xs text-[#718078] dark:text-[#9BAFA2] mb-4">
+              {isDe ? 'Gesamtumsatz im Vergleich' : 'Total revenue comparison'}
+            </p>
+            <div className="flex-1 min-h-[200px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={branchSummaries.map((b) => {
+                    const label = localizeBranchName(b.branch.name, language);
+                    return {
+                      name: label.length > 14 ? `${label.slice(0, 13)}…` : label,
+                      revenue: b.totalRevenue,
+                      color: b.branch.accentColor || '#087D57',
+                    };
+                  })}
+                  layout="vertical"
+                  margin={{ top: 0, right: 16, left: 0, bottom: 0 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                  <XAxis
+                    type="number"
+                    tick={{ fill: axisColor, fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                    tickFormatter={(v) => `€${v}`}
+                  />
+                  <YAxis
+                    dataKey="name"
+                    type="category"
+                    width={96}
+                    tick={{ fill: axisColor, fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    contentStyle={tooltipStyle}
+                    formatter={(v: unknown) => [formatCurrency(Number(v), language), t.cashflow.totalRevenue]}
+                  />
+                  <Bar dataKey="revenue" radius={[0, 8, 8, 0]} barSize={22}>
+                    {branchSummaries.map((entry) => (
+                      <Cell key={entry.branch.id} fill={entry.branch.accentColor || '#087D57'} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </GlassCard>
+        </div>
+      )}
 
       {/* Primary Analytics Row */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
@@ -524,7 +816,7 @@ export const AdminDashboard: React.FC = () => {
           </h2>
           <div className="space-y-3.5 mt-2">
             {statusBreakdown.map((item) => {
-              const total = Math.max(1, data.appointments.length);
+              const total = Math.max(1, scopedAppointments.length);
               const pct = Math.round((item.value / total) * 100);
               return (
                 <div key={item.status}>
@@ -625,9 +917,9 @@ export const AdminDashboard: React.FC = () => {
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {data.professionals.map((pro) => {
+            {scopedProfessionals.map((pro) => {
               const sc = getProStatusColor(pro.status);
-              const seat = data.workstations.find((w) => w.id === pro.assignedWorkstationId);
+              const seat = scopedWorkstations.find((w) => w.id === pro.assignedWorkstationId);
               return (
                 <div
                   key={pro.id}

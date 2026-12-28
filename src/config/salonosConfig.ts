@@ -119,7 +119,7 @@ export const SALONOS_BRAND = {
   contactPhone: '+49 89 4120 8490',
   location: {
     de: 'Maximilianstraße 35, 80539 München, Deutschland',
-    en: 'Maximilianstraße 35, 80539 Munich, Germany',
+    en: '14 High Street, Burford, OX18 4QA, United Kingdom',
   },
   legalEntity: {
     de: 'SalonOS Systems GmbH (Musterangabe)',
@@ -503,6 +503,7 @@ export const PACKAGES: PackageConfig[] = [
     },
     features: {
       de: [
+        '1 Salon-Filiale inklusive',
         'Admin-Dashboard',
         'Mitarbeitenden-Dashboard',
         'Kundenmanagement',
@@ -520,6 +521,7 @@ export const PACKAGES: PackageConfig[] = [
         'Responsive Web-Anwendung',
       ],
       en: [
+        '1 Salon Branch Included',
         'Admin Dashboard',
         'Professional Dashboard',
         'Customer Management',
@@ -561,6 +563,7 @@ export const PACKAGES: PackageConfig[] = [
     },
     features: {
       de: [
+        'Bis zu 3 Salon-Filialen mit Filial-Umschalter',
         'Professionelle Salon-Website',
         'Eigene Domain-Integration',
         'Website-SEO-Optimierung',
@@ -575,6 +578,7 @@ export const PACKAGES: PackageConfig[] = [
         'Online-Buchungsintegration auf der Website',
       ],
       en: [
+        'Up to 3 Salon Branches with Switcher',
         'Professional Salon Website',
         'Custom Domain Integration',
         'Website SEO Optimization',
@@ -652,6 +656,7 @@ export const PACKAGES: PackageConfig[] = [
     ],
     features: {
       de: [
+        'Bis zu 7 Salon-Filialen mit Gesamt-Dashboard',
         'Umsatz-Booster: Retail-POS, Gutscheine, Pakete, Mitgliedschaften & Warteliste',
         'Tiefe Teamplanung: Schichtmuster, Pausen, Urlaub/Krankheit, Provisionen & Lohnexport',
         'Dedizierte Mobile App für Kunden & Team (iOS & Android)',
@@ -671,6 +676,7 @@ export const PACKAGES: PackageConfig[] = [
         'Erweiterte Automatisierungs-Workflows',
       ],
       en: [
+        'Up to 7 Salon Branches with Consolidated Dashboard',
         'Revenue Boosters: Retail POS, Gift Cards, Packages, Memberships & Waitlists',
         'Deep Team Scheduling: Shift Patterns, Breaks, Leave Tracking, Commissions & Payroll',
         'Dedicated Mobile App for Customers & Staff (iOS & Android)',
@@ -711,6 +717,18 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
     starter: true,
     growth: true,
     professional: true,
+  },
+  {
+    id: 'multi-branch',
+    category: 'operations',
+    label: { de: 'Standorte & Filialen', en: 'Locations & Branches' },
+    detail: {
+      de: 'Verwalten Sie mehrere Salons über ein Dropdown im CRM und vergleichen Sie Umsätze, Termine und Auslastung zentral auf dem Dashboard.',
+      en: 'Switch between branches via a top-bar dropdown and review consolidated revenue, bookings, and team metrics on the dashboard.',
+    },
+    starter: { de: '1 Filiale', en: '1 branch' },
+    growth: { de: 'Bis zu 3', en: 'Up to 3' },
+    professional: { de: 'Bis zu 7', en: 'Up to 7' },
   },
   {
     id: 'customer-mgmt',

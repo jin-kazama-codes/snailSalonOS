@@ -34,8 +34,46 @@ import {
 const COLORS = ['#20D995', '#FFB020', '#B7FF4A', '#4FD1C5', '#A78BFA', '#0F766E', '#D99A18'];
 
 export const CashflowModule: React.FC = () => {
-  const { data, language, t, theme, addPayment, addExpense, deleteExpense } = useSalon();
+  const {
+    data,
+    language,
+    t,
+    theme,
+    addPayment,
+    addExpense,
+    deleteExpense,
+    selectedBranchId,
+  } = useSalon();
   const today = getTodayISO();
+
+  const scopedPayments = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? data.payments
+        : data.payments.filter((p) => p.branchId === selectedBranchId),
+    [data.payments, selectedBranchId]
+  );
+  const scopedExpenses = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? data.expenses
+        : data.expenses.filter((e) => e.branchId === selectedBranchId),
+    [data.expenses, selectedBranchId]
+  );
+  const scopedAppointments = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? data.appointments
+        : data.appointments.filter((a) => a.branchId === selectedBranchId),
+    [data.appointments, selectedBranchId]
+  );
+  const scopedProfessionals = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? data.professionals
+        : data.professionals.filter((p) => p.branchId === selectedBranchId),
+    [data.professionals, selectedBranchId]
+  );
 
   const [tab, setTab] = useState<'overview' | 'register' | 'payments' | 'expenses'>('overview');
   const [methodFilter, setMethodFilter] = useState<'all' | PaymentMethod>('all');
@@ -51,14 +89,14 @@ export const CashflowModule: React.FC = () => {
   });
 
   const totals = useMemo(() => {
-    const rev = data.payments
+    const rev = scopedPayments
       .filter((p) => p.type !== 'refund')
       .reduce((s, p) => s + p.amount, 0);
-    const refunds = data.payments
+    const refunds = scopedPayments
       .filter((p) => p.type === 'refund')
       .reduce((s, p) => s + p.amount, 0);
-    const exp = data.expenses.reduce((s, e) => s + e.amount, 0);
-    const pending = data.appointments
+    const exp = scopedExpenses.reduce((s, e) => s + e.amount, 0);
+    const pending = scopedAppointments
       .filter(
         (a) =>
           a.status !== 'cancelled' &&
@@ -74,10 +112,10 @@ export const CashflowModule: React.FC = () => {
       pending,
       refunds,
     };
-  }, [data.payments, data.expenses, data.appointments, today]);
+  }, [scopedPayments, scopedExpenses, scopedAppointments, today]);
 
   const registerToday = useMemo(() => {
-    const list = data.payments.filter((p) => p.date === today);
+    const list = scopedPayments.filter((p) => p.date === today);
     const sumBy = (m: PaymentMethod) =>
       list
         .filter((p) => p.method === m && p.type !== 'refund')
@@ -91,16 +129,16 @@ export const CashflowModule: React.FC = () => {
       discounts: list.reduce((s, p) => s + p.discount, 0),
       count: list.length,
     };
-  }, [data.payments, today]);
+  }, [scopedPayments, today]);
 
   const profitSeries = useMemo(() => {
     return Array.from({ length: 10 }, (_, idx) => {
       const start = addDaysISO(today, -(9 - idx) * 3 - 2);
       const end = addDaysISO(today, -(9 - idx) * 3);
-      const rev = data.payments
+      const rev = scopedPayments
         .filter((p) => p.date >= start && p.date <= end && p.type !== 'refund')
         .reduce((s, p) => s + p.amount, 0);
-      const exp = data.expenses
+      const exp = scopedExpenses
         .filter((e) => e.date >= start && e.date <= end)
         .reduce((s, e) => s + e.amount, 0);
       return {
@@ -109,32 +147,32 @@ export const CashflowModule: React.FC = () => {
         expenses: exp,
       };
     });
-  }, [data.payments, data.expenses, today, language]);
+  }, [scopedPayments, scopedExpenses, today, language]);
 
   const expenseBreakdown = useMemo(() => {
     const map = new Map<ExpenseCategory, number>();
-    data.expenses.forEach((e) => {
+    scopedExpenses.forEach((e) => {
       map.set(e.category, (map.get(e.category) || 0) + e.amount);
     });
     return Array.from(map.entries())
       .map(([cat, value]) => ({ name: t.status.expenseCategory[cat], value }))
       .sort((a, b) => b.value - a.value);
-  }, [data.expenses, t]);
+  }, [scopedExpenses, t]);
 
   const revByPro = useMemo(() => {
-    return data.professionals
+    return scopedProfessionals
       .map((p) => ({
         name: p.name.split(' ')[0],
-        value: data.payments
+        value: scopedPayments
           .filter((x) => x.professionalId === p.id && x.type !== 'refund')
           .reduce((s, x) => s + x.amount, 0),
       }))
       .sort((a, b) => b.value - a.value);
-  }, [data.professionals, data.payments]);
+  }, [scopedProfessionals, scopedPayments]);
 
   const revByService = useMemo(() => {
     const map = new Map<string, number>();
-    data.appointments
+    scopedAppointments
       .filter((a) => a.status === 'completed' || a.paymentStatus === 'paid')
       .forEach((a) => {
         const srv = data.services.find((s) => s.id === a.serviceIds[0]);
@@ -147,7 +185,7 @@ export const CashflowModule: React.FC = () => {
       .map(([name, value]) => ({ name, value }))
       .sort((a, b) => b.value - a.value)
       .slice(0, 6);
-  }, [data.appointments, data.services, t]);
+  }, [scopedAppointments, data.services, t]);
 
   const handleSaveEntry = () => {
     if (!entryForm.title.trim() || entryForm.amount <= 0) return;
@@ -189,17 +227,17 @@ export const CashflowModule: React.FC = () => {
 
   const filteredPayments = useMemo(
     () =>
-      data.payments
+      scopedPayments
         .filter((p) => (methodFilter === 'all' ? true : p.method === methodFilter))
         .sort((a, b) => b.date.localeCompare(a.date)),
-    [data.payments, methodFilter]
+    [scopedPayments, methodFilter]
   );
 
   const exportCashflow = () => {
     downloadCSV(
       `atelier-lumiere-payments-${today}.csv`,
       ['Date', 'Description', 'Type', 'Method', 'Amount(EUR)', 'Discount(EUR)'],
-      data.payments.map((p) => [
+      scopedPayments.map((p) => [
         p.date,
         language === 'de' ? p.descriptionDe : p.descriptionEn,
         p.type,
@@ -214,7 +252,7 @@ export const CashflowModule: React.FC = () => {
     <div className="space-y-6 animate-fade-in">
       <SectionHeader
         title={t.cashflow.title}
-        subtitle={`${formatDate(today, language, 'long')} · ${data.payments.length} ${
+        subtitle={`${formatDate(today, language, 'long')} · ${scopedPayments.length} ${
           language === 'de' ? 'Transaktionen' : 'transactions'
         }`}
         actions={
@@ -505,7 +543,7 @@ export const CashflowModule: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#294438]/10 dark:divide-white/[0.06]">
-                {data.expenses
+                {scopedExpenses
                   .slice()
                   .sort((a, b) => b.date.localeCompare(a.date))
                   .map((e) => (
@@ -537,7 +575,7 @@ export const CashflowModule: React.FC = () => {
               </tbody>
             </table>
           </div>
-          {data.expenses.length === 0 && (
+          {scopedExpenses.length === 0 && (
             <EmptyState
               icon={<Trash2 className="w-5 h-5" />}
               title={language === 'de' ? 'Keine Ausgaben erfasst' : 'No expenses recorded'}

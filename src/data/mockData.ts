@@ -24,6 +24,7 @@ import {
   createInitialOffers,
 } from './growthSeed';
 import { addDaysISO, getTodayISO, hasTimeOverlap } from '../utils/format';
+import { DEFAULT_BRANCHES, ensureBranchData } from '../utils/branches';
 
 export const DEMO_USERS: AuthUser[] = [
   {
@@ -269,7 +270,7 @@ export function createInitialSalonData(): SalonDataState {
     {
       id: 'srv-3',
       nameDe: 'Atelier Balayage & Glossing',
-      nameEn: 'Atelier Balayage & Gloss',
+      nameEn: 'Meadow Balayage & Gloss',
       category: 'coloring',
       descriptionDe: 'Handgemalte Farbverläufe für natürliche Tiefe, inklusive Glossing und Pflege.',
       descriptionEn: 'Hand-painted dimensional color for natural warmth, gloss toner, and treatment.',
@@ -466,7 +467,7 @@ export function createInitialSalonData(): SalonDataState {
     {
       id: 'srv-bundle-1',
       nameDe: 'Paket: Lumière Glow Day',
-      nameEn: 'Bundle: Lumière Glow Day',
+      nameEn: 'Bundle: Cotswold Glow Day',
       category: 'facial',
       descriptionDe: 'Hydra-Glow Facial + Luxury Blowout + Shellac Maniküre im abgestimmten Wohlfühl-Zeitfenster.',
       descriptionEn: 'Hydra-Glow Facial + Luxury Blowout + Gel Manicure in one serene session.',
@@ -484,7 +485,7 @@ export function createInitialSalonData(): SalonDataState {
       nameEn: 'Bundle: Balayage & Cut',
       category: 'coloring',
       descriptionDe: 'Atelier Balayage & Glossing kombiniert mit unserem Damen-Signaturschnitt.',
-      descriptionEn: 'Atelier Balayage & Gloss paired with our Signature Women’s Cut.',
+      descriptionEn: 'Meadow Balayage & Gloss paired with our Signature Women’s Cut.',
       price: 295,
       durationMin: 180,
       professionalIds: ['pro-2', 'pro-4'],
@@ -832,7 +833,7 @@ export function createInitialSalonData(): SalonDataState {
       type: 'out',
       quantity: 4,
       reasonDe: 'Verbrauch im Haar-Atelier',
-      reasonEn: 'Backbar usage in Hair Atelier',
+      reasonEn: 'Backbar usage in Hair Studio',
       date: addDaysISO(today, -1),
       actorName: 'Lukas Schneider',
     },
@@ -870,7 +871,7 @@ export function createInitialSalonData(): SalonDataState {
 
   // Expenses (22 records across past 35 days)
   const expenseSeeds: Array<[string, string, ExpenseCategory, number, PaymentMethod, string, number]> = [
-    ['Salonmiete Maximilianstraße', 'Studio Rent Maximilianstraße', 'rent', 4850, 'bank_transfer', 'Bavaria Gewerbe AG', -26],
+    ['Salonmiete Maximilianstraße', 'Studio Rent Burford High Street', 'rent', 4850, 'bank_transfer', 'Bavaria Gewerbe AG', -26],
     ['Wareneinkauf Lumina Color', 'Color Supply Restock Lumina', 'supplies', 1120, 'bank_transfer', 'Lumina Color DE', -21],
     ['Strom & Fernwärme', 'Electricity & District Heating', 'utilities', 640, 'bank_transfer', 'Stadtwerke München', -18],
     ['Social Media Kampagne', 'Instagram Editorial Campaign', 'marketing', 490, 'card', 'Meta Ads Europe', -16],
@@ -974,7 +975,7 @@ export function createInitialSalonData(): SalonDataState {
     },
   ];
 
-  return {
+  const initial: SalonDataState = {
     professionals,
     workstations,
     customers,
@@ -1005,8 +1006,12 @@ export function createInitialSalonData(): SalonDataState {
     automations: INITIAL_AUTOMATIONS,
     aeoFaqs: INITIAL_AEO_FAQS,
     offers: createInitialOffers(),
+    branches: DEFAULT_BRANCHES,
+    activePlan: 'professional',
+    attendance: [],
     customDomain: INITIAL_CUSTOM_DOMAIN,
     googleCalendarConnected: true,
     googleLastSyncAt: new Date(Date.now() - 8 * 60000).toISOString(),
   };
+  return ensureBranchData(initial);
 }

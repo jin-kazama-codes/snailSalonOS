@@ -35,7 +35,7 @@ export const LoginScreen: React.FC = () => {
         <div className="relative lg:col-span-6 min-h-[260px] lg:min-h-[680px] overflow-hidden bg-[#080D0B]">
           <img
             src={SALON_IMAGES.loginHero}
-            alt="Atelier Lumière Salon Interior"
+            alt="Salon Interior"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover object-center opacity-70"
           />

@@ -45,6 +45,7 @@ export const BookingsModule: React.FC<{
     setEditingAppointment,
     setQuickBookingOpen,
     updateAppointmentStatus,
+    selectedBranchId,
   } = useSalon();
 
   const today = getTodayISO();
@@ -55,9 +56,18 @@ export const BookingsModule: React.FC<{
   const [statusFilter, setStatusFilter] = useState<'all' | BookingStatus>('all');
   const [search, setSearch] = useState('');
 
+  const scopedPros = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? data.professionals
+        : data.professionals.filter((p) => p.branchId === selectedBranchId),
+    [data.professionals, selectedBranchId]
+  );
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return data.appointments.filter((a) => {
+      if (!restrictedProId && selectedBranchId !== 'all' && a.branchId !== selectedBranchId) return false;
       if (restrictedProId && a.professionalId !== restrictedProId) return false;
       if (proFilter !== 'all' && a.professionalId !== proFilter) return false;
       if (serviceFilter !== 'all' && !a.serviceIds.includes(serviceFilter)) return false;
@@ -73,7 +83,7 @@ export const BookingsModule: React.FC<{
       }
       return true;
     });
-  }, [data, restrictedProId, proFilter, serviceFilter, statusFilter, search]);
+  }, [data, restrictedProId, selectedBranchId, proFilter, serviceFilter, statusFilter, search]);
 
   const dayFiltered = useMemo(
     () =>
@@ -100,7 +110,7 @@ export const BookingsModule: React.FC<{
       ];
     });
     downloadCSV(
-      `atelier-lumiere-bookings-${selectedDate}.csv`,
+      `${language === 'de' ? 'atelier-lumiere' : 'meadow-and-co'}-bookings-${selectedDate}.csv`,
       ['Date', 'Time', 'Duration(min)', 'Customer', 'Professional', 'Service', 'Status', 'EUR'],
       rows
     );
@@ -220,7 +230,7 @@ export const BookingsModule: React.FC<{
               className={`${InputClass} py-2 text-xs`}
             >
               <option value="all">{t.booking.allPros}</option>
-              {data.professionals.map((p) => (
+              {scopedPros.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>

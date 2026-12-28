@@ -114,7 +114,14 @@ export function localizeUnit(unit: string, lang: Language): string {
 
 export function localizeWorkstationName(name: string, lang: Language): string {
   if (lang === 'de') return name;
-  return name.replace('Atelier Stuhl', 'Atelier Chair').replace('Stuhl', 'Chair');
+  return name
+    .replace(/^Atelier Stuhl\b/gi, 'Styling Chair')
+    .replace(/^Atelier Chair\b/gi, 'Styling Chair')
+    .replace(/\bStuhl\b/gi, 'Chair')
+    .replace(/\bColor Lounge\b/gi, 'Colour Lounge')
+    .replace(/\bColor Bar\b/gi, 'Colour Bar')
+    .replace(/\bBeauty & Nail Bar\b/gi, 'Manicure & Beauty Bar')
+    .replace(/\bNagel-Lounge\b/gi, 'Nail Lounge');
 }
 
 const WS_NOTES_EN_MAP: Record<string, string> = {
@@ -134,9 +141,91 @@ export function localizeWorkstationNotes(notes: string | undefined, lang: Langua
   return WS_NOTES_EN_MAP[notes] || notes;
 }
 
+export function localizeSalonName(name: string | undefined, lang: Language): string {
+  const clean = (name || '').trim();
+  if (lang === 'en') {
+    if (!clean || clean === 'Atelier Lumière' || clean === 'Atelier Lumiere') {
+      return 'Meadow & Co.';
+    }
+    return clean;
+  }
+  if (!clean || clean === 'Meadow & Co.') return 'Atelier Lumière';
+  return clean;
+}
+
+const BRANCH_NAME_EN_MAP: Record<string, string> = {
+  Maximilianstraße: 'Burford',
+  Schwabing: 'Stow-on-the-Wold',
+  Glockenbach: 'Chipping Norton',
+};
+
+export function localizeBranchName(name: string | undefined, lang: Language): string {
+  if (!name) return '';
+  if (lang === 'de') return name;
+  return BRANCH_NAME_EN_MAP[name] || name;
+}
+
+const ADDRESS_EN_MAP: Record<string, string> = {
+  'Maximilianstraße 42': '14 High Street',
+  'Maximilianstraße 35': '14 High Street',
+  'Leopoldstraße 78': '27 Market Square',
+  'Fraunhoferstraße 19': '8 West Street',
+};
+
+export function localizeAddress(address: string | undefined, lang: Language): string {
+  if (!address) return '';
+  if (lang === 'de') return address;
+  return (
+    ADDRESS_EN_MAP[address] ||
+    address
+      .replace(/Maximilianstraße/g, 'High Street')
+      .replace(/Leopoldstraße/g, 'Market Square')
+      .replace(/Fraunhoferstraße/g, 'West Street')
+  );
+}
+
+const CITY_EN_MAP: Record<string, string> = {
+  '80538 München': 'Burford, OX18 4QA',
+  '80539 München': 'Burford, OX18 4QA',
+  '80802 München': 'Stow-on-the-Wold, GL54 1BQ',
+  '80469 München': 'Chipping Norton, OX7 5AA',
+};
+
 export function localizeCity(city: string, lang: Language): string {
   if (lang === 'de') return city;
-  return city.replace(/München/g, 'Munich');
+  if (CITY_EN_MAP[city]) return CITY_EN_MAP[city];
+  return city
+    .replace(/80538 München/g, 'Burford, OX18 4QA')
+    .replace(/80802 München/g, 'Stow-on-the-Wold, GL54 1BQ')
+    .replace(/80469 München/g, 'Chipping Norton, OX7 5AA')
+    .replace(/München/g, 'Burford, Oxfordshire');
+}
+
+const EMAIL_EN_MAP: Record<string, string> = {
+  'maximilianstrasse@atelier-lumiere.de': 'burford@meadowandco.co.uk',
+  'schwabing@atelier-lumiere.de': 'stow@meadowandco.co.uk',
+  'glockenbach@atelier-lumiere.de': 'chipping@meadowandco.co.uk',
+  'hallo@atelier-lumiere.de': 'hello@meadowandco.co.uk',
+};
+
+export function localizeSalonEmail(email: string | undefined, lang: Language): string {
+  if (!email) return '';
+  if (lang === 'de') return email;
+  if (EMAIL_EN_MAP[email]) return EMAIL_EN_MAP[email];
+  return email.replace(/@atelier-lumiere\.de$/i, '@meadowandco.co.uk');
+}
+
+const PHONE_EN_MAP: Record<string, string> = {
+  '+49 89 2429 8100': '+44 1993 824100',
+  '+49 89 2429 8200': '+44 1451 830240',
+  '+49 89 2429 8300': '+44 1608 642310',
+  '+49 89 2429 810': '+44 1993 824100',
+};
+
+export function localizeSalonPhone(phone: string | undefined, lang: Language): string {
+  if (!phone) return '';
+  if (lang === 'de') return phone;
+  return PHONE_EN_MAP[phone] || phone;
 }
 
 const CUSTOMER_NOTES_PAIRS: Array<[string, string]> = [

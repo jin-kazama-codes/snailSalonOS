@@ -3,6 +3,7 @@ import {
   Armchair,
   ArrowUpDown,
   Award,
+  Building2,
   Calendar,
   Clock,
   Euro,
@@ -12,25 +13,34 @@ import {
   Percent,
   Phone,
   Plus,
+  Sparkles,
   Star,
   Trash2,
   TrendingUp,
+  Wallet,
+  X,
 } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
 import {
   ProAvailabilityStatus,
   Professional,
+  SalaryType,
+  ServiceCategory,
   Workstation,
   WorkstationStatus,
 } from '../../types';
+import { calcAttendanceMinutes } from '../../utils/branches';
 import {
   formatCurrency,
   formatDate,
+  localizeBranchName,
+  localizeCity,
   localizeWorkstationName,
   localizeWorkstationNotes,
 } from '../../utils/format';
 import {
   Avatar,
+  ConfirmModal,
   GlassCard,
   InputClass,
   Modal,
@@ -41,6 +51,20 @@ import {
   getProStatusColor,
   getWorkstationStatusColor,
 } from '../common/UI';
+import { AttendancePanel } from './AttendancePanel';
+import { AddProfessionalModal } from './AddProfessionalModal';
+
+const ALL_SERVICE_CATEGORIES: ServiceCategory[] = [
+  'haircut',
+  'coloring',
+  'styling',
+  'facial',
+  'skincare',
+  'manicure',
+  'pedicure',
+  'massage',
+  'beauty',
+];
 
 const DAY_LABELS_DE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const DAY_LABELS_EN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -80,19 +104,53 @@ export const ProfessionalsModule: React.FC = () => {
     user,
     setProfessionalStatus,
     updateProfessional,
+    deleteProfessional,
     addWorkstation,
     updateWorkstation,
     deleteWorkstation,
     showToast,
+    selectedBranchId,
   } = useSalon();
+
+  const scopedProfessionals = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? data.professionals
+        : data.professionals.filter((p) => p.branchId === selectedBranchId),
+    [data.professionals, selectedBranchId]
+  );
+  const scopedWorkstations = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? data.workstations
+        : data.workstations.filter((w) => w.branchId === selectedBranchId),
+    [data.workstations, selectedBranchId]
+  );
+  const scopedAppointments = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? data.appointments
+        : data.appointments.filter((a) => a.branchId === selectedBranchId),
+    [data.appointments, selectedBranchId]
+  );
+  const scopedPayments = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? data.payments
+        : data.payments.filter((p) => p.branchId === selectedBranchId),
+    [data.payments, selectedBranchId]
+  );
 
   const isDe = language === 'de';
   const isAdmin = user?.role === 'admin';
 
-  const [tab, setTab] = useState<'team' | 'floor'>('team');
+  const [tab, setTab] = useState<'team' | 'attendance' | 'floor'>('team');
   const [teamView, setTeamView] = useState<'cards' | 'table'>('cards');
   const [sortBy, setSortBy] = useState<SortKey>('revenue');
   const [selectedPro, setSelectedPro] = useState<Professional | null>(null);
+  const [addProOpen, setAddProOpen] = useState(false);
+  const [deleteProTarget, setDeleteProTarget] = useState<Professional | null>(null);
+  const [drawerSkillInput, setDrawerSkillInput] = useState('');
   const [wsModalOpen, setWsModalOpen] = useState(false);
   const [editingWs, setEditingWs] = useState<Workstation | null>(null);
   const [wsName, setWsName] = useState('');
@@ -115,16 +173,48 @@ export const ProfessionalsModule: React.FC = () => {
     return DEFAULT_COMMISSION_RATES[pro.id] ?? 38;
   };
 
+  const formatSalaryBadge = (pro: Professional): string => {
+    const sType: SalaryType = pro.salaryType || 'monthly';
+    const base = typeof pro.baseSalary === 'number' ? pro.baseSalary : 0;
+    if (sType === 'commission_only') {
+      return isDe ? 'Nur Provision' : 'Commission only';
+    }
+    if (sType === 'hourly') {
+      return `${formatCurrency(base, language)}/${isDe ? 'Std.' : 'h'}`;
+    }
+    return `${formatCurrency(base, language)}/${isDe ? 'M' : 'mo'}`;
+  };
+
+  const getLoggedHours = (proId: string): number => {
+    const recs = (data.attendance || []).filter(
+      (r) => r.professionalId === proId && r.clockIn
+    );
+    const totalMin = recs.reduce((sum, r) => sum + calcAttendanceMinutes(r).workedMin, 0);
+    return Math.round((totalMin / 60) * 10) / 10;
+  };
+
+  const estimateMonthlyPayout = (pro: Professional, commissionEarned: number) => {
+    const sType: SalaryType = pro.salaryType || 'monthly';
+    const base = typeof pro.baseSalary === 'number' ? pro.baseSalary : 0;
+    const bonus = typeof pro.bonus === 'number' ? pro.bonus : 0;
+    if (sType === 'commission_only') return commissionEarned + bonus;
+    if (sType === 'hourly') {
+      const estHours = 160;
+      return base * estHours + commissionEarned + bonus;
+    }
+    return base + commissionEarned + bonus;
+  };
+
   const floorStats = useMemo(() => {
     const count = (st: WorkstationStatus) =>
-      data.workstations.filter((w) => w.status === st).length;
+      scopedWorkstations.filter((w) => w.status === st).length;
     return {
       available: count('available'),
       occupied: count('occupied'),
       reserved: count('reserved'),
       unavailable: count('unavailable'),
     };
-  }, [data.workstations]);
+  }, [scopedWorkstations]);
 
   const metricsByProId = useMemo(() => {
     const rawMap = new Map<
@@ -145,13 +235,13 @@ export const ProfessionalsModule: React.FC = () => {
     let teamTotalRev = 0;
     let maxRev = 0;
 
-    data.professionals.forEach((pro) => {
-      const apts = data.appointments.filter((a) => a.professionalId === pro.id);
+    scopedProfessionals.forEach((pro) => {
+      const apts = scopedAppointments.filter((a) => a.professionalId === pro.id);
       const completed = apts.filter((a) => a.status === 'completed');
       const cancelled = apts.filter(
         (a) => a.status === 'cancelled' || a.status === 'no_show'
       );
-      const rev = data.payments
+      const rev = scopedPayments
         .filter((p) => p.professionalId === pro.id && p.type !== 'refund')
         .reduce((s, p) => s + p.amount, 0);
       const commissionRate = getCommissionRate(pro);
@@ -178,7 +268,7 @@ export const ProfessionalsModule: React.FC = () => {
     });
 
     const out = new Map<string, ProMetrics>();
-    data.professionals.forEach((pro) => {
+    scopedProfessionals.forEach((pro) => {
       const base = rawMap.get(pro.id)!;
       const revenueShare =
         teamTotalRev > 0 ? Math.round((base.rev / teamTotalRev) * 1000) / 10 : 0;
@@ -204,20 +294,20 @@ export const ProfessionalsModule: React.FC = () => {
       ),
       teamCompleted: Array.from(out.values()).reduce((s, m) => s + m.completed, 0),
       avgCommissionRate:
-        data.professionals.length > 0
+        scopedProfessionals.length > 0
           ? Array.from(out.values()).reduce((s, m) => s + m.commissionRate, 0) /
-            data.professionals.length
+            scopedProfessionals.length
           : 0,
       avgRating:
-        data.professionals.length > 0
-          ? data.professionals.reduce((s, p) => s + p.rating, 0) /
-            data.professionals.length
+        scopedProfessionals.length > 0
+          ? scopedProfessionals.reduce((s, p) => s + p.rating, 0) /
+            scopedProfessionals.length
           : 0,
       avgCompletionRate:
-        data.professionals.length > 0
+        scopedProfessionals.length > 0
           ? Math.round(
               Array.from(out.values()).reduce((s, m) => s + m.completionRate, 0) /
-                data.professionals.length
+                scopedProfessionals.length
             )
           : 0,
       avgTicket: (() => {
@@ -225,16 +315,16 @@ export const ProfessionalsModule: React.FC = () => {
         return comp > 0 ? teamTotalRev / comp : 0;
       })(),
       topProId:
-        data.professionals
+        scopedProfessionals
           .slice()
           .sort(
             (a, b) => (out.get(b.id)?.rev ?? 0) - (out.get(a.id)?.rev ?? 0)
           )[0]?.id || '',
     };
-  }, [data.appointments, data.payments, data.professionals]);
+  }, [scopedAppointments, scopedPayments, scopedProfessionals]);
 
   const sortedProfessionals = useMemo(() => {
-    const list = [...data.professionals];
+    const list = [...scopedProfessionals];
     list.sort((a, b) => {
       const ma = metricsByProId.map.get(a.id);
       const mb = metricsByProId.map.get(b.id);
@@ -245,7 +335,7 @@ export const ProfessionalsModule: React.FC = () => {
       return mb.rev - ma.rev;
     });
     return list;
-  }, [data.professionals, metricsByProId.map, sortBy]);
+  }, [scopedProfessionals, metricsByProId.map, sortBy]);
 
   const openWsModal = (ws?: Workstation) => {
     if (ws) {
@@ -337,7 +427,7 @@ export const ProfessionalsModule: React.FC = () => {
     <div className="space-y-6 animate-fade-in">
       <SectionHeader
         title={t.professionals.title}
-        subtitle={`${data.professionals.length} ${t.professionals.tabTeam} · ${data.workstations.length} ${
+        subtitle={`${scopedProfessionals.length} ${t.professionals.tabTeam} · ${scopedWorkstations.length} ${
           isDe ? 'Plätze' : 'workstations'
         }`}
         actions={
@@ -354,6 +444,16 @@ export const ProfessionalsModule: React.FC = () => {
                 {t.professionals.tabTeam}
               </button>
               <button
+                onClick={() => setTab('attendance')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  tab === 'attendance'
+                    ? 'bg-white dark:bg-[#17271F] text-[#17251D] dark:text-[#F4F7F3] shadow-xs'
+                    : 'text-[#718078] dark:text-[#9BAFA2]'
+                }`}
+              >
+                {isDe ? 'Anwesenheit & Zeiten' : 'Attendance & Shifts'}
+              </button>
+              <button
                 onClick={() => setTab('floor')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   tab === 'floor'
@@ -364,17 +464,26 @@ export const ProfessionalsModule: React.FC = () => {
                 {t.professionals.tabFloor}
               </button>
             </div>
-            {tab === 'floor' && (
+            {tab === 'floor' ? (
               <PrimaryButton onClick={() => openWsModal()}>
                 <Plus className="w-4 h-4" />
                 {t.professionals.addWorkstation}
               </PrimaryButton>
+            ) : (
+              isAdmin && (
+                <PrimaryButton onClick={() => setAddProOpen(true)}>
+                  <Plus className="w-4 h-4" />
+                  {isDe ? 'Fachkraft anlegen' : 'Add Professional'}
+                </PrimaryButton>
+              )
             )}
           </div>
         }
       />
 
-      {tab === 'team' ? (
+      {tab === 'attendance' ? (
+        <AttendancePanel professionals={scopedProfessionals} />
+      ) : tab === 'team' ? (
         <div className="space-y-5">
           {/* Admin Team Performance Summary Strip */}
           {isAdmin && (
@@ -552,6 +661,24 @@ export const ProfessionalsModule: React.FC = () => {
                       <p className="text-xs text-[#4A5A51] dark:text-[#9BAFA2] line-clamp-1">
                         {pro.specializations.map((sp) => t.status.serviceCategory[sp]).join(' · ')}
                       </p>
+
+                      {pro.customSkills && pro.customSkills.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {pro.customSkills.slice(0, 3).map((skill) => (
+                            <span
+                              key={skill}
+                              className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#E6F7F0] text-[#087D57] dark:bg-[#20D995]/12 dark:text-[#20D995]"
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                          {pro.customSkills.length > 3 && (
+                            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-medium glass-subtle text-[#718078] dark:text-[#9BAFA2]">
+                              +{pro.customSkills.length - 3}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     {isAdmin ? (
@@ -611,9 +738,10 @@ export const ProfessionalsModule: React.FC = () => {
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between text-[11px] text-[#718078] dark:text-[#9BAFA2] pt-1">
-                          <span className="truncate">
-                            {ws ? localizeWorkstationName(ws.name, language) : '—'}
+                        <div className="flex items-center justify-between text-[11px] text-[#718078] dark:text-[#9BAFA2] pt-1 gap-2">
+                          <span className="inline-flex items-center gap-1 font-mono-num text-[#17251D] dark:text-[#F4F7F3] truncate">
+                            <Wallet className="w-3 h-3 text-[#087D57] dark:text-[#20D995] shrink-0" />
+                            {formatSalaryBadge(pro)}
                           </span>
                           <span className="text-[#D99A18] dark:text-[#FFB020] font-medium shrink-0">
                             {isDe ? 'Details →' : 'Details →'}
@@ -709,6 +837,9 @@ export const ProfessionalsModule: React.FC = () => {
                                   <span className="text-[#718078] dark:text-[#9BAFA2]">
                                     {isDe ? pro.jobTitleDe : pro.jobTitleEn}
                                   </span>
+                                  <span className="text-[#718078] dark:text-[#9BAFA2]">
+                                    {' '}· {formatSalaryBadge(pro)}
+                                  </span>
                                 </p>
                               </div>
                             </div>
@@ -795,7 +926,7 @@ export const ProfessionalsModule: React.FC = () => {
 
           {/* Visual Salon Floor Grouped by Zone */}
           {(['hair', 'color', 'spa'] as const).map((zone) => {
-            const items = data.workstations.filter((w) => w.zone === zone);
+            const items = scopedWorkstations.filter((w) => w.zone === zone);
             if (items.length === 0) return null;
             return (
               <div key={zone} className="space-y-3">
@@ -1059,7 +1190,292 @@ export const ProfessionalsModule: React.FC = () => {
                 </div>
               )}
 
-              {/* Working Hours */}
+              {/* Branch Assignment (Admin) */}
+              {isAdmin && (
+                <div>
+                  <label
+                    htmlFor="pro-branch-select"
+                    className="text-xs font-medium text-[#718078] dark:text-[#9BAFA2] mb-1.5 inline-flex items-center gap-1.5"
+                  >
+                    <Building2 className="w-3.5 h-3.5" />
+                    {isDe ? 'Zugeordnete Filiale' : 'Assigned Branch'}
+                  </label>
+                  <select
+                    id="pro-branch-select"
+                    value={liveSelectedPro.branchId || data.branches[0]?.id || ''}
+                    onChange={(e) => {
+                      updateProfessional(liveSelectedPro.id, {
+                        branchId: e.target.value,
+                      });
+                      showToast(
+                        isDe
+                          ? `Filiale für ${liveSelectedPro.name} aktualisiert`
+                          : `Branch updated for ${liveSelectedPro.name}`,
+                        'success'
+                      );
+                    }}
+                    className={InputClass}
+                  >
+                    {data.branches.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {localizeBranchName(b.name, language)} — {localizeCity(b.city, language)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {/* Salary & Compensation Editor (Admin) */}
+              {isAdmin && (() => {
+                const sType: SalaryType = liveSelectedPro.salaryType || 'monthly';
+                const base = typeof liveSelectedPro.baseSalary === 'number' ? liveSelectedPro.baseSalary : 0;
+                const bonus = typeof liveSelectedPro.bonus === 'number' ? liveSelectedPro.bonus : 0;
+                const estMonthly = estimateMonthlyPayout(liveSelectedPro, stats.commissionEarned);
+                const loggedHrs = getLoggedHours(liveSelectedPro.id);
+
+                return (
+                  <div className="p-4 rounded-[18px] glass-subtle space-y-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-[#17251D] dark:text-[#F4F7F3] inline-flex items-center gap-1.5">
+                        <Wallet className="w-3.5 h-3.5 text-[#087D57] dark:text-[#20D995]" />
+                        {isDe ? 'Gehalt & Vergütung' : 'Salary & Compensation'}
+                      </p>
+                      <span className="text-[11px] font-mono-num text-[#718078] dark:text-[#9BAFA2]">
+                        {loggedHrs}h {isDe ? 'erfasst' : 'logged'}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] text-[#718078] dark:text-[#9BAFA2] mb-1">
+                          {isDe ? 'Vergütungsmodell' : 'Salary Model'}
+                        </label>
+                        <select
+                          value={sType}
+                          onChange={(e) => {
+                            const nextType = e.target.value as SalaryType;
+                            const nextBase =
+                              nextType === 'commission_only'
+                                ? 0
+                                : nextType === 'hourly' && base > 200
+                                ? 22
+                                : nextType === 'monthly' && base < 200
+                                ? 2800
+                                : base;
+                            updateProfessional(liveSelectedPro.id, {
+                              salaryType: nextType,
+                              baseSalary: nextBase,
+                            });
+                          }}
+                          className="w-full rounded-xl px-2.5 py-1.5 text-xs bg-white dark:bg-[#101B16] border border-[#DFE8DF] dark:border-[#294438] text-[#17251D] dark:text-[#F4F7F3]"
+                        >
+                          <option value="monthly">{isDe ? 'Monatsgehalt' : 'Monthly'}</option>
+                          <option value="hourly">{isDe ? 'Stundenlohn' : 'Hourly'}</option>
+                          <option value="commission_only">
+                            {isDe ? 'Nur Provision' : 'Commission Only'}
+                          </option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-[#718078] dark:text-[#9BAFA2] mb-1">
+                          {sType === 'hourly'
+                            ? isDe
+                              ? 'Stundensatz (€)'
+                              : 'Hourly Rate (€)'
+                            : isDe
+                            ? 'Grundgehalt (€/M)'
+                            : 'Base Salary (€/mo)'}
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          disabled={sType === 'commission_only'}
+                          value={sType === 'commission_only' ? 0 : base}
+                          onChange={(e) =>
+                            updateProfessional(liveSelectedPro.id, {
+                              baseSalary: Math.max(0, Number(e.target.value) || 0),
+                            })
+                          }
+                          className="w-full rounded-xl px-2.5 py-1.5 text-xs font-mono-num bg-white dark:bg-[#101B16] border border-[#DFE8DF] dark:border-[#294438] text-[#17251D] dark:text-[#F4F7F3] disabled:opacity-50"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-[#718078] dark:text-[#9BAFA2] mb-1">
+                          {isDe ? 'Monatsbonus (€)' : 'Monthly Bonus (€)'}
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={bonus}
+                          onChange={(e) =>
+                            updateProfessional(liveSelectedPro.id, {
+                              bonus: Math.max(0, Number(e.target.value) || 0),
+                            })
+                          }
+                          className="w-full rounded-xl px-2.5 py-1.5 text-xs font-mono-num bg-white dark:bg-[#101B16] border border-[#DFE8DF] dark:border-[#294438] text-[#17251D] dark:text-[#F4F7F3]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-[#718078] dark:text-[#9BAFA2] mb-1">
+                          {isDe ? 'Provision (%)' : 'Commission (%)'}
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={80}
+                          value={stats.commissionRate}
+                          onChange={(e) =>
+                            handleCommissionChange(liveSelectedPro, e.target.value)
+                          }
+                          className="w-full rounded-xl px-2.5 py-1.5 text-xs font-mono-num bg-white dark:bg-[#101B16] border border-[#DFE8DF] dark:border-[#294438] text-[#17251D] dark:text-[#F4F7F3]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="pt-2.5 border-t border-[#294438]/12 dark:border-white/8 flex items-center justify-between">
+                      <div>
+                        <p className="text-[11px] font-medium text-[#17251D] dark:text-[#F4F7F3]">
+                          {isDe ? 'Geschätzte Monatsauszahlung' : 'Est. Monthly Payout'}
+                        </p>
+                        <p className="text-[10px] text-[#718078] dark:text-[#9BAFA2]">
+                          {sType === 'hourly'
+                            ? isDe
+                              ? '160 Std. + Provision + Bonus'
+                              : '160h basis + commission + bonus'
+                            : sType === 'monthly'
+                            ? isDe
+                              ? 'Grundgehalt + Provision + Bonus'
+                              : 'Base + commission + bonus'
+                            : isDe
+                            ? 'Provision + Bonus'
+                            : 'Commission + bonus'}
+                        </p>
+                      </div>
+                      <span className="font-mono-num text-lg font-bold text-[#087D57] dark:text-[#20D995]">
+                        {formatCurrency(estMonthly, language)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Skills & Specializations Editor */}
+              <div className="space-y-3">
+                <p className="text-xs font-medium text-[#718078] dark:text-[#9BAFA2] inline-flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  {isDe ? 'Fähigkeiten & Spezialisierungen' : 'Skills & Specializations'}
+                </p>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {ALL_SERVICE_CATEGORIES.map((cat) => {
+                    const active = liveSelectedPro.specializations.includes(cat);
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        disabled={!isAdmin}
+                        onClick={() => {
+                          if (!isAdmin) return;
+                          const next = active
+                            ? liveSelectedPro.specializations.filter((c) => c !== cat)
+                            : [...liveSelectedPro.specializations, cat];
+                          if (next.length === 0) return;
+                          updateProfessional(liveSelectedPro.id, {
+                            specializations: next,
+                          });
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors ${
+                          isAdmin ? 'cursor-pointer' : 'cursor-default'
+                        } ${
+                          active
+                            ? 'bg-[#087D57] text-white border-transparent dark:bg-[#20D995] dark:text-[#080D0B]'
+                            : 'glass-subtle text-[#4A5A51] dark:text-[#9BAFA2] border-[#DFE8DF] dark:border-[#294438]'
+                        }`}
+                      >
+                        {t.status.serviceCategory[cat]}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Custom skill chips */}
+                <div className="flex flex-wrap gap-1.5">
+                  {(liveSelectedPro.customSkills || []).map((skill) => (
+                    <span
+                      key={skill}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#E6F7F0] text-[#087D57] dark:bg-[#20D995]/15 dark:text-[#20D995]"
+                    >
+                      {skill}
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateProfessional(liveSelectedPro.id, {
+                              customSkills: (liveSelectedPro.customSkills || []).filter(
+                                (s) => s !== skill
+                              ),
+                            })
+                          }
+                          className="hover:opacity-70 cursor-pointer"
+                          aria-label={`Remove ${skill}`}
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      )}
+                    </span>
+                  ))}
+                </div>
+
+                {isAdmin && (
+                  <div className="flex gap-2">
+                    <input
+                      value={drawerSkillInput}
+                      onChange={(e) => setDrawerSkillInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          const trimmed = drawerSkillInput.trim();
+                          if (!trimmed) return;
+                          const curr = liveSelectedPro.customSkills || [];
+                          if (!curr.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
+                            updateProfessional(liveSelectedPro.id, {
+                              customSkills: [...curr, trimmed],
+                            });
+                          }
+                          setDrawerSkillInput('');
+                        }
+                      }}
+                      placeholder={
+                        isDe
+                          ? 'Skill hinzufügen (z. B. Balayage) …'
+                          : 'Add skill (e.g. Balayage)…'
+                      }
+                      className={`${InputClass} py-2 text-xs`}
+                    />
+                    <SecondaryButton
+                      type="button"
+                      onClick={() => {
+                        const trimmed = drawerSkillInput.trim();
+                        if (!trimmed) return;
+                        const curr = liveSelectedPro.customSkills || [];
+                        if (!curr.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
+                          updateProfessional(liveSelectedPro.id, {
+                            customSkills: [...curr, trimmed],
+                          });
+                        }
+                        setDrawerSkillInput('');
+                      }}
+                    >
+                      {t.common.add}
+                    </SecondaryButton>
+                  </div>
+                )}
+              </div>
+
+              {/* Editable Working Hours & Breaks */}
               <div>
                 <p className="text-xs font-medium text-[#718078] dark:text-[#9BAFA2] mb-2 inline-flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5" />
@@ -1067,16 +1483,102 @@ export const ProfessionalsModule: React.FC = () => {
                 </p>
                 <div className="divide-y divide-[#294438]/10 dark:divide-white/8 rounded-[14px] glass-subtle px-3">
                   {liveSelectedPro.workingHours.map((wh, i) => (
-                    <div key={wh.day} className="py-2 flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#17251D] dark:text-[#F4F7F3] w-10">
-                        {dayLabels[i]}
-                      </span>
-                      {wh.active ? (
-                        <span className="font-mono-num text-[#4A5A51] dark:text-[#9BAFA2]">
-                          {wh.start}–{wh.end} ({t.professionals.breaks}: {wh.breakStart}–{wh.breakEnd})
-                        </span>
-                      ) : (
-                        <span className="text-[#718078] dark:text-[#9BAFA2]">{t.status.pro.off_duty}</span>
+                    <div key={wh.day} className="py-2.5 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="inline-flex items-center gap-2 font-medium text-[#17251D] dark:text-[#F4F7F3] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            disabled={!isAdmin && user?.professionalId !== liveSelectedPro.id}
+                            checked={wh.active}
+                            onChange={(e) => {
+                              const next = liveSelectedPro.workingHours.map((x) =>
+                                x.day === wh.day ? { ...x, active: e.target.checked } : x
+                              );
+                              updateProfessional(liveSelectedPro.id, { workingHours: next });
+                            }}
+                            className="accent-[#087D57]"
+                          />
+                          <span className="w-8">{dayLabels[i]}</span>
+                        </label>
+                        {!wh.active ? (
+                          <span className="text-[#718078] dark:text-[#9BAFA2]">
+                            {t.status.pro.off_duty}
+                          </span>
+                        ) : isAdmin || user?.professionalId === liveSelectedPro.id ? (
+                          <div className="flex items-center gap-1 font-mono-num">
+                            <input
+                              type="time"
+                              value={wh.start}
+                              onChange={(e) => {
+                                const next = liveSelectedPro.workingHours.map((x) =>
+                                  x.day === wh.day ? { ...x, start: e.target.value } : x
+                                );
+                                updateProfessional(liveSelectedPro.id, { workingHours: next });
+                              }}
+                              className="rounded-lg px-1.5 py-1 text-[11px] bg-white dark:bg-[#101B16] border border-[#DFE8DF] dark:border-[#294438] text-[#17251D] dark:text-[#F4F7F3]"
+                            />
+                            <span className="text-[#718078]">–</span>
+                            <input
+                              type="time"
+                              value={wh.end}
+                              onChange={(e) => {
+                                const next = liveSelectedPro.workingHours.map((x) =>
+                                  x.day === wh.day ? { ...x, end: e.target.value } : x
+                                );
+                                updateProfessional(liveSelectedPro.id, { workingHours: next });
+                              }}
+                              className="rounded-lg px-1.5 py-1 text-[11px] bg-white dark:bg-[#101B16] border border-[#DFE8DF] dark:border-[#294438] text-[#17251D] dark:text-[#F4F7F3]"
+                            />
+                          </div>
+                        ) : (
+                          <span className="font-mono-num text-[#4A5A51] dark:text-[#9BAFA2]">
+                            {wh.start}–{wh.end}
+                          </span>
+                        )}
+                      </div>
+                      {wh.active && (
+                        <div className="flex items-center justify-end gap-1.5 text-[11px] text-[#718078] dark:text-[#9BAFA2]">
+                          <span>{t.professionals.breaks}:</span>
+                          {isAdmin || user?.professionalId === liveSelectedPro.id ? (
+                            <div className="flex items-center gap-1 font-mono-num">
+                              <input
+                                type="time"
+                                value={wh.breakStart}
+                                onChange={(e) => {
+                                  const next = liveSelectedPro.workingHours.map((x) =>
+                                    x.day === wh.day
+                                      ? { ...x, breakStart: e.target.value }
+                                      : x
+                                  );
+                                  updateProfessional(liveSelectedPro.id, {
+                                    workingHours: next,
+                                  });
+                                }}
+                                className="rounded-lg px-1.5 py-0.5 text-[10px] bg-white dark:bg-[#101B16] border border-[#DFE8DF] dark:border-[#294438] text-[#17251D] dark:text-[#F4F7F3]"
+                              />
+                              <span>–</span>
+                              <input
+                                type="time"
+                                value={wh.breakEnd}
+                                onChange={(e) => {
+                                  const next = liveSelectedPro.workingHours.map((x) =>
+                                    x.day === wh.day
+                                      ? { ...x, breakEnd: e.target.value }
+                                      : x
+                                  );
+                                  updateProfessional(liveSelectedPro.id, {
+                                    workingHours: next,
+                                  });
+                                }}
+                                className="rounded-lg px-1.5 py-0.5 text-[10px] bg-white dark:bg-[#101B16] border border-[#DFE8DF] dark:border-[#294438] text-[#17251D] dark:text-[#F4F7F3]"
+                              />
+                            </div>
+                          ) : (
+                            <span className="font-mono-num">
+                              {wh.breakStart}–{wh.breakEnd}
+                            </span>
+                          )}
+                        </div>
                       )}
                     </div>
                   ))}
@@ -1158,6 +1660,20 @@ export const ProfessionalsModule: React.FC = () => {
                   })}
                 </div>
               </div>
+
+              {/* Delete Professional (Admin) */}
+              {isAdmin && (
+                <div className="pt-4 border-t border-[#294438]/12 dark:border-white/8 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setDeleteProTarget(liveSelectedPro)}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B4434B] dark:text-[#E06C75] hover:underline cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    {isDe ? 'Fachkraft entfernen' : 'Remove Professional'}
+                  </button>
+                </div>
+              )}
             </div>
           );
         })()}
@@ -1179,7 +1695,7 @@ export const ProfessionalsModule: React.FC = () => {
               value={wsName}
               onChange={(e) => setWsName(e.target.value)}
               className={InputClass}
-              placeholder={isDe ? 'Atelier Stuhl 04' : 'Atelier Chair 04'}
+              placeholder={isDe ? 'Atelier Stuhl 04' : 'Styling Chair 04'}
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -1224,7 +1740,7 @@ export const ProfessionalsModule: React.FC = () => {
               className={InputClass}
             >
               <option value="">{t.professionals.unassigned}</option>
-              {data.professionals.map((p) => (
+              {scopedProfessionals.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
@@ -1267,6 +1783,36 @@ export const ProfessionalsModule: React.FC = () => {
           </div>
         </div>
       </Modal>
+
+      <AddProfessionalModal open={addProOpen} onClose={() => setAddProOpen(false)} />
+
+      <ConfirmModal
+        open={Boolean(deleteProTarget)}
+        onClose={() => setDeleteProTarget(null)}
+        onConfirm={() => {
+          if (!deleteProTarget) return;
+          deleteProfessional(deleteProTarget.id);
+          if (selectedPro?.id === deleteProTarget.id) setSelectedPro(null);
+          showToast(
+            isDe
+              ? `${deleteProTarget.name} wurde entfernt`
+              : `${deleteProTarget.name} was removed`,
+            'info'
+          );
+          setDeleteProTarget(null);
+        }}
+        title={isDe ? 'Fachkraft entfernen?' : 'Remove Professional?'}
+        message={
+          deleteProTarget
+            ? isDe
+              ? `Möchten Sie ${deleteProTarget.name} wirklich aus dem Team entfernen? Bestehende Buchungshistorie bleibt erhalten.`
+              : `Are you sure you want to remove ${deleteProTarget.name} from the team? Historical booking records will remain intact.`
+            : ''
+        }
+        confirmLabel={isDe ? 'Entfernen' : 'Remove'}
+        cancelLabel={t.common.cancel}
+        destructive
+      />
     </div>
   );
 };

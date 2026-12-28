@@ -35,7 +35,7 @@ const AI_DRAFT_TEMPLATES = [
     contentDe:
       'Viele Gäste fragen im Atelier Lumière nach dem Unterschied zwischen Glossing und klassischer Tönung. Ein Glossing legt sich sanft um die Schuppenschicht, spendet Spiegelglanz und neutralisiert unerwünschte Nuancen ohne Ammoniak. Ideal für alle sechs bis acht Wochen nach Balayage oder Färbung.',
     contentEn:
-      'Many Atelier Lumière guests ask how a gloss differs from a standard toner. A gloss seals the cuticle with mirror-like shine while softly refining tone—ammonia-free and ideal every six to eight weeks between colour appointments.',
+      'Many Meadow & Co. guests ask how a gloss differs from a standard toner. A gloss seals the cuticle with mirror-like shine while softly refining tone—ammonia-free and ideal every six to eight weeks between colour appointments.',
     categoryDe: 'Coloration & Pflege',
     categoryEn: 'Colour & Care',
     seoKeyword: 'Glossing Friseur München',
