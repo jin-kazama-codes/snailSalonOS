@@ -6,6 +6,7 @@ import { HeroSection } from './components/salonos/HeroMockupComposition';
 import { PromoVideoSection } from './components/salonos/PromoVideoSection';
 import { ProductOverviewSection } from './components/salonos/ProductOverviewSection';
 import { AIAgentEcosystemSection } from './components/salonos/AIAgentEcosystemSection';
+import { CustomerAppShowcaseSection } from './components/salonos/CustomerAppShowcaseSection';
 import { PricingSection } from './components/salonos/PricingSection';
 import { ComparisonTableSection } from './components/salonos/ComparisonTableSection';
 import { ProcessAndWhySection } from './components/salonos/ProcessAndWhySection';
@@ -67,6 +68,10 @@ const SalonOSMarketingView: React.FC = () => {
         <AIAgentEcosystemSection
           locale={locale}
           onSelectPackage={(pkg) => openPackageInquiry(pkg)}
+        />
+        <CustomerAppShowcaseSection
+          locale={locale}
+          onExploreDemo={() => enterCrmDemo('customers')}
         />
         <PricingSection locale={locale} onSelectPackage={(pkg) => openPackageInquiry(pkg)} />
         <ComparisonTableSection locale={locale} />

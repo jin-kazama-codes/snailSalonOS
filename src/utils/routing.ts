@@ -6,6 +6,7 @@ export type MarketingSectionId =
   | 'video'
   | 'features'
   | 'ai-agents'
+  | 'mobile-app'
   | 'pricing'
   | 'comparison'
   | 'faq';
@@ -96,6 +97,8 @@ const MARKETING_PATH_TO_SECTION: Record<string, MarketingSectionId> = {
   '/funktionen': 'features',
   '/ai-agents': 'ai-agents',
   '/ki-agenten': 'ai-agents',
+  '/mobile-app': 'mobile-app',
+  '/app': 'mobile-app',
   '/pricing': 'pricing',
   '/preise': 'pricing',
   '/compare': 'comparison',
@@ -109,6 +112,7 @@ const MARKETING_SECTION_TO_PATH: Record<MarketingSectionId, string> = {
   video: '/video',
   features: '/features',
   'ai-agents': '/ai-agents',
+  'mobile-app': '/mobile-app',
   pricing: '/pricing',
   comparison: '/compare',
   faq: '/faq',
