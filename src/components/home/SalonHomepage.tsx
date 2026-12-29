@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -184,23 +184,32 @@ const INITIAL_REVIEWS: ReviewItem[] = [
 ];
 
 const GALLERY_ITEMS = [
-  { src: SALON_IMAGES.editorialHero, labelDe: 'Hauptsalon · Maximilianstraße', labelEn: 'Flagship House · Burford High Street', tall: true },
-  { src: SALON_IMAGES.serviceBalayage, labelDe: 'Handgemalte Balayage', labelEn: 'Hand-Painted Balayage', tall: false },
-  { src: SALON_IMAGES.serviceHair, labelDe: 'Signaturschnitt & Wellen', labelEn: 'Signature Cut & Waves', tall: true },
-  { src: SALON_IMAGES.editorialSpa, labelDe: 'Botanische Spa-Suite', labelEn: 'Botanical Spa Suite', tall: false },
-  { src: SALON_IMAGES.serviceManicure, labelDe: 'Botanische Maniküre', labelEn: 'Botanical Manicure', tall: false },
-  { src: SALON_IMAGES.serviceMassage, labelDe: 'Ruhe & Aromatherapie', labelEn: 'Aromatherapy Ritual', tall: false },
-  { src: SALON_IMAGES.serviceMensCut, labelDe: 'Herrenschnitt & Finish', labelEn: 'Men’s Tailored Cut', tall: true },
-  { src: SALON_IMAGES.productCollection, labelDe: 'Kuratierte Haarpflege', labelEn: 'Curated Hair Apothecary', tall: false },
+  { src: SALON_IMAGES.galleryLounge, labelDe: 'Lounge & Tee-Bar · Maximilianstraße', labelEn: 'Flagship Lounge · Burford High Street', tall: true },
+  { src: SALON_IMAGES.serviceGloss, labelDe: 'Glossing & Farbtiefe', labelEn: 'Gloss Toner & Shine', tall: false },
+  { src: SALON_IMAGES.serviceBridalUpdo, labelDe: 'Braut- & Event-Styling', labelEn: 'Bridal & Editorial Updo', tall: true },
+  { src: SALON_IMAGES.servicePedicure, labelDe: 'Botanische Spa-Pediküre', labelEn: 'Botanical Spa Pedicure', tall: false },
+  { src: SALON_IMAGES.serviceBlowout, labelDe: 'Luxury Blowout & Wellen', labelEn: 'Luxury Blowout & Waves', tall: false },
+  { src: SALON_IMAGES.invRosewaterMist, labelDe: 'Botanische Pflege-Essenzen', labelEn: 'Botanical Apothecary Mist', tall: false },
+  { src: SALON_IMAGES.invHairOil, labelDe: 'Kuratierte Haarpflege', labelEn: 'Finishing Hair Elixir', tall: true },
+  { src: SALON_IMAGES.invNailPolishIvory, labelDe: 'Gedeckte Farbtöne', labelEn: 'Curated Ivory & Taupe Shades', tall: false },
 ];
 
 const SOCIAL_POSTS = [
   { src: SALON_IMAGES.serviceBalayage, type: 'reel' as const, filmIdx: 1, likes: '428', captionDe: 'Sanfte Honig-Balayage', captionEn: 'Soft Honey Balayage' },
-  { src: SALON_IMAGES.editorialHero, type: 'reel' as const, filmIdx: 0, likes: '612', captionDe: 'Morgenlicht im Atelier', captionEn: 'Morning Light in the House' },
-  { src: SALON_IMAGES.serviceBeautyBrows, type: 'photo' as const, likes: '294', captionDe: 'Natürliches Brow-Lifting', captionEn: 'Natural Brow Lamination' },
-  { src: SALON_IMAGES.invGuaShaOil, type: 'reel' as const, filmIdx: 2, likes: '503', captionDe: 'Gua-Sha-Glow-Ritual', captionEn: 'Gua Sha Glow Ritual' },
-  { src: SALON_IMAGES.serviceManicure, type: 'photo' as const, likes: '349', captionDe: 'Elfenbein- & Taupe-Nägel', captionEn: 'Ivory & Warm Taupe Nails' },
-  { src: SALON_IMAGES.productSkincare, type: 'photo' as const, likes: '387', captionDe: 'Botanische Pflege-Auswahl', captionEn: 'Botanical Care Edit' },
+  { src: SALON_IMAGES.galleryLounge, type: 'reel' as const, filmIdx: 0, likes: '612', captionDe: 'Morgenlicht in der Lounge', captionEn: 'Morning Light in the Lounge' },
+  { src: SALON_IMAGES.invBrowTint, type: 'photo' as const, likes: '294', captionDe: 'Natürliches Brow-Lifting', captionEn: 'Natural Brow Lamination' },
+  { src: SALON_IMAGES.invHydroMask, type: 'reel' as const, filmIdx: 2, likes: '503', captionDe: 'Hydra-Glow Pflegeritual', captionEn: 'Hydra-Glow Care Ritual' },
+  { src: SALON_IMAGES.invNailPolish, type: 'photo' as const, likes: '349', captionDe: 'Elfenbein- & Taupe-Nägel', captionEn: 'Ivory & Warm Taupe Nails' },
+  { src: SALON_IMAGES.invRetinolElixir, type: 'photo' as const, likes: '387', captionDe: 'Botanische Pflege-Auswahl', captionEn: 'Botanical Care Edit' },
+];
+
+const LIGHTBOX_ITEMS: Array<{ src: string; labelDe: string; labelEn: string }> = [
+  ...GALLERY_ITEMS.map(({ src, labelDe, labelEn }) => ({ src, labelDe, labelEn })),
+  ...SOCIAL_POSTS.filter((p) => p.type === 'photo').map((p) => ({
+    src: p.src,
+    labelDe: p.captionDe,
+    labelEn: p.captionEn,
+  })),
 ];
 
 const CATEGORY_LABELS: Record<ServiceCategory | 'all' | 'bundles', { de: string; en: string }> = {
@@ -242,6 +251,7 @@ export const SalonHomepage: React.FC = () => {
 
   const isDe = language === 'de';
   const todayIso = getTodayISO();
+  const pageRef = useRef<HTMLDivElement>(null);
 
   const [category, setCategory] = useState<'all' | 'bundles' | ServiceCategory>('all');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -307,12 +317,44 @@ export const SalonHomepage: React.FC = () => {
     if (lightboxIdx === null) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightboxIdx(null);
-      if (e.key === 'ArrowRight') setLightboxIdx((i) => (i === null ? null : (i + 1) % GALLERY_ITEMS.length));
-      if (e.key === 'ArrowLeft') setLightboxIdx((i) => (i === null ? null : (i - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length));
+      if (e.key === 'ArrowRight') setLightboxIdx((i) => (i === null ? null : (i + 1) % LIGHTBOX_ITEMS.length));
+      if (e.key === 'ArrowLeft') setLightboxIdx((i) => (i === null ? null : (i - 1 + LIGHTBOX_ITEMS.length) % LIGHTBOX_ITEMS.length));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [lightboxIdx]);
+
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root) return;
+    const els = Array.from(root.querySelectorAll<HTMLElement>('[data-reveal]'));
+    if (els.length === 0) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      els.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -36px 0px' }
+    );
+
+    els.forEach((el) => {
+      if (!el.classList.contains('is-visible')) {
+        observer.observe(el);
+      }
+    });
+
+    return () => observer.disconnect();
+  }, [openVacancies.length]);
 
   const activeServices = useMemo(() => data.services.filter((s) => s.active), [data.services]);
   const bundleServices = useMemo(() => activeServices.filter((s) => s.isBundle), [activeServices]);
@@ -470,7 +512,7 @@ export const SalonHomepage: React.FC = () => {
   const showPreviewBanner = Boolean(user && previewHome);
 
   return (
-    <div className="salon-editorial-site min-h-screen flex flex-col selection:bg-[#D8C7B4]/60 selection:text-[#252522] pb-20 md:pb-0">
+    <div ref={pageRef} className="salon-editorial-site min-h-screen flex flex-col selection:bg-[#D8C7B4]/60 selection:text-[#252522] pb-20 md:pb-0">
       {/* Subtle Editorial CRM Return Strip (shown when previewing from CRM) */}
       {showPreviewBanner && (
         <div className="fixed top-0 inset-x-0 z-50 h-9 bg-[#252522] text-[#FAF9F6] border-b border-[#A58A6A]/35">
@@ -510,13 +552,13 @@ export const SalonHomepage: React.FC = () => {
             <span className="font-editorial text-2xl sm:text-[26px] tracking-[0.01em] text-[#252522] block leading-none">
               {displaySalonName}
             </span>
-            <span className="text-[10px] uppercase tracking-[0.22em] text-[#A58A6A] mt-1 block">
+            <span className="text-[11px] uppercase tracking-[0.22em] text-[#856B4E] mt-1 block">
               {displayTown}
             </span>
           </button>
 
           {/* Center: Clean Editorial Nav */}
-          <nav className="hidden lg:flex items-center gap-7 text-[13px] font-medium text-[#77746F]">
+          <nav className="hidden lg:flex items-center gap-7 text-[13px] font-medium text-[#635F59]">
             {navLinks.map((item) => (
               <button
                 key={item.id}
@@ -540,7 +582,7 @@ export const SalonHomepage: React.FC = () => {
                   className={`px-2.5 py-1 rounded-full uppercase transition-colors cursor-pointer ${
                     language === lang
                       ? 'bg-[#252522] text-[#FFFFFF]'
-                      : 'text-[#77746F] hover:text-[#252522]'
+                      : 'text-[#635F59] hover:text-[#252522]'
                   }`}
                 >
                   {lang}
@@ -580,7 +622,7 @@ export const SalonHomepage: React.FC = () => {
 
         {/* Mobile Drawer Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-[#FAF9F6] border-t border-[#EAE6DF] px-6 py-5 space-y-4">
+          <div className="salon-modal-panel lg:hidden bg-[#FAF9F6] border-t border-[#EAE6DF] px-6 py-5 space-y-4">
             <div className="flex flex-col space-y-2">
               {navLinks.map((item) => (
                 <button
@@ -635,7 +677,7 @@ export const SalonHomepage: React.FC = () => {
             fetchPriority="high"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover object-center scale-[1.01]"
+            className="salon-ken-burns absolute inset-0 w-full h-full object-cover object-center"
           />
           {/* Soft warm editorial overlay */}
           <div className="absolute inset-0 bg-gradient-to-b from-[#252522]/45 via-[#252522]/32 to-[#252522]/62" />
@@ -644,7 +686,7 @@ export const SalonHomepage: React.FC = () => {
             <p className="salon-hero-fade text-xs sm:text-[13px] uppercase tracking-[0.28em] text-[#EAE6DF] mb-5">
               {displaySalonName} · {displayTown}
             </p>
-            <h1 className="salon-hero-fade font-editorial text-[2.6rem] sm:text-[4rem] lg:text-[5rem] font-normal leading-[1.06] tracking-[-0.015em] text-[#FFFFFF]">
+            <h1 className="salon-hero-fade font-editorial text-[2.6rem] sm:text-[4rem] lg:text-[5.05rem] font-normal leading-[1.06] tracking-[-0.015em] text-[#FFFFFF]">
               {isDe ? 'Ihre Schönheit. Ihr Moment.' : 'Your Beauty. Your Moment.'}
             </h1>
             <p className="salon-hero-fade-delay mt-6 max-w-xl mx-auto text-sm sm:text-lg font-light text-[#FAF9F6]/92 leading-relaxed">
@@ -673,36 +715,32 @@ export const SalonHomepage: React.FC = () => {
             </div>
           </div>
 
-          {/* Subtle bottom scroll whisper */}
+          {/* Subtle bottom whisper bar */}
           <div className="absolute bottom-7 inset-x-0 flex justify-center">
-            <div className="hidden sm:flex items-center gap-6 px-6 py-2.5 rounded-full bg-[#FAF9F6]/92 backdrop-blur-md text-[12px] text-[#252522] border border-[#EAE6DF]">
+            <div className="salon-hero-fade-delay-2 hidden sm:flex items-center gap-6 px-6 py-2.5 rounded-full bg-[#FAF9F6]/94 backdrop-blur-md text-[12px] text-[#252522] border border-[#EAE6DF]">
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <Star className="w-3.5 h-3.5 fill-[#A58A6A] text-[#A58A6A]" />
                 {avgRating} {isDe ? 'Google-Bewertungen' : 'Google Reviews'}
               </span>
               <span className="h-3 w-px bg-[#D8C7B4]" />
-              <span className="text-[#77746F]">
+              <span className="text-[#635F59]">
                 {isDe ? 'Mo–Sa' : 'Mon–Sat'} · {data.settings.openingTime}–{data.settings.closingTime}
               </span>
-              {featuredOffer && (
-                <>
-                  <span className="h-3 w-px bg-[#D8C7B4]" />
-                  <button
-                    type="button"
-                    onClick={() => openBooking({ promo: featuredOffer.code })}
-                    className="font-medium text-[#A58A6A] hover:underline cursor-pointer"
-                  >
-                    {featuredOffer.code} ({featuredOffer.type === 'percent' ? `−${featuredOffer.value}%` : `−€${featuredOffer.value}`})
-                  </button>
-                </>
-              )}
+              <span className="h-3 w-px bg-[#D8C7B4]" />
+              <button
+                type="button"
+                onClick={() => handleNavTo('services')}
+                className="font-medium text-[#856B4E] hover:underline cursor-pointer"
+              >
+                {isDe ? 'Nach unten scrollen ↓' : 'Scroll to explore ↓'}
+              </button>
             </div>
           </div>
         </section>
 
         {/* C. Services Section — Two-Way Horizontal Carousel */}
         <section id="services" className="py-20 sm:py-28 bg-[#FAF9F6] overflow-x-clip">
-          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div data-reveal className="salon-reveal max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
             {/* Optional subtle featured promo strip */}
             {featuredOffer && (
               <div className="mb-12 rounded-2xl bg-[#F1EEE8] border border-[#EAE6DF] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -711,7 +749,7 @@ export const SalonHomepage: React.FC = () => {
                     <Tag className="w-4 h-4" />
                   </span>
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.18em] text-[#A58A6A] font-medium">
+                    <p className="text-[11px] uppercase tracking-[0.18em] text-[#856B4E] font-medium">
                       {isDe ? 'Aktuelles Angebot' : 'Current Privilege'}
                     </p>
                     <p className="text-sm text-[#252522] font-medium">
@@ -726,7 +764,7 @@ export const SalonHomepage: React.FC = () => {
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFFFFF] border border-[#D8C7B4] text-xs font-mono-num font-semibold text-[#252522] hover:border-[#A58A6A] transition-colors cursor-pointer"
                   >
                     <span>{featuredOffer.code}</span>
-                    {copiedCode ? <Check className="w-3.5 h-3.5 text-[#A58A6A]" /> : <Copy className="w-3.5 h-3.5 text-[#77746F]" />}
+                    {copiedCode ? <Check className="w-3.5 h-3.5 text-[#A58A6A]" /> : <Copy className="w-3.5 h-3.5 text-[#635F59]" />}
                   </button>
                   <button
                     type="button"
@@ -745,10 +783,10 @@ export const SalonHomepage: React.FC = () => {
               nextLabel={isDe ? 'Nächste Leistungen' : 'Next services'}
               headerLeft={
                 <div>
-                  <p className="text-xs uppercase tracking-[0.22em] text-[#A58A6A] font-medium mb-3">
+                  <p className="text-xs uppercase tracking-[0.22em] text-[#856B4E] font-medium mb-3">
                     {isDe ? 'Unsere Leistungen' : 'Our Services'}
                   </p>
-                  <h2 className="font-editorial text-3xl sm:text-5xl font-normal text-[#252522] tracking-[-0.015em]">
+                  <h2 className="font-editorial text-3xl sm:text-[3.05rem] font-normal text-[#252522] leading-[1.12] tracking-[-0.015em]">
                     {isDe ? 'Kuratierte Behandlungen' : 'Signature Treatments'}
                   </h2>
                   {/* Category filter pills */}
@@ -763,7 +801,7 @@ export const SalonHomepage: React.FC = () => {
                           className={`px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors cursor-pointer ${
                             active
                               ? 'bg-[#252522] text-[#FFFFFF] border-[#252522]'
-                              : 'bg-[#FFFFFF] text-[#77746F] border-[#EAE6DF] hover:border-[#A58A6A] hover:text-[#252522]'
+                              : 'bg-[#FFFFFF] text-[#635F59] border-[#EAE6DF] hover:border-[#A58A6A] hover:text-[#252522]'
                           }`}
                         >
                           {isDe ? CATEGORY_LABELS[cat].de : CATEGORY_LABELS[cat].en}
@@ -801,13 +839,13 @@ export const SalonHomepage: React.FC = () => {
                     </div>
                     <div className="p-6 flex flex-col flex-1 justify-between gap-5">
                       <div>
-                        <p className="text-[11px] uppercase tracking-[0.16em] text-[#A58A6A] font-medium mb-1.5">
+                        <p className="text-[11px] uppercase tracking-[0.16em] text-[#856B4E] font-medium mb-1.5">
                           {isDe ? CATEGORY_LABELS[srv.category].de : CATEGORY_LABELS[srv.category].en}
                         </p>
-                        <h3 className="font-editorial text-2xl font-normal text-[#252522] leading-snug">
+                        <h3 className="font-editorial text-2xl sm:text-[1.618rem] font-normal text-[#252522] leading-snug">
                           {isDe ? srv.nameDe : srv.nameEn}
                         </h3>
-                        <p className="mt-2 text-sm text-[#77746F] line-clamp-2 leading-relaxed">
+                        <p className="mt-2 text-sm text-[#635F59] line-clamp-2 leading-relaxed">
                           {isDe ? srv.descriptionDe : srv.descriptionEn}
                         </p>
                       </div>
@@ -818,7 +856,7 @@ export const SalonHomepage: React.FC = () => {
                             {isDe ? 'ab ' : 'from '}
                             {formatCurrency(srv.price, language)}
                           </p>
-                          <p className="text-xs text-[#77746F] inline-flex items-center gap-1 mt-0.5">
+                          <p className="text-xs text-[#635F59] inline-flex items-center gap-1 mt-0.5">
                             <Clock className="w-3 h-3" />
                             {srv.durationMin} {isDe ? 'Min.' : 'min'}
                           </p>
@@ -842,17 +880,17 @@ export const SalonHomepage: React.FC = () => {
 
         {/* D. Meet Our Professionals — Two-Way Carousel */}
         <section id="team" className="py-20 sm:py-28 bg-[#F1EEE8] overflow-x-clip">
-          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div data-reveal className="salon-reveal max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
             <EditorialCarousel
               ariaLabel={isDe ? 'Unser Team' : 'Our Team'}
               prevLabel={isDe ? 'Vorherige Teammitglieder' : 'Previous team members'}
               nextLabel={isDe ? 'Nächste Teammitglieder' : 'Next team members'}
               headerLeft={
                 <div>
-                  <p className="text-xs uppercase tracking-[0.22em] text-[#A58A6A] font-medium mb-3">
+                  <p className="text-xs uppercase tracking-[0.22em] text-[#856B4E] font-medium mb-3">
                     {isDe ? 'Unser Team' : 'Meet Our Professionals'}
                   </p>
-                  <h2 className="font-editorial text-3xl sm:text-5xl font-normal text-[#252522] tracking-[-0.015em]">
+                  <h2 className="font-editorial text-3xl sm:text-[3.05rem] font-normal text-[#252522] leading-[1.12] tracking-[-0.015em]">
                     {isDe ? 'Erfahrung trifft Ästhetik' : 'Artists Behind the Craft'}
                   </h2>
                 </div>
@@ -885,13 +923,13 @@ export const SalonHomepage: React.FC = () => {
                   </div>
                   <div className="p-6 flex flex-col flex-1 justify-between gap-4">
                     <div>
-                      <p className="text-[11px] uppercase tracking-[0.16em] text-[#A58A6A] font-medium">
+                      <p className="text-[11px] uppercase tracking-[0.16em] text-[#856B4E] font-medium">
                         {isDe ? pro.jobTitleDe : pro.jobTitleEn}
                       </p>
                       <h3 className="mt-1 font-editorial text-2xl font-normal text-[#252522]">
                         {pro.name}
                       </h3>
-                      <p className="mt-2 text-sm text-[#77746F] line-clamp-2 leading-relaxed">
+                      <p className="mt-2 text-sm text-[#635F59] line-clamp-2 leading-relaxed">
                         {isDe ? pro.bioDe : pro.bioEn}
                       </p>
                     </div>
@@ -912,17 +950,17 @@ export const SalonHomepage: React.FC = () => {
         {/* E. Our Salon / Experience — Asymmetric Editorial Grid */}
         <section id="about" className="py-20 sm:py-28 bg-[#FAF9F6]">
           <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-              <div className="lg:col-span-5 space-y-6">
-                <p className="text-xs uppercase tracking-[0.22em] text-[#A58A6A] font-medium">
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.618fr] gap-10 lg:gap-16 items-center">
+              <div data-reveal className="salon-reveal space-y-6">
+                <p className="text-xs uppercase tracking-[0.22em] text-[#856B4E] font-medium">
                   {isDe ? 'Unser Salon' : 'The Country Salon Experience'}
                 </p>
-                <h2 className="font-editorial text-3xl sm:text-5xl font-normal text-[#252522] leading-[1.12] tracking-[-0.015em]">
+                <h2 className="font-editorial text-3xl sm:text-[3.05rem] font-normal text-[#252522] leading-[1.12] tracking-[-0.015em]">
                   {isDe
                     ? 'Mehr als ein Salon. Ein Erlebnis.'
                     : 'More Than a Salon. An Experience.'}
                 </h2>
-                <p className="text-sm sm:text-base text-[#77746F] leading-relaxed max-w-md">
+                <p className="text-sm sm:text-base text-[#635F59] leading-relaxed max-w-md">
                   {isDe
                     ? 'Gedämpftes Tageslicht, natürliche Materialien, ruhige Behandlungsräume und ausgewählte botanische Pflege — ein Ort zum Durchatmen mitten in der Stadt.'
                     : 'Soft natural daylight, warm limestone textures, quiet treatment suites, and curated botanical care — an unhurried sanctuary crafted for modern beauty.'}
@@ -931,15 +969,15 @@ export const SalonHomepage: React.FC = () => {
                 <div className="grid grid-cols-3 gap-6 pt-6 border-t border-[#EAE6DF]">
                   <div>
                     <p className="font-editorial text-3xl text-[#252522] tabular-nums">{data.professionals.length}+</p>
-                    <p className="text-xs text-[#77746F] mt-1">{isDe ? 'Experten' : 'Specialists'}</p>
+                    <p className="text-xs text-[#635F59] mt-1">{isDe ? 'Experten' : 'Specialists'}</p>
                   </div>
                   <div>
                     <p className="font-editorial text-3xl text-[#252522] tabular-nums">{activeServices.length}</p>
-                    <p className="text-xs text-[#77746F] mt-1">{isDe ? 'Rituale' : 'Treatments'}</p>
+                    <p className="text-xs text-[#635F59] mt-1">{isDe ? 'Rituale' : 'Treatments'}</p>
                   </div>
                   <div>
                     <p className="font-editorial text-3xl text-[#252522] tabular-nums">{avgRating}★</p>
-                    <p className="text-xs text-[#77746F] mt-1">{isDe ? 'Bewertung' : 'Rating'}</p>
+                    <p className="text-xs text-[#635F59] mt-1">{isDe ? 'Bewertung' : 'Rating'}</p>
                   </div>
                 </div>
 
@@ -955,9 +993,9 @@ export const SalonHomepage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Asymmetric Editorial Image Grid */}
-              <div className="lg:col-span-7 grid grid-cols-12 gap-4 sm:gap-5">
-                <div className="col-span-7 row-span-2 rounded-2xl overflow-hidden bg-[#F1EEE8] aspect-[4/5] sm:aspect-auto sm:h-full">
+              {/* Golden-Ratio Asymmetric Editorial Image Grid */}
+              <div data-reveal className="salon-reveal salon-reveal-delay-1 grid grid-cols-[1.618fr_1fr] gap-4 sm:gap-5">
+                <div className="row-span-2 rounded-2xl overflow-hidden bg-[#F1EEE8] aspect-[4/5] sm:aspect-auto sm:h-full">
                   <img
                     src={SALON_IMAGES.editorialSpa}
                     alt={isDe ? 'Ruhiger Behandlungsraum' : 'Treatment Suite'}
@@ -967,7 +1005,7 @@ export const SalonHomepage: React.FC = () => {
                     className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-700"
                   />
                 </div>
-                <div className="col-span-5 rounded-2xl overflow-hidden bg-[#F1EEE8] aspect-[4/3]">
+                <div className="rounded-2xl overflow-hidden bg-[#F1EEE8] aspect-[4/3]">
                   <img
                     src={SALON_IMAGES.invCottonTowels}
                     alt={isDe ? 'Naturmaterialien' : 'Natural Towels'}
@@ -977,7 +1015,7 @@ export const SalonHomepage: React.FC = () => {
                     className="w-full h-full object-cover hover:scale-[1.04] transition-transform duration-700"
                   />
                 </div>
-                <div className="col-span-5 rounded-2xl overflow-hidden bg-[#F1EEE8] aspect-[4/3]">
+                <div className="rounded-2xl overflow-hidden bg-[#F1EEE8] aspect-[4/3]">
                   <img
                     src={SALON_IMAGES.invHerbalTea}
                     alt={isDe ? 'Willkommens-Tee' : 'Herbal Tea Ritual'}
@@ -994,17 +1032,17 @@ export const SalonHomepage: React.FC = () => {
 
         {/* F. Image Gallery — Editorial Masonry Grid with Lightbox */}
         <section id="gallery" className="py-20 sm:py-28 bg-[#F1EEE8]">
-          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div data-reveal className="salon-reveal max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
               <div>
-                <p className="text-xs uppercase tracking-[0.22em] text-[#A58A6A] font-medium mb-3">
+                <p className="text-xs uppercase tracking-[0.22em] text-[#856B4E] font-medium mb-3">
                   {isDe ? 'Galerie' : 'Image Gallery'}
                 </p>
-                <h2 className="font-editorial text-3xl sm:text-5xl font-normal text-[#252522] tracking-[-0.015em]">
+                <h2 className="font-editorial text-3xl sm:text-[3.05rem] font-normal text-[#252522] leading-[1.12] tracking-[-0.015em]">
                   {isDe ? 'Einblicke & Ergebnisse' : 'Moments of Craft'}
                 </h2>
               </div>
-              <p className="text-sm text-[#77746F] max-w-xs">
+              <p className="text-sm text-[#635F59] max-w-xs">
                 {isDe
                   ? 'Klicken Sie auf ein Bild für die Großansicht.'
                   : 'Select any photograph to explore in full screen.'}
@@ -1042,13 +1080,13 @@ export const SalonHomepage: React.FC = () => {
 
         {/* G. Social Media Section — Instagram Editorial Grid */}
         <section className="py-20 sm:py-28 bg-[#FAF9F6]">
-          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div data-reveal className="salon-reveal max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
               <div>
-                <p className="text-xs uppercase tracking-[0.22em] text-[#A58A6A] font-medium mb-3">
+                <p className="text-xs uppercase tracking-[0.22em] text-[#856B4E] font-medium mb-3">
                   @{handleSlug}
                 </p>
-                <h2 className="font-editorial text-3xl sm:text-5xl font-normal text-[#252522] tracking-[-0.015em]">
+                <h2 className="font-editorial text-3xl sm:text-[3.05rem] font-normal text-[#252522] leading-[1.12] tracking-[-0.015em]">
                   {isDe ? 'Folgen Sie unserer Reise' : 'Follow Our Beauty Journey'}
                 </h2>
               </div>
@@ -1074,7 +1112,7 @@ export const SalonHomepage: React.FC = () => {
                       setFilmFrameIdx(0);
                       setFilmPlaying(true);
                     } else {
-                      const matchIdx = GALLERY_ITEMS.findIndex((g) => g.src === post.src);
+                      const matchIdx = LIGHTBOX_ITEMS.findIndex((g) => g.src === post.src);
                       setLightboxIdx(matchIdx >= 0 ? matchIdx : 0);
                     }
                   }}
@@ -1098,7 +1136,7 @@ export const SalonHomepage: React.FC = () => {
                     <p className="text-[11px] font-medium truncate">
                       {isDe ? post.captionDe : post.captionEn}
                     </p>
-                    <p className="text-[10px] text-[#EAE6DF]/90">♥ {post.likes}</p>
+                    <p className="text-[11px] text-[#EAE6DF]/90">♥ {post.likes}</p>
                   </div>
                 </button>
               ))}
@@ -1108,7 +1146,7 @@ export const SalonHomepage: React.FC = () => {
 
         {/* H. Testimonials Carousel */}
         <section id="reviews" className="py-20 sm:py-28 bg-[#F1EEE8] overflow-x-clip">
-          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div data-reveal className="salon-reveal max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
             <EditorialCarousel
               ariaLabel={isDe ? 'Kundenstimmen' : 'Client Reviews'}
               prevLabel={isDe ? 'Vorherige Bewertung' : 'Previous reviews'}
@@ -1122,7 +1160,7 @@ export const SalonHomepage: React.FC = () => {
                       {avgRating} / {isDe ? '5,0 · Google-Bewertungen' : '5.0 · Google Reviews'}
                     </span>
                   </div>
-                  <h2 className="font-editorial text-3xl sm:text-5xl font-normal text-[#252522] tracking-[-0.015em]">
+                  <h2 className="font-editorial text-3xl sm:text-[3.05rem] font-normal text-[#252522] leading-[1.12] tracking-[-0.015em]">
                     {isDe ? 'Stimmen unserer Gäste' : 'Words From Our Happy Clients'}
                   </h2>
                 </div>
@@ -1156,12 +1194,12 @@ export const SalonHomepage: React.FC = () => {
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-[#252522] truncate">{rev.author}</p>
-                        <p className="text-[11px] text-[#77746F] truncate">
+                        <p className="text-[11px] text-[#635F59] truncate">
                           {isDe ? rev.serviceDe : rev.serviceEn}
                         </p>
                       </div>
                     </div>
-                    <span className="text-[11px] text-[#77746F] shrink-0">
+                    <span className="text-[11px] text-[#635F59] shrink-0">
                       {isDe ? rev.dateDe : rev.dateEn}
                     </span>
                   </div>
@@ -1181,7 +1219,7 @@ export const SalonHomepage: React.FC = () => {
                 href={directionsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs font-medium text-[#A58A6A] hover:underline px-2 py-2"
+                className="text-xs font-medium text-[#856B4E] hover:underline px-2 py-2"
               >
                 {isDe ? 'Alle Google-Bewertungen ansehen →' : 'Read More Reviews →'}
               </a>
@@ -1191,16 +1229,16 @@ export const SalonHomepage: React.FC = () => {
 
         {/* Careers / Open Vacancies (Professional Package) */}
         {openVacancies.length > 0 && (
-          <section id="careers" className="py-20 sm:py-28 bg-[#F1EEE8] border-y border-[#EAE6DF]">
-            <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <section id="careers" className="py-20 sm:py-28 bg-[#FAF9F6]">
+            <div data-reveal className="salon-reveal max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
               <div className="max-w-2xl mb-12 sm:mb-14">
-                <p className="text-xs uppercase tracking-[0.22em] text-[#A58A6A] font-medium mb-3">
+                <p className="text-xs uppercase tracking-[0.22em] text-[#856B4E] font-medium mb-3">
                   {isDe ? 'Karriere & Offene Stellen' : 'Careers & Vacancies'}
                 </p>
-                <h2 className="font-editorial text-3xl sm:text-5xl font-normal text-[#252522] leading-[1.12] tracking-[-0.015em]">
+                <h2 className="font-editorial text-3xl sm:text-[3.05rem] font-normal text-[#252522] leading-[1.12] tracking-[-0.015em]">
                   {isDe ? 'Werden Sie Teil unseres Handwerks.' : 'Join Our Craft.'}
                 </h2>
-                <p className="mt-4 text-sm sm:text-base text-[#77746F] leading-relaxed">
+                <p className="mt-4 text-sm sm:text-base text-[#635F59] leading-relaxed">
                   {isDe
                     ? 'Wir suchen Menschen mit Leidenschaft für ruhige Ästhetik, ehrliche Beratung und erstklassige Pflege.'
                     : 'We are always pleased to meet thoughtful stylists, colourists, and therapists who share our love of calm craft.'}
@@ -1223,11 +1261,11 @@ export const SalonHomepage: React.FC = () => {
                     >
                       <div className="space-y-4">
                         <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.14em]">
-                          <span className="text-[#A58A6A] font-medium">
+                          <span className="text-[#856B4E] font-medium">
                             {getEmploymentLabel(job.employmentType, isDe)}
                           </span>
                           <span aria-hidden="true" className="text-[#D8C7B4]">·</span>
-                          <span className="text-[#77746F]">
+                          <span className="text-[#635F59]">
                             {branch ? localizeBranchName(branch.name, language) : displayTown}
                           </span>
                           {job.featured && (
@@ -1244,10 +1282,10 @@ export const SalonHomepage: React.FC = () => {
                           <h3 className="font-editorial text-2xl sm:text-[26px] font-normal text-[#252522] leading-snug">
                             {title}
                           </h3>
-                          <p className="text-xs text-[#77746F] mt-1">{dept}</p>
+                          <p className="text-xs text-[#635F59] mt-1">{dept}</p>
                         </div>
 
-                        <p className="text-sm text-[#77746F] leading-relaxed">{desc}</p>
+                        <p className="text-sm text-[#635F59] leading-relaxed">{desc}</p>
 
                         {reqs.length > 0 && (
                           <ul className="space-y-1.5 pt-1">
@@ -1291,19 +1329,19 @@ export const SalonHomepage: React.FC = () => {
         {/* I. Prominent Appointment Booking CTA */}
         <section className="relative py-24 sm:py-32 overflow-hidden bg-[#252522]">
           <img
-            src={SALON_IMAGES.loginHero}
+            src={SALON_IMAGES.ctaSanctuary}
             alt={displaySalonName}
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-55"
+            className="salon-ken-burns absolute inset-0 w-full h-full object-cover object-center opacity-55"
           />
           <div className="absolute inset-0 bg-[#252522]/48" />
-          <div className="relative z-10 max-w-2xl mx-auto px-6 text-center text-[#FFFFFF]">
+          <div data-reveal className="salon-reveal relative z-10 max-w-2xl mx-auto px-6 text-center text-[#FFFFFF]">
             <p className="text-xs uppercase tracking-[0.26em] text-[#D8C7B4] mb-4">
               {displaySalonName}
             </p>
-            <h2 className="font-editorial text-3xl sm:text-5xl font-normal leading-tight">
+            <h2 className="font-editorial text-3xl sm:text-[3.05rem] font-normal leading-tight">
               {isDe
                 ? 'Bereit für Ihre nächste Veränderung?'
                 : 'Ready for Your Next Transformation?'}
@@ -1336,9 +1374,9 @@ export const SalonHomepage: React.FC = () => {
         {/* J. Location & Google Maps */}
         <section id="contact" className="py-20 sm:py-28 bg-[#FAF9F6]">
           <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+            <div className="grid grid-cols-1 lg:grid-cols-[1.618fr_1fr] gap-8 lg:gap-12 items-stretch">
               {/* Left: Live Embedded Google Map */}
-              <div className="lg:col-span-7 min-h-[340px] sm:min-h-[420px] rounded-2xl overflow-hidden border border-[#EAE6DF] bg-[#F1EEE8]">
+              <div data-reveal className="salon-reveal min-h-[340px] sm:min-h-[420px] rounded-2xl overflow-hidden border border-[#EAE6DF] bg-[#F1EEE8]">
                 <iframe
                   title={displaySalonName}
                   src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
@@ -1349,10 +1387,10 @@ export const SalonHomepage: React.FC = () => {
               </div>
 
               {/* Right: Address & Hours Card */}
-              <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#EAE6DF] rounded-2xl p-8 sm:p-10 flex flex-col justify-between gap-8">
+              <div data-reveal className="salon-reveal salon-reveal-delay-1 bg-[#FFFFFF] border border-[#EAE6DF] rounded-2xl p-8 sm:p-10 flex flex-col justify-between gap-8">
                 <div className="space-y-6">
                   <div>
-                    <p className="text-xs uppercase tracking-[0.22em] text-[#A58A6A] font-medium mb-2">
+                    <p className="text-xs uppercase tracking-[0.22em] text-[#856B4E] font-medium mb-2">
                       {isDe ? 'Standort & Kontakt' : 'Visit Us'}
                     </p>
                     <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-[#252522]">
@@ -1365,18 +1403,18 @@ export const SalonHomepage: React.FC = () => {
                       <MapPin className="w-4 h-4 text-[#A58A6A] shrink-0 mt-1" />
                       <div>
                         <p className="font-medium">{displayAddress}</p>
-                        <p className="text-[#77746F]">{displayCity}</p>
+                        <p className="text-[#635F59]">{displayCity}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3.5">
                       <Phone className="w-4 h-4 text-[#A58A6A] shrink-0" />
-                      <a href={`tel:${displayPhone}`} className="hover:text-[#A58A6A] transition-colors">
+                      <a href={`tel:${displayPhone}`} className="hover:text-[#856B4E] transition-colors">
                         {displayPhone}
                       </a>
                     </div>
                     <div className="flex items-center gap-3.5">
                       <Mail className="w-4 h-4 text-[#A58A6A] shrink-0" />
-                      <a href={`mailto:${displayEmail}`} className="hover:text-[#A58A6A] transition-colors">
+                      <a href={`mailto:${displayEmail}`} className="hover:text-[#856B4E] transition-colors">
                         {displayEmail}
                       </a>
                     </div>
@@ -1386,7 +1424,7 @@ export const SalonHomepage: React.FC = () => {
                         <p className="font-medium">
                           {isDe ? 'Montag – Samstag' : 'Monday – Saturday'}: {data.settings.openingTime} – {data.settings.closingTime}
                         </p>
-                        <p className="text-[#77746F]">{isDe ? 'Sonntag: Geschlossen' : 'Sunday: Closed'}</p>
+                        <p className="text-[#635F59]">{isDe ? 'Sonntag: Geschlossen' : 'Sunday: Closed'}</p>
                       </div>
                     </div>
                   </div>
@@ -1422,7 +1460,7 @@ export const SalonHomepage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-[#EAE6DF]">
             <div className="lg:col-span-4 space-y-4">
               <p className="font-editorial text-3xl text-[#252522]">{displaySalonName}</p>
-              <p className="text-sm text-[#77746F] leading-relaxed max-w-xs">
+              <p className="text-sm text-[#635F59] leading-relaxed max-w-xs">
                 {isDe ? data.settings.taglineDe : data.settings.taglineEn}
               </p>
               <div className="flex items-center gap-3 pt-1">
@@ -1448,10 +1486,10 @@ export const SalonHomepage: React.FC = () => {
             </div>
 
             <div className="lg:col-span-2 space-y-3 text-sm">
-              <p className="text-xs uppercase tracking-[0.18em] text-[#A58A6A] font-medium">
+              <p className="text-xs uppercase tracking-[0.18em] text-[#856B4E] font-medium">
                 {isDe ? 'Navigation' : 'Explore'}
               </p>
-              <div className="flex flex-col space-y-2 text-[#77746F]">
+              <div className="flex flex-col space-y-2 text-[#635F59]">
                 {navLinks.map((item) => (
                   <button
                     key={item.id}
@@ -1466,10 +1504,10 @@ export const SalonHomepage: React.FC = () => {
             </div>
 
             <div className="lg:col-span-3 space-y-3 text-sm">
-              <p className="text-xs uppercase tracking-[0.18em] text-[#A58A6A] font-medium">
+              <p className="text-xs uppercase tracking-[0.18em] text-[#856B4E] font-medium">
                 {isDe ? 'Beliebte Leistungen' : 'Services'}
               </p>
-              <div className="flex flex-col space-y-2 text-[#77746F]">
+              <div className="flex flex-col space-y-2 text-[#635F59]">
                 {activeServices.slice(0, 5).map((srv) => (
                   <button
                     key={srv.id}
@@ -1483,8 +1521,8 @@ export const SalonHomepage: React.FC = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-3 space-y-3 text-sm text-[#77746F]">
-              <p className="text-xs uppercase tracking-[0.18em] text-[#A58A6A] font-medium">
+            <div className="lg:col-span-3 space-y-3 text-sm text-[#635F59]">
+              <p className="text-xs uppercase tracking-[0.18em] text-[#856B4E] font-medium">
                 {isDe ? 'Kontakt & Zeiten' : 'Contact & Hours'}
               </p>
               <p>{displayAddress}</p>
@@ -1497,7 +1535,7 @@ export const SalonHomepage: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-7 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs text-[#77746F]">
+          <div className="pt-7 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs text-[#635F59]">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <button type="button" onClick={() => setLegalModal('privacy')} className="hover:text-[#252522] cursor-pointer">
                 {isDe ? 'Datenschutz' : 'Privacy Policy'}
@@ -1517,7 +1555,7 @@ export const SalonHomepage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleEnterCrm}
-                className="inline-flex items-center gap-1.5 text-[#77746F] hover:text-[#252522] cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-[#635F59] hover:text-[#252522] cursor-pointer"
               >
                 <Lock className="w-3 h-3" />
                 <span>{user ? (isDe ? 'Zum CRM' : 'Salon CRM') : isDe ? 'Team-Login' : 'Team Login'}</span>
@@ -1528,7 +1566,7 @@ export const SalonHomepage: React.FC = () => {
                   setPreviewHome(false);
                   setAppSurface('salonos');
                 }}
-                className="text-[#A58A6A] hover:underline cursor-pointer"
+                className="text-[#856B4E] hover:underline cursor-pointer"
               >
                 SalonOS
               </button>
@@ -1589,14 +1627,14 @@ export const SalonHomepage: React.FC = () => {
       {/* Full-Screen Gallery Lightbox */}
       {lightboxIdx !== null && (
         <div
-          className="fixed inset-0 z-50 bg-[#252522]/92 backdrop-blur-sm flex items-center justify-center p-4"
+          className="salon-modal-backdrop fixed inset-0 z-50 bg-[#252522]/92 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setLightboxIdx(null)}
         >
           <button
             type="button"
             onClick={() => setLightboxIdx(null)}
             aria-label={isDe ? 'Schließen' : 'Close'}
-            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-[#FFFFFF]/12 text-[#FFFFFF] hover:bg-[#FFFFFF]/25 flex items-center justify-center cursor-pointer"
+            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-[#FFFFFF]/12 text-[#FFFFFF] hover:bg-[#FFFFFF]/25 flex items-center justify-center cursor-pointer transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -1604,10 +1642,10 @@ export const SalonHomepage: React.FC = () => {
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setLightboxIdx((lightboxIdx - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length);
+              setLightboxIdx((lightboxIdx - 1 + LIGHTBOX_ITEMS.length) % LIGHTBOX_ITEMS.length);
             }}
             aria-label={isDe ? 'Vorheriges Bild' : 'Previous image'}
-            className="hidden sm:flex absolute left-6 w-11 h-11 rounded-full bg-[#FFFFFF]/12 text-[#FFFFFF] hover:bg-[#FFFFFF]/25 items-center justify-center cursor-pointer"
+            className="hidden sm:flex absolute left-6 w-11 h-11 rounded-full bg-[#FFFFFF]/12 text-[#FFFFFF] hover:bg-[#FFFFFF]/25 items-center justify-center cursor-pointer transition-colors"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -1615,22 +1653,23 @@ export const SalonHomepage: React.FC = () => {
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setLightboxIdx((lightboxIdx + 1) % GALLERY_ITEMS.length);
+              setLightboxIdx((lightboxIdx + 1) % LIGHTBOX_ITEMS.length);
             }}
             aria-label={isDe ? 'Nächstes Bild' : 'Next image'}
-            className="hidden sm:flex absolute right-6 w-11 h-11 rounded-full bg-[#FFFFFF]/12 text-[#FFFFFF] hover:bg-[#FFFFFF]/25 items-center justify-center cursor-pointer"
+            className="hidden sm:flex absolute right-6 w-11 h-11 rounded-full bg-[#FFFFFF]/12 text-[#FFFFFF] hover:bg-[#FFFFFF]/25 items-center justify-center cursor-pointer transition-colors"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
-          <div className="max-w-4xl w-full text-center" onClick={(e) => e.stopPropagation()}>
+          <div className="salon-modal-panel max-w-4xl w-full text-center" onClick={(e) => e.stopPropagation()}>
             <img
-              src={GALLERY_ITEMS[lightboxIdx].src}
-              alt={isDe ? GALLERY_ITEMS[lightboxIdx].labelDe : GALLERY_ITEMS[lightboxIdx].labelEn}
+              key={lightboxIdx}
+              src={LIGHTBOX_ITEMS[lightboxIdx].src}
+              alt={isDe ? LIGHTBOX_ITEMS[lightboxIdx].labelDe : LIGHTBOX_ITEMS[lightboxIdx].labelEn}
               referrerPolicy="no-referrer"
-              className="mx-auto max-h-[80vh] w-auto rounded-xl object-contain"
+              className="salon-image-fade mx-auto max-h-[80vh] w-auto rounded-xl object-contain"
             />
             <p className="mt-4 font-editorial text-lg text-[#FAF9F6]">
-              {isDe ? GALLERY_ITEMS[lightboxIdx].labelDe : GALLERY_ITEMS[lightboxIdx].labelEn}
+              {isDe ? LIGHTBOX_ITEMS[lightboxIdx].labelDe : LIGHTBOX_ITEMS[lightboxIdx].labelEn}
             </p>
           </div>
         </div>
@@ -1639,27 +1678,28 @@ export const SalonHomepage: React.FC = () => {
       {/* Reel / Film Lightbox */}
       {activeFilm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#252522]/88 backdrop-blur-sm"
+          className="salon-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#252522]/88 backdrop-blur-sm"
           onClick={() => setActiveFilm(null)}
         >
           <div
-            className="relative w-full max-w-4xl rounded-2xl overflow-hidden bg-[#252522] text-[#FFFFFF] shadow-2xl"
+            className="salon-modal-panel relative w-full max-w-4xl rounded-2xl overflow-hidden bg-[#252522] text-[#FFFFFF] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setActiveFilm(null)}
               aria-label={isDe ? 'Schließen' : 'Close'}
-              className="absolute top-4 right-4 z-20 p-2 rounded-full bg-black/50 hover:bg-black/75 text-white cursor-pointer"
+              className="absolute top-4 right-4 z-20 p-2 rounded-full bg-black/50 hover:bg-black/75 text-white cursor-pointer transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
             <div className="relative aspect-[16/9] overflow-hidden bg-black">
               <img
+                key={filmFrameIdx}
                 src={activeFilm.frames[filmFrameIdx]}
                 alt={isDe ? activeFilm.titleDe : activeFilm.titleEn}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover transition-all duration-700"
+                className="salon-image-fade w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
               <div className="absolute bottom-5 left-5 right-5 flex flex-col gap-3">
@@ -1711,18 +1751,18 @@ export const SalonHomepage: React.FC = () => {
       {/* Write a Review Modal (Editorial light style) */}
       {reviewModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#252522]/55 backdrop-blur-sm"
+          className="salon-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#252522]/55 backdrop-blur-sm"
           onClick={() => setReviewModalOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border border-[#EAE6DF] p-7 text-[#252522] shadow-2xl space-y-4"
+            className="salon-modal-panel w-full max-w-md rounded-2xl bg-[#FFFFFF] border border-[#EAE6DF] p-7 text-[#252522] shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <h3 className="font-editorial text-2xl">
                 {isDe ? 'Bewertung hinterlassen' : 'Leave a Review'}
               </h3>
-              <button type="button" onClick={() => setReviewModalOpen(false)} className="p-1.5 text-[#77746F] hover:text-[#252522] cursor-pointer">
+              <button type="button" onClick={() => setReviewModalOpen(false)} className="p-1.5 text-[#635F59] hover:text-[#252522] cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -1739,20 +1779,20 @@ export const SalonHomepage: React.FC = () => {
               value={newReview.author}
               onChange={(e) => setNewReview({ ...newReview, author: e.target.value })}
               placeholder={isDe ? 'Ihr Name *' : 'Your Name *'}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#EAE6DF] text-sm text-[#252522] outline-none focus:border-[#A58A6A]"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#EAE6DF] text-sm text-[#252522] outline-none focus:border-[#856B4E]"
             />
             <input
               value={newReview.service}
               onChange={(e) => setNewReview({ ...newReview, service: e.target.value })}
               placeholder={isDe ? 'Behandlung (optional)' : 'Treatment (optional)'}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#EAE6DF] text-sm text-[#252522] outline-none focus:border-[#A58A6A]"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#EAE6DF] text-sm text-[#252522] outline-none focus:border-[#856B4E]"
             />
             <textarea
               rows={3}
               value={newReview.quote}
               onChange={(e) => setNewReview({ ...newReview, quote: e.target.value })}
               placeholder={isDe ? 'Ihre Erfahrung *' : 'Your experience *'}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#EAE6DF] text-sm text-[#252522] outline-none focus:border-[#A58A6A]"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#EAE6DF] text-sm text-[#252522] outline-none focus:border-[#856B4E]"
             />
             <div className="flex justify-end gap-2.5 pt-2">
               <button type="button" onClick={() => setReviewModalOpen(false)} className="px-5 py-2.5 rounded-full salon-btn-secondary text-xs cursor-pointer">
@@ -1771,25 +1811,25 @@ export const SalonHomepage: React.FC = () => {
         </div>
       )}
 
-      {/* Configurable German Legal Modal */}
+      {/* Configurable Legal Modal */}
       {legalModal && (() => {
         const doc = getLegalContent(legalModal);
         return (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#252522]/55 backdrop-blur-sm"
+            className="salon-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#252522]/55 backdrop-blur-sm"
             onClick={() => setLegalModal(null)}
           >
             <div
-              className="w-full max-w-lg rounded-2xl bg-[#FFFFFF] border border-[#EAE6DF] p-7 text-[#252522] shadow-2xl space-y-4"
+              className="salon-modal-panel w-full max-w-lg rounded-2xl bg-[#FFFFFF] border border-[#EAE6DF] p-7 text-[#252522] shadow-2xl space-y-4"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between border-b border-[#EAE6DF] pb-3">
                 <h3 className="font-editorial text-2xl">{doc.title}</h3>
-                <button type="button" onClick={() => setLegalModal(null)} className="p-1.5 text-[#77746F] hover:text-[#252522] cursor-pointer">
+                <button type="button" onClick={() => setLegalModal(null)} className="p-1.5 text-[#635F59] hover:text-[#252522] cursor-pointer">
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-sm text-[#77746F] leading-relaxed whitespace-pre-line">{doc.body}</p>
+              <p className="text-sm text-[#635F59] leading-relaxed whitespace-pre-line">{doc.body}</p>
               <div className="pt-2 flex justify-end">
                 <button type="button" onClick={() => setLegalModal(null)} className="px-5 py-2 rounded-full salon-btn-primary text-xs cursor-pointer">
                   {isDe ? 'Schließen' : 'Close'}
@@ -1802,11 +1842,11 @@ export const SalonHomepage: React.FC = () => {
       {/* Job Application Modal */}
       {applyJob && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#252522]/55 backdrop-blur-sm"
+          className="salon-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#252522]/55 backdrop-blur-sm"
           onClick={() => setApplyJob(null)}
         >
           <form
-            className="w-full max-w-lg rounded-2xl bg-[#FFFFFF] border border-[#EAE6DF] p-7 text-[#252522] shadow-2xl space-y-4"
+            className="salon-modal-panel w-full max-w-lg rounded-2xl bg-[#FFFFFF] border border-[#EAE6DF] p-7 text-[#252522] shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
             onSubmit={(e) => {
               e.preventDefault();
@@ -1823,7 +1863,7 @@ export const SalonHomepage: React.FC = () => {
           >
             <div className="flex items-start justify-between gap-3 border-b border-[#EAE6DF] pb-3.5">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#A58A6A] font-medium mb-1">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[#856B4E] font-medium mb-1">
                   {isDe ? 'Kurzbewerbung' : 'Quick Application'}
                 </p>
                 <h3 className="font-editorial text-2xl leading-snug">
@@ -1833,7 +1873,7 @@ export const SalonHomepage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setApplyJob(null)}
-                className="p-1.5 text-[#77746F] hover:text-[#252522] cursor-pointer"
+                className="p-1.5 text-[#635F59] hover:text-[#252522] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1841,19 +1881,19 @@ export const SalonHomepage: React.FC = () => {
 
             <div className="space-y-3.5">
               <div>
-                <label className="block text-xs text-[#77746F] mb-1">
+                <label className="block text-xs text-[#635F59] mb-1">
                   {isDe ? 'Vollständiger Name *' : 'Full Name *'}
                 </label>
                 <input
                   required
                   value={applyForm.name}
                   onChange={(e) => setApplyForm({ ...applyForm, name: e.target.value })}
-                  className="w-full rounded-xl px-3.5 py-2.5 text-sm border border-[#EAE6DF] bg-[#FAF9F6] text-[#252522] focus:outline-none focus:border-[#A58A6A]"
+                  className="w-full rounded-xl px-3.5 py-2.5 text-sm border border-[#EAE6DF] bg-[#FAF9F6] text-[#252522] focus:outline-none focus:border-[#856B4E]"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-[#77746F] mb-1">
+                  <label className="block text-xs text-[#635F59] mb-1">
                     {isDe ? 'E-Mail-Adresse *' : 'Email Address *'}
                   </label>
                   <input
@@ -1861,22 +1901,22 @@ export const SalonHomepage: React.FC = () => {
                     type="email"
                     value={applyForm.email}
                     onChange={(e) => setApplyForm({ ...applyForm, email: e.target.value })}
-                    className="w-full rounded-xl px-3.5 py-2.5 text-sm border border-[#EAE6DF] bg-[#FAF9F6] text-[#252522] focus:outline-none focus:border-[#A58A6A]"
+                    className="w-full rounded-xl px-3.5 py-2.5 text-sm border border-[#EAE6DF] bg-[#FAF9F6] text-[#252522] focus:outline-none focus:border-[#856B4E]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-[#77746F] mb-1">
+                  <label className="block text-xs text-[#635F59] mb-1">
                     {isDe ? 'Telefon (optional)' : 'Phone (optional)'}
                   </label>
                   <input
                     value={applyForm.phone}
                     onChange={(e) => setApplyForm({ ...applyForm, phone: e.target.value })}
-                    className="w-full rounded-xl px-3.5 py-2.5 text-sm border border-[#EAE6DF] bg-[#FAF9F6] text-[#252522] focus:outline-none focus:border-[#A58A6A]"
+                    className="w-full rounded-xl px-3.5 py-2.5 text-sm border border-[#EAE6DF] bg-[#FAF9F6] text-[#252522] focus:outline-none focus:border-[#856B4E]"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs text-[#77746F] mb-1">
+                <label className="block text-xs text-[#635F59] mb-1">
                   {isDe
                     ? 'Kurze Vorstellung oder Portfolio-Link'
                     : 'Short note or portfolio link'}
@@ -1885,7 +1925,7 @@ export const SalonHomepage: React.FC = () => {
                   rows={3}
                   value={applyForm.message}
                   onChange={(e) => setApplyForm({ ...applyForm, message: e.target.value })}
-                  className="w-full rounded-xl px-3.5 py-2.5 text-sm border border-[#EAE6DF] bg-[#FAF9F6] text-[#252522] focus:outline-none focus:border-[#A58A6A]"
+                  className="w-full rounded-xl px-3.5 py-2.5 text-sm border border-[#EAE6DF] bg-[#FAF9F6] text-[#252522] focus:outline-none focus:border-[#856B4E]"
                 />
               </div>
             </div>

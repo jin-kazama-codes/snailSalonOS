@@ -51,7 +51,7 @@ import {
   pushAppUrl,
   scrollToSectionId,
 } from '../utils/routing';
-import { AVATAR_PALETTES } from '../data/assets';
+import { AVATAR_PALETTES, SALON_IMAGES } from '../data/assets';
 import {
   DEFAULT_BRANCH_COLORS,
   ensureBranchData,
@@ -220,8 +220,21 @@ function loadStoredData(): SalonDataState {
     if (raw) {
       const parsed = JSON.parse(raw) as SalonDataState;
       if (parsed && Array.isArray(parsed.professionals) && Array.isArray(parsed.appointments)) {
+        const defaultAvatars: Record<string, string> = {
+          'pro-1': SALON_IMAGES.avatarStylist,
+          'pro-2': SALON_IMAGES.avatarClara,
+          'pro-3': SALON_IMAGES.avatarHannah,
+          'pro-4': SALON_IMAGES.avatarSophia,
+          'pro-5': SALON_IMAGES.avatarMax,
+          'pro-6': SALON_IMAGES.avatarAmelie,
+          'pro-7': SALON_IMAGES.avatarMiriam,
+          'pro-8': SALON_IMAGES.avatarNina,
+        };
         return ensureBranchData({
           ...parsed,
+          professionals: parsed.professionals.map((p) =>
+            !p.avatar && defaultAvatars[p.id] ? { ...p, avatar: defaultAvatars[p.id] } : p
+          ),
           blogPosts: Array.isArray(parsed.blogPosts) ? parsed.blogPosts : INITIAL_BLOG_POSTS,
           automations: Array.isArray(parsed.automations) ? parsed.automations : INITIAL_AUTOMATIONS,
           aeoFaqs: Array.isArray(parsed.aeoFaqs) ? parsed.aeoFaqs : INITIAL_AEO_FAQS,

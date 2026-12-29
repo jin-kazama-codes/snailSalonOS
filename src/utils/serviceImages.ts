@@ -17,66 +17,101 @@ export function getExactServiceImage(srv: ServiceItem): string {
     return SALON_IMAGES.serviceMensCut;
   }
 
-  // Bundles matched to exact hero ritual
-  if (srv.id === 'srv-bundle-2') return SALON_IMAGES.serviceBalayage;
-  if (srv.id === 'srv-bundle-3') return SALON_IMAGES.serviceMassage;
-  if (srv.id === 'srv-bundle-1') return SALON_IMAGES.serviceSpa;
+  // Exact unique mapping per default service & bundle ID
+  switch (srv.id) {
+    case 'srv-1':
+      return SALON_IMAGES.serviceHair;
+    case 'srv-3':
+      return SALON_IMAGES.serviceBalayage;
+    case 'srv-4':
+      return SALON_IMAGES.invColorTube;
+    case 'srv-5':
+      return SALON_IMAGES.serviceGloss;
+    case 'srv-6':
+      return SALON_IMAGES.serviceBlowout;
+    case 'srv-7':
+      return SALON_IMAGES.serviceBridalUpdo;
+    case 'srv-8':
+      return SALON_IMAGES.serviceSpa;
+    case 'srv-9':
+      return SALON_IMAGES.invGuaShaOil;
+    case 'srv-10':
+      return SALON_IMAGES.productSkincare;
+    case 'srv-11':
+      return SALON_IMAGES.invSkincareCream;
+    case 'srv-12':
+      return SALON_IMAGES.serviceManicure;
+    case 'srv-13':
+      return SALON_IMAGES.invCuticleOil;
+    case 'srv-14':
+      return SALON_IMAGES.servicePedicure;
+    case 'srv-15':
+      return SALON_IMAGES.serviceMassage;
+    case 'srv-16':
+      return SALON_IMAGES.invCottonTowels;
+    case 'srv-17':
+      return SALON_IMAGES.serviceBeautyBrows;
+    case 'srv-18':
+      return SALON_IMAGES.invLashBrowKit;
+    case 'srv-bundle-1':
+      return SALON_IMAGES.galleryLounge;
+    case 'srv-bundle-2':
+      return SALON_IMAGES.serviceBalayage;
+    case 'srv-bundle-3':
+      return SALON_IMAGES.editorialSpa;
+    default:
+      break;
+  }
 
-  // Coloring / Balayage / Glossing
+  // Fallback by category/keywords for custom services added via CRM
   if (
     srv.category === 'coloring' ||
     combined.includes('balayage') ||
-    combined.includes('gloss') ||
     combined.includes('color') ||
     combined.includes('farbe')
   ) {
-    return SALON_IMAGES.serviceBalayage;
+    return combined.includes('gloss') || combined.includes('toner')
+      ? SALON_IMAGES.serviceGloss
+      : SALON_IMAGES.serviceBalayage;
   }
 
-  // Nails: Manicure & Pedicure
+  if (srv.category === 'pedicure' || combined.includes('pedik') || combined.includes('pedicure')) {
+    return SALON_IMAGES.servicePedicure;
+  }
+
   if (
     srv.category === 'manicure' ||
-    srv.category === 'pedicure' ||
     combined.includes('manik') ||
-    combined.includes('pedik') ||
     combined.includes('shellac') ||
     combined.includes('nail')
   ) {
     return SALON_IMAGES.serviceManicure;
   }
 
-  // Massage
-  if (
-    srv.category === 'massage' ||
-    combined.includes('massage') ||
-    combined.includes('tension') ||
-    combined.includes('rücken')
-  ) {
+  if (srv.category === 'massage' || combined.includes('massage') || combined.includes('rücken')) {
     return SALON_IMAGES.serviceMassage;
   }
 
-  // Beauty: Brows & Lashes
-  if (
-    srv.category === 'beauty' ||
-    combined.includes('brow') ||
-    combined.includes('lash') ||
-    combined.includes('wimper') ||
-    combined.includes('braue')
-  ) {
-    return SALON_IMAGES.serviceBeautyBrows;
+  if (srv.category === 'beauty' || combined.includes('brow') || combined.includes('lash')) {
+    return combined.includes('lash') || combined.includes('wimper')
+      ? SALON_IMAGES.invLashBrowKit
+      : SALON_IMAGES.serviceBeautyBrows;
   }
 
-  // Skincare serums / barrier / microdermabrasion
   if (srv.category === 'skincare') {
     return SALON_IMAGES.productSkincare;
   }
 
-  // Facial / Gua Sha spa treatments
   if (srv.category === 'facial') {
     return SALON_IMAGES.serviceSpa;
   }
 
-  // Women's Haircut & Styling / Blowout / Updo
+  if (srv.category === 'styling') {
+    return combined.includes('updo') || combined.includes('braut') || combined.includes('hochsteck')
+      ? SALON_IMAGES.serviceBridalUpdo
+      : SALON_IMAGES.serviceBlowout;
+  }
+
   return SALON_IMAGES.serviceHair;
 }
 
@@ -85,6 +120,8 @@ export function isPortraitServiceImage(src: string): boolean {
     src === SALON_IMAGES.serviceMensCut ||
     src === SALON_IMAGES.serviceHair ||
     src === SALON_IMAGES.serviceBalayage ||
-    src === SALON_IMAGES.serviceBeautyBrows
+    src === SALON_IMAGES.serviceBeautyBrows ||
+    src === SALON_IMAGES.galleryLounge
   );
 }
+

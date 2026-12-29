@@ -44,6 +44,19 @@ export const SALON_IMAGES = {
   invLedPanel: '/src/assets/images/inv_led_panel_1798293081185.jpg',
   avatarAdmin: '/src/assets/images/avatar_admin_owner_1798289605846.jpg',
   avatarStylist: '/src/assets/images/avatar_pro_stylist_1798289605972.jpg',
+  avatarClara: '/src/assets/images/portrait_clara_colorist_1798564190444.jpg',
+  avatarHannah: '/src/assets/images/portrait_hannah_stylist_1798564191671.jpg',
+  avatarSophia: '/src/assets/images/portrait_sophia_blonde_1798564191748.jpg',
+  avatarMax: '/src/assets/images/portrait_max_grooming_1798564192620.jpg',
+  avatarAmelie: '/src/assets/images/portrait_amelie_esthetician_1798564193151.jpg',
+  avatarMiriam: '/src/assets/images/portrait_miriam_wellness_1798564193321.jpg',
+  avatarNina: '/src/assets/images/portrait_nina_nails_1798564287299.jpg',
+  servicePedicure: '/src/assets/images/service_spa_pedicure_1798564288193.jpg',
+  serviceBlowout: '/src/assets/images/service_blowout_styling_1798564287732.jpg',
+  serviceGloss: '/src/assets/images/service_gloss_toner_1798564289127.jpg',
+  serviceBridalUpdo: '/src/assets/images/service_bridal_updo_1798564290097.jpg',
+  galleryLounge: '/src/assets/images/gallery_salon_interior_lounge_1798564290549.jpg',
+  ctaSanctuary: '/src/assets/images/salonos_cta_sanctuary_1798294165409.jpg',
 } as const;
 
 export const AVATAR_PALETTES = [

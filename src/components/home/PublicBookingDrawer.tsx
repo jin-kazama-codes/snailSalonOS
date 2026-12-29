@@ -49,8 +49,8 @@ export const PROMO_CODES: Record<
   WELCOME10: {
     type: 'fixed',
     value: 10,
-    labelDe: '€10 Willkommensbonus',
-    labelEn: '€10 Welcome Bonus',
+    labelDe: '10 € Willkommensbonus',
+    labelEn: 'Welcome Bonus',
   },
   GLOW20: {
     type: 'percent',
@@ -63,7 +63,7 @@ export const PROMO_CODES: Record<
 type CheckoutMethod = 'card' | 'apple_pay' | 'sepa' | 'pay_at_salon';
 
 const editorialInputClass =
-  'w-full px-3.5 py-2.5 rounded-sm bg-[#FFFFFF] border border-[#EAE6DF] text-sm text-[#252522] placeholder:text-[#77746F]/65 focus:outline-none focus:border-[#A58A6A] transition-colors';
+  'w-full px-3.5 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#EAE6DF] text-sm text-[#252522] placeholder:text-[#635F59]/65 focus:outline-none focus:border-[#856B4E] transition-colors';
 
 function getInitials(name: string): string {
   return name
@@ -126,8 +126,18 @@ export const PublicBookingDrawer: React.FC<Props> = ({
   const [cardNumber, setCardNumber] = useState('4532  8910  2241  8092');
   const [cardExpiry, setCardExpiry] = useState('09 / 28');
   const [cardCvc, setCardCvc] = useState('482');
-  const [sepaIban, setSepaIban] = useState('DE89 3704 0044 0532 0130 00');
+  const [sepaIban, setSepaIban] = useState(
+    isDe ? 'DE89 3704 0044 0532 0130 00' : 'GB29 NWBK 6016 1331 9268 19'
+  );
   const [processing, setProcessing] = useState(false);
+
+  useEffect(() => {
+    setSepaIban((prev) => {
+      if (isDe && prev === 'GB29 NWBK 6016 1331 9268 19') return 'DE89 3704 0044 0532 0130 00';
+      if (!isDe && prev === 'DE89 3704 0044 0532 0130 00') return 'GB29 NWBK 6016 1331 9268 19';
+      return prev;
+    });
+  }, [isDe]);
 
   const [confirmation, setConfirmation] = useState<{
     ref: string;
@@ -333,7 +343,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
         addCustomer({
           name: guestName.trim(),
           email: guestEmail.trim(),
-          phone: guestPhone.trim() || '+49 170 0000000',
+          phone: guestPhone.trim() || (isDe ? '+49 170 0000000' : '+44 7700 900000'),
           address: isDe ? 'München' : 'Burford, Oxfordshire',
           birthday: '1993-05-15',
           preferredLanguage: language,
@@ -365,7 +375,9 @@ export const PublicBookingDrawer: React.FC<Props> = ({
         paymentMethod: isPaidOnline ? mappedMethod : undefined,
         notes: [
           appliedPromo ? `Promo: ${appliedPromo}` : '',
-          loyaltyPointsUsed > 0 ? `Loyalty redeemed: −${loyaltyPointsUsed} pts (−€${loyaltyDiscount})` : '',
+          loyaltyPointsUsed > 0
+            ? `Loyalty redeemed: −${loyaltyPointsUsed} pts (−${formatCurrency(loyaltyDiscount, language)})`
+            : '',
           remindWhatsApp || remindEmail
             ? `${isDe ? 'Erinnerung' : 'Reminders'}: ${[
                 remindWhatsApp ? 'WhatsApp' : '',
@@ -388,8 +400,8 @@ export const PublicBookingDrawer: React.FC<Props> = ({
           adjustLoyaltyPoints(
             customer.id,
             -loyaltyPointsUsed,
-            `Online eingelöst (−€${loyaltyDiscount})`,
-            `Redeemed online (−€${loyaltyDiscount})`,
+            `Online eingelöst (−${formatCurrency(loyaltyDiscount, 'de')})`,
+            `Redeemed online (−${formatCurrency(loyaltyDiscount, 'en')})`,
             selectedServiceIds[0],
             created.id
           );
@@ -408,11 +420,11 @@ export const PublicBookingDrawer: React.FC<Props> = ({
         const methodLabels: Record<CheckoutMethod, string> = {
           card: isDe ? 'Kredit-/EC-Karte' : 'Card Payment',
           apple_pay: 'Apple Pay / Google Pay',
-          sepa: isDe ? 'SEPA-Überweisung' : 'SEPA / Bank Transfer',
+          sepa: isDe ? 'SEPA-Überweisung' : 'Bank Transfer / Faster Payments',
           pay_at_salon: isDe ? 'Zahlung im Salon' : 'Pay at Salon',
         };
         setConfirmation({
-          ref: `AL-${created.id.slice(-5).toUpperCase()}`,
+          ref: `${isDe ? 'AL' : 'MC'}-${created.id.slice(-5).toUpperCase()}`,
           date: selectedDate,
           time: chosenSlot.time,
           proName: chosenPro.name,
@@ -451,15 +463,15 @@ export const PublicBookingDrawer: React.FC<Props> = ({
         type="button"
         aria-label={isDe ? 'Schließen' : 'Close'}
         onClick={onClose}
-        className="absolute inset-0 bg-[#252522]/45 backdrop-blur-[2px] cursor-pointer"
+        className="salon-modal-backdrop absolute inset-0 bg-[#252522]/45 backdrop-blur-[2px] cursor-pointer"
       />
 
       {/* Drawer surface */}
-      <aside className="relative z-10 w-full max-w-xl h-full bg-[#FAF9F6] text-[#252522] border-l border-[#EAE6DF] shadow-[0_24px_80px_rgba(37,37,34,0.18)] flex flex-col">
+      <aside className="salon-drawer-panel relative z-10 w-full max-w-xl h-full bg-[#FAF9F6] text-[#252522] border-l border-[#EAE6DF] shadow-[0_24px_80px_rgba(37,37,34,0.18)] flex flex-col">
         {/* Header */}
         <header className="px-6 sm:px-8 py-6 border-b border-[#EAE6DF] bg-[#FFFFFF] flex items-start justify-between gap-4 shrink-0">
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#A58A6A] font-medium mb-1">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#856B4E] font-medium mb-1">
               {localizeSalonName(data.settings.salonName, language)}
             </p>
             <h2 className="font-editorial text-2xl sm:text-[26px] leading-tight text-[#252522] font-normal">
@@ -471,7 +483,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                 ? 'Ihren Termin buchen'
                 : 'Book Your Appointment'}
             </h2>
-            <p className="text-xs text-[#77746F] mt-1">
+            <p className="text-xs text-[#635F59] mt-1">
               {step === 5
                 ? `${isDe ? 'Referenz' : 'Reference'} · ${confirmation?.ref || ''}`
                 : `${stepTitles[step - 1]} · ${totalDuration} ${isDe ? 'Min.' : 'min'} · ${formatCurrency(
@@ -484,7 +496,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
             type="button"
             onClick={onClose}
             aria-label={isDe ? 'Buchung schließen' : 'Close booking'}
-            className="w-9 h-9 rounded-full border border-[#EAE6DF] flex items-center justify-center text-[#77746F] hover:text-[#252522] hover:border-[#A58A6A] transition-colors shrink-0 cursor-pointer"
+            className="w-9 h-9 rounded-full border border-[#EAE6DF] flex items-center justify-center text-[#635F59] hover:text-[#252522] hover:border-[#856B4E] transition-colors shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -503,8 +515,8 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                     }`}
                   />
                   <p
-                    className={`text-[10px] uppercase tracking-[0.14em] truncate ${
-                      idx === step ? 'text-[#252522] font-medium' : 'text-[#77746F]'
+                    className={`text-[11px] uppercase tracking-[0.14em] truncate ${
+                      idx === step ? 'text-[#252522] font-medium' : 'text-[#635F59]'
                     }`}
                   >
                     {stepTitles[idx - 1]}
@@ -534,7 +546,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                     key={srv.id}
                     type="button"
                     onClick={() => toggleService(srv.id)}
-                    className={`w-full flex items-center gap-4 p-3 rounded-sm border text-left transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-4 p-3 rounded-xl border text-left transition-all cursor-pointer ${
                       active
                         ? 'bg-[#FFFFFF] border-[#A58A6A] shadow-[0_8px_24px_rgba(37,37,34,0.05)]'
                         : 'bg-[#FFFFFF]/70 border-[#EAE6DF] hover:border-[#D8C7B4] hover:bg-[#FFFFFF]'
@@ -546,7 +558,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className={`w-20 h-16 rounded-sm object-cover shrink-0 ${
+                      className={`w-20 h-16 rounded-xl object-cover shrink-0 ${
                         isPortraitServiceImage(img) ? 'object-top' : 'object-center'
                       }`}
                     />
@@ -556,19 +568,19 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                           {isDe ? srv.nameDe : srv.nameEn}
                         </p>
                         {hasBundleDiscount && (
-                          <span className="text-[10px] font-medium text-[#A58A6A] shrink-0">
+                          <span className="text-[11px] font-medium text-[#A58A6A] shrink-0">
                             −{formatCurrency(originalBundleSum - srv.price, language)}
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-[#77746F] truncate mt-0.5 flex items-center gap-1">
+                      <p className="text-xs text-[#635F59] truncate mt-0.5 flex items-center gap-1">
                         <Clock className="w-3 h-3 shrink-0" />
                         {srv.durationMin} {isDe ? 'Min.' : 'min'}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
                       {hasBundleDiscount && (
-                        <p className="text-[11px] text-[#77746F] line-through tabular-nums">
+                        <p className="text-[11px] text-[#635F59] line-through tabular-nums">
                           {formatCurrency(originalBundleSum, language)}
                         </p>
                       )}
@@ -595,17 +607,17 @@ export const PublicBookingDrawer: React.FC<Props> = ({
           {step === 2 && (
             <div className="space-y-6">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.16em] text-[#77746F] font-medium mb-3">
+                <p className="text-[11px] uppercase tracking-[0.16em] text-[#635F59] font-medium mb-3">
                   {isDe ? 'Spezialist:in wählen' : 'Select Specialist'}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() => setSelectedProId('any')}
-                    className={`p-3.5 rounded-sm border text-left flex items-center gap-3 transition-colors cursor-pointer ${
+                    className={`p-3.5 rounded-xl border text-left flex items-center gap-3 transition-colors cursor-pointer ${
                       selectedProId === 'any'
                         ? 'bg-[#252522] text-[#FAF9F6] border-[#252522]'
-                        : 'bg-[#FFFFFF] border-[#EAE6DF] text-[#252522] hover:border-[#A58A6A]'
+                        : 'bg-[#FFFFFF] border-[#EAE6DF] text-[#252522] hover:border-[#856B4E]'
                     }`}
                   >
                     <Sparkles className="w-4 h-4 shrink-0 text-[#A58A6A]" />
@@ -615,7 +627,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                       </p>
                       <p
                         className={`text-[11px] truncate ${
-                          selectedProId === 'any' ? 'text-[#D8C7B4]' : 'text-[#77746F]'
+                          selectedProId === 'any' ? 'text-[#D8C7B4]' : 'text-[#635F59]'
                         }`}
                       >
                         {isDe ? 'Nächster freier Termin' : 'Earliest opening'}
@@ -629,10 +641,10 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                         key={pro.id}
                         type="button"
                         onClick={() => setSelectedProId(pro.id)}
-                        className={`p-3 rounded-sm border text-left flex items-center gap-3 transition-colors cursor-pointer ${
+                        className={`p-3 rounded-xl border text-left flex items-center gap-3 transition-colors cursor-pointer ${
                           active
                             ? 'bg-[#252522] text-[#FAF9F6] border-[#252522]'
-                            : 'bg-[#FFFFFF] border-[#EAE6DF] text-[#252522] hover:border-[#A58A6A]'
+                            : 'bg-[#FFFFFF] border-[#EAE6DF] text-[#252522] hover:border-[#856B4E]'
                         }`}
                       >
                         {pro.avatar ? (
@@ -657,7 +669,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                           <p className="text-xs font-medium truncate">{pro.name}</p>
                           <p
                             className={`text-[11px] truncate flex items-center gap-1 ${
-                              active ? 'text-[#D8C7B4]' : 'text-[#77746F]'
+                              active ? 'text-[#D8C7B4]' : 'text-[#635F59]'
                             }`}
                           >
                             <Star className="w-2.5 h-2.5 fill-current inline" />
@@ -671,7 +683,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] uppercase tracking-[0.16em] text-[#77746F] font-medium mb-2">
+                <label className="block text-[11px] uppercase tracking-[0.16em] text-[#635F59] font-medium mb-2">
                   {isDe ? 'Wunschdatum' : 'Preferred Date'}
                 </label>
                 <input
@@ -685,10 +697,10 @@ export const PublicBookingDrawer: React.FC<Props> = ({
 
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <p className="text-[11px] uppercase tracking-[0.16em] text-[#77746F] font-medium">
+                  <p className="text-[11px] uppercase tracking-[0.16em] text-[#635F59] font-medium">
                     {isDe ? 'Freie Uhrzeiten' : 'Available Times'}
                   </p>
-                  <span className="text-xs text-[#77746F] tabular-nums">
+                  <span className="text-xs text-[#635F59] tabular-nums">
                     {availableSlots.filter((s) => s.available).length} {isDe ? 'frei' : 'available'}
                   </span>
                 </div>
@@ -701,12 +713,12 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                         type="button"
                         disabled={!slot.available}
                         onClick={() => setSelectedTime(slot.time)}
-                        className={`py-2.5 rounded-sm text-xs tabular-nums font-medium border transition-colors ${
+                        className={`py-2.5 rounded-xl text-xs tabular-nums font-medium border transition-colors ${
                           !slot.available
-                            ? 'opacity-35 line-through cursor-not-allowed bg-[#F1EEE8] border-[#EAE6DF] text-[#77746F]'
+                            ? 'opacity-35 line-through cursor-not-allowed bg-[#F1EEE8] border-[#EAE6DF] text-[#635F59]'
                             : active
                             ? 'bg-[#252522] text-[#FAF9F6] border-[#252522] cursor-pointer'
-                            : 'bg-[#FFFFFF] border-[#EAE6DF] text-[#252522] hover:border-[#A58A6A] cursor-pointer'
+                            : 'bg-[#FFFFFF] border-[#EAE6DF] text-[#252522] hover:border-[#856B4E] cursor-pointer'
                         }`}
                       >
                         {slot.time}
@@ -730,43 +742,43 @@ export const PublicBookingDrawer: React.FC<Props> = ({
             <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium mb-1.5">
+                  <label className="block text-[11px] uppercase tracking-[0.14em] text-[#635F59] font-medium mb-1.5">
                     {isDe ? 'Vollständiger Name *' : 'Full Name *'}
                   </label>
                   <input
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
-                    placeholder={isDe ? 'z. B. Sophie Berg' : 'e.g. Sophie Berg'}
+                    placeholder={isDe ? 'z. B. Sophie Berg' : 'e.g. Sophie Bennett'}
                     className={editorialInputClass}
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium mb-1.5">
+                  <label className="block text-[11px] uppercase tracking-[0.14em] text-[#635F59] font-medium mb-1.5">
                     {isDe ? 'E-Mail-Adresse *' : 'Email Address *'}
                   </label>
                   <input
                     type="email"
                     value={guestEmail}
                     onChange={(e) => setGuestEmail(e.target.value)}
-                    placeholder={isDe ? 'name@beispiel.de' : 'name@example.com'}
+                    placeholder={isDe ? 'name@beispiel.de' : 'name@example.co.uk'}
                     className={editorialInputClass}
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium mb-1.5">
+                  <label className="block text-[11px] uppercase tracking-[0.14em] text-[#635F59] font-medium mb-1.5">
                     {isDe ? 'Telefonnummer' : 'Phone Number'}
                   </label>
                   <input
                     value={guestPhone}
                     onChange={(e) => setGuestPhone(e.target.value)}
-                    placeholder="+49 170 1234567"
+                    placeholder={isDe ? '+49 170 1234567' : '+44 7700 900123'}
                     className={editorialInputClass}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium mb-1.5">
+                <label className="block text-[11px] uppercase tracking-[0.14em] text-[#635F59] font-medium mb-1.5">
                   {isDe ? 'Wünsche / Hinweise (optional)' : 'Preferences / Notes (optional)'}
                 </label>
                 <textarea
@@ -783,8 +795,8 @@ export const PublicBookingDrawer: React.FC<Props> = ({
               </div>
 
               {/* Automated Reminder Preferences */}
-              <div className="bg-[#F1EEE8] border border-[#EAE6DF] rounded-sm p-4 space-y-2.5">
-                <p className="text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium">
+              <div className="bg-[#F1EEE8] border border-[#EAE6DF] rounded-xl p-4 space-y-2.5">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-[#635F59] font-medium">
                   {isDe
                     ? 'Terminerinnerung (48 Stunden vorher)'
                     : 'Appointment Reminder (48 hours prior)'}
@@ -812,8 +824,8 @@ export const PublicBookingDrawer: React.FC<Props> = ({
               </div>
 
               {/* Promo Code */}
-              <div className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-sm p-4 space-y-3">
-                <label className="flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium">
+              <div className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-xl p-4 space-y-3">
+                <label className="flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-[#635F59] font-medium">
                   <Tag className="w-3.5 h-3.5 text-[#A58A6A]" />
                   {isDe ? 'Gutschein- oder Rabattcode' : 'Promo or Gift Code'}
                 </label>
@@ -827,13 +839,13 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                         handleApplyPromo();
                       }
                     }}
-                    placeholder="LUMIERE15"
+                    placeholder={isDe ? 'LUMIERE15' : 'MEADOW15'}
                     className={`${editorialInputClass} uppercase tracking-wider`}
                   />
                   <button
                     type="button"
                     onClick={() => handleApplyPromo()}
-                    className="salon-btn-secondary px-4 py-2.5 text-xs whitespace-nowrap cursor-pointer"
+                    className="salon-btn-secondary rounded-full px-5 py-2.5 text-xs whitespace-nowrap cursor-pointer"
                   >
                     {isDe ? 'Einlösen' : 'Apply'}
                   </button>
@@ -853,9 +865,9 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                         key={o.id}
                         type="button"
                         onClick={() => handleApplyPromo(o.code)}
-                        className="px-2.5 py-1 rounded-sm bg-[#F1EEE8] text-[#252522] border border-[#D8C7B4] text-[11px] hover:border-[#A58A6A] transition-colors cursor-pointer"
+                        className="px-3 py-1 rounded-full bg-[#F1EEE8] text-[#252522] border border-[#D8C7B4] text-[11px] hover:border-[#856B4E] transition-colors cursor-pointer"
                       >
-                        {o.code} ({o.type === 'percent' ? `−${o.value}%` : `−€${o.value}`})
+                        {o.code} ({o.type === 'percent' ? `−${o.value}%` : `−${formatCurrency(o.value, language)}`})
                       </button>
                     ))}
                   </div>
@@ -864,7 +876,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
 
               {/* Loyalty Points Redemption for Returning Guests */}
               {matchedCustomer && matchedPoints >= 100 && (
-                <div className="bg-[#F6F2EB] border border-[#D8C7B4] rounded-sm p-4 flex items-center justify-between gap-3">
+                <div className="bg-[#F6F2EB] border border-[#D8C7B4] rounded-xl p-4 flex items-center justify-between gap-3">
                   <div className="flex items-start gap-2.5">
                     <Award className="w-4 h-4 text-[#A58A6A] shrink-0 mt-0.5" />
                     <div>
@@ -873,7 +885,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                           ? `Willkommen zurück · ${matchedPoints} Treuepunkte`
                           : `Welcome back · ${matchedPoints} Loyalty Points`}
                       </p>
-                      <p className="text-[11px] text-[#77746F] mt-0.5">
+                      <p className="text-[11px] text-[#635F59] mt-0.5">
                         {isDe
                           ? `Lösen Sie bis zu ${maxLoyaltyBlocks * 100} Pkt. für −${formatCurrency(
                               maxLoyaltyBlocks * 10,
@@ -904,10 +916,10 @@ export const PublicBookingDrawer: React.FC<Props> = ({
           {step === 4 && (
             <div className="space-y-6">
               {/* Price Breakdown */}
-              <div className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-sm p-5 space-y-2.5 text-xs">
+              <div className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-xl p-5 space-y-2.5 text-xs">
                 {selectedServices.map((srv) => (
                   <div key={srv.id} className="flex items-center justify-between gap-2">
-                    <span className="text-[#77746F] truncate">
+                    <span className="text-[#635F59] truncate">
                       {isDe ? srv.nameDe : srv.nameEn} · {srv.durationMin} {isDe ? 'Min.' : 'min'}
                     </span>
                     <span className="tabular-nums text-[#252522]">
@@ -930,7 +942,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                   </div>
                 )}
                 {loyaltyDiscount > 0 && (
-                  <div className="flex items-center justify-between text-[#A58A6A] font-medium">
+                  <div className="flex items-center justify-between text-[#856B4E] font-medium">
                     <span>
                       {isDe
                         ? `Treuepunkte (${loyaltyPointsUsed} Pkt.)`
@@ -944,7 +956,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                     <p className="font-editorial text-lg text-[#252522]">
                       {isDe ? 'Gesamtbetrag' : 'Total Due'}
                     </p>
-                    <p className="text-[11px] text-[#77746F] tabular-nums">
+                    <p className="text-[11px] text-[#635F59] tabular-nums">
                       {isDe
                         ? `inkl. ${data.settings.vatRate}% MwSt. (${formatCurrency(includedVat, language)})`
                         : `incl. ${data.settings.vatRate}% VAT (${formatCurrency(includedVat, language)})`}
@@ -958,7 +970,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
 
               {/* Payment Methods */}
               <div className="space-y-3">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-[#77746F] font-medium">
+                <p className="text-[11px] uppercase tracking-[0.16em] text-[#635F59] font-medium">
                   {isDe ? 'Zahlungsmethode' : 'Payment Method'}
                 </p>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -972,7 +984,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                     {
                       id: 'sepa' as const,
                       icon: Landmark,
-                      label: isDe ? 'SEPA / Überweisung' : 'SEPA / Bank',
+                      label: isDe ? 'SEPA / Überweisung' : 'Bank Transfer',
                     },
                     {
                       id: 'pay_at_salon' as const,
@@ -987,10 +999,10 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                         key={m.id}
                         type="button"
                         onClick={() => setCheckoutMethod(m.id)}
-                        className={`p-3.5 rounded-sm border text-left flex items-center gap-2.5 text-xs font-medium transition-colors cursor-pointer ${
+                        className={`p-3.5 rounded-xl border text-left flex items-center gap-2.5 text-xs font-medium transition-colors cursor-pointer ${
                           active
                             ? 'bg-[#252522] text-[#FAF9F6] border-[#252522]'
-                            : 'bg-[#FFFFFF] border-[#EAE6DF] text-[#252522] hover:border-[#A58A6A]'
+                            : 'bg-[#FFFFFF] border-[#EAE6DF] text-[#252522] hover:border-[#856B4E]'
                         }`}
                       >
                         <Icon className="w-4 h-4 shrink-0" />
@@ -1002,9 +1014,9 @@ export const PublicBookingDrawer: React.FC<Props> = ({
               </div>
 
               {checkoutMethod === 'card' && (
-                <div className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-sm p-4 space-y-3">
+                <div className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-xl p-4 space-y-3">
                   <div>
-                    <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium mb-1.5">
+                    <label className="block text-[11px] uppercase tracking-[0.14em] text-[#635F59] font-medium mb-1.5">
                       {isDe ? 'Kartennummer (Demo)' : 'Card Number (Demo)'}
                     </label>
                     <input
@@ -1015,7 +1027,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium mb-1.5">
+                      <label className="block text-[11px] uppercase tracking-[0.14em] text-[#635F59] font-medium mb-1.5">
                         {isDe ? 'Gültig bis' : 'Expiry'}
                       </label>
                       <input
@@ -1025,7 +1037,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium mb-1.5">
+                      <label className="block text-[11px] uppercase tracking-[0.14em] text-[#635F59] font-medium mb-1.5">
                         CVC
                       </label>
                       <input
@@ -1039,9 +1051,9 @@ export const PublicBookingDrawer: React.FC<Props> = ({
               )}
 
               {checkoutMethod === 'sepa' && (
-                <div className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-sm p-4 space-y-2">
-                  <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77746F] font-medium">
-                    IBAN (Demo)
+                <div className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-xl p-4 space-y-2">
+                  <label className="block text-[11px] uppercase tracking-[0.14em] text-[#635F59] font-medium">
+                    {isDe ? 'IBAN (Demo)' : 'IBAN / Account (Demo)'}
                   </label>
                   <input
                     value={sepaIban}
@@ -1051,7 +1063,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                 </div>
               )}
 
-              <p className="text-[11px] text-[#77746F] flex items-center gap-2 leading-relaxed">
+              <p className="text-[11px] text-[#635F59] flex items-center gap-2 leading-relaxed">
                 <ShieldCheck className="w-4 h-4 text-[#A58A6A] shrink-0" />
                 {isDe
                   ? 'Demo-Checkout: Es erfolgt keine echte Belastung. Ihre Reservierung erscheint sofort im Salon-Kalender.'
@@ -1070,22 +1082,22 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                 <h3 className="font-editorial text-3xl text-[#252522] font-normal">
                   {isDe ? 'Wir freuen uns auf Sie' : 'We look forward to welcoming you'}
                 </h3>
-                <p className="text-xs text-[#77746F] mt-2">
+                <p className="text-xs text-[#635F59] mt-2">
                   {isDe
                     ? `Eine Bestätigung wurde an ${guestEmail} gesendet.`
                     : `A confirmation has been sent to ${guestEmail}.`}
                 </p>
               </div>
 
-              <div className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-sm p-6 text-left space-y-3 text-xs">
+              <div className="bg-[#FFFFFF] border border-[#EAE6DF] rounded-xl p-6 text-left space-y-3 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-[#77746F] uppercase tracking-[0.12em] text-[10px]">
+                  <span className="text-[#635F59] uppercase tracking-[0.12em] text-[11px]">
                     {isDe ? 'Buchungsnummer' : 'Reference'}
                   </span>
                   <span className="tabular-nums font-medium text-[#252522]">{confirmation.ref}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#77746F] uppercase tracking-[0.12em] text-[10px] inline-flex items-center gap-1">
+                  <span className="text-[#635F59] uppercase tracking-[0.12em] text-[11px] inline-flex items-center gap-1">
                     <Calendar className="w-3 h-3" />
                     {isDe ? 'Termin' : 'Date & Time'}
                   </span>
@@ -1094,7 +1106,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#77746F] uppercase tracking-[0.12em] text-[10px]">
+                  <span className="text-[#635F59] uppercase tracking-[0.12em] text-[11px]">
                     {isDe ? 'Spezialist:in' : 'Specialist'}
                   </span>
                   <span className="text-[#252522] font-medium">
@@ -1103,7 +1115,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                   </span>
                 </div>
                 <div className="flex justify-between pt-3 border-t border-[#EAE6DF]">
-                  <span className="text-[#77746F]">{confirmation.methodLabel}</span>
+                  <span className="text-[#635F59]">{confirmation.methodLabel}</span>
                   <span
                     className={`tabular-nums font-medium ${
                       confirmation.paid ? 'text-[#5A6D43]' : 'text-[#A58A6A]'
@@ -1149,13 +1161,13 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3 | 4)}
-                  className="salon-btn-secondary px-4 py-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                  className="salon-btn-secondary rounded-full px-5 py-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   {isDe ? 'Zurück' : 'Back'}
                 </button>
               ) : (
-                <div className="text-xs text-[#77746F]">
+                <div className="text-xs text-[#635F59]">
                   {selectedServices.length} {isDe ? 'gewählt' : 'selected'}
                   {promoDiscount > 0 && (
                     <span className="text-[#5A6D43] font-medium">
@@ -1175,7 +1187,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                     (step === 3 && !canProceedStep3)
                   }
                   onClick={() => setStep((s) => (s + 1) as 2 | 3 | 4)}
-                  className="salon-btn-primary px-6 py-2.5 text-xs inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="salon-btn-primary rounded-full px-6 py-2.5 text-xs inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <span>{isDe ? 'Weiter' : 'Continue'}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -1185,7 +1197,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                   type="button"
                   disabled={processing}
                   onClick={handleCompleteBooking}
-                  className="salon-btn-primary px-6 py-2.5 text-xs inline-flex items-center gap-2 min-w-[190px] justify-center disabled:opacity-60 cursor-pointer"
+                  className="salon-btn-primary rounded-full px-6 py-2.5 text-xs inline-flex items-center gap-2 min-w-[190px] justify-center disabled:opacity-60 cursor-pointer"
                 >
                   {processing ? (
                     <span>{isDe ? 'Wird verarbeitet…' : 'Processing…'}</span>
@@ -1214,7 +1226,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
                     onClose();
                     onEnterCrm();
                   }}
-                  className="salon-btn-secondary px-4 py-2.5 text-xs cursor-pointer"
+                  className="salon-btn-secondary rounded-full px-5 py-2.5 text-xs cursor-pointer"
                 >
                   {isDe ? 'Im Salon-CRM öffnen' : 'Open in Salon CRM'}
                 </button>
@@ -1224,7 +1236,7 @@ export const PublicBookingDrawer: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="salon-btn-primary px-6 py-2.5 text-xs cursor-pointer"
+                className="salon-btn-primary rounded-full px-6 py-2.5 text-xs cursor-pointer"
               >
                 {isDe ? 'Fertig' : 'Done'}
               </button>

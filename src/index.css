@@ -510,8 +510,9 @@
   --salon-bg-alt: #F1EEE8;
   --salon-card: #FFFFFF;
   --salon-ink: #252522;
-  --salon-muted: #77746F;
+  --salon-muted: #635F59;
   --salon-accent: #A58A6A;
+  --salon-accent-text: #856B4E;
   --salon-accent-soft: #D8C7B4;
   --salon-border: #EAE6DF;
 
@@ -527,9 +528,19 @@
   font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
 }
 
+.salon-editorial-site h1,
+.salon-editorial-site h2 {
+  text-wrap: balance;
+}
+
 .salon-editorial-site .font-editorial-italic {
   font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
   font-style: italic;
+}
+
+.salon-editorial-site :is(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--salon-accent-text);
+  outline-offset: 2px;
 }
 
 .salon-editorial-site select option {
@@ -542,7 +553,9 @@
   color: #FFFFFF;
   font-family: "Inter", sans-serif;
   font-weight: 500;
-  transition: background-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .salon-editorial-site .salon-btn-primary:hover {
@@ -557,24 +570,27 @@
   border: 1px solid #D8C7B4;
   font-family: "Inter", sans-serif;
   font-weight: 500;
-  transition: background-color 220ms ease, border-color 220ms ease, transform 220ms ease;
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .salon-editorial-site .salon-btn-secondary:hover {
   background-color: #F1EEE8;
-  border-color: #A58A6A;
+  border-color: #856B4E;
 }
 
 .salon-editorial-site .salon-btn-accent {
-  background-color: #A58A6A;
+  background-color: #856B4E;
   color: #FFFFFF;
   font-family: "Inter", sans-serif;
   font-weight: 500;
-  transition: background-color 220ms ease, transform 220ms ease;
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .salon-editorial-site .salon-btn-accent:hover {
-  background-color: #8F7659;
+  background-color: #6F583E;
   transform: translateY(-1px);
 }
 
@@ -591,6 +607,31 @@
   100% { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes salonKenBurns {
+  0% { transform: scale(1.01) translate3d(0, 0, 0); }
+  100% { transform: scale(1.07) translate3d(-0.6%, -0.4%, 0); }
+}
+
+@keyframes salonBackdropIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes salonModalPanelIn {
+  0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes salonDrawerSlideIn {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes salonImageFade {
+  0% { opacity: 0.25; transform: scale(0.992); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
 .salon-hero-fade {
   animation: salonHeroFade 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -603,3 +644,62 @@
   animation: salonHeroFade 950ms cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
 }
 
+.salon-ken-burns {
+  animation: salonKenBurns 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.salon-modal-backdrop {
+  animation: salonBackdropIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.salon-modal-panel {
+  animation: salonModalPanelIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.salon-drawer-panel {
+  animation: salonDrawerSlideIn 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.salon-image-fade {
+  animation: salonImageFade 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.salon-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.salon-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.salon-reveal-delay-1 {
+  transition-delay: 110ms;
+}
+
+.salon-reveal-delay-2 {
+  transition-delay: 220ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salon-hero-fade,
+  .salon-hero-fade-delay,
+  .salon-hero-fade-delay-2,
+  .salon-ken-burns,
+  .salon-modal-backdrop,
+  .salon-modal-panel,
+  .salon-drawer-panel,
+  .salon-image-fade {
+    animation: none !important;
+  }
+
+  .salon-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
